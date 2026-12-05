@@ -1,0 +1,24 @@
+name: Feature request
+description: Suggest lava-infused content or a project improvement
+title: "[Feature]: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed feature
+      description: Describe the content or behavior you would like to see.
+    validations:
+      required: true
+  - type: textarea
+    id: purpose
+    attributes:
+      label: Gameplay or development purpose
+      description: Explain the problem this solves or the gameplay role it fills.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Additional details
+      description: Optional ideas for recipes, balance, compatibility, or alternatives.
