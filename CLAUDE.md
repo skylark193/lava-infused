@@ -94,7 +94,7 @@ gh api repos/Skylark193/lava-infused/pages
 | `release.yml` | Code pushes to `main` | Conventional Commit SemVer, existing-tag guard, bot version bump, generated notes, main/sources JARs |
 | `docs.yml` | Documentation pushes to `main`; manual dispatch | Strict MkDocs build and GitHub Pages deployment |
 
-`main` uses solo-friendly protection with required CI and no approval quota. Releases use generated GitHub notes; version-bump commits contain `[skip ci]`. Documentation-only paths do not trigger releases.
+`main` blocks force pushes and deletion while allowing solo direct pushes and the release bot's version-bump commits. Passing CI and headless checks remain mandatory by project policy before merging or publishing. Releases use generated GitHub notes; version-bump commits contain `[skip ci]`. Documentation-only paths do not trigger releases.
 
 New-feature checklist:
 
