@@ -1,0 +1,103 @@
+name: Bug Report
+description: Report a bug in Lava Infused
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please fill out the sections below to help us understand and reproduce the issue.
+
+  - type: input
+    id: minecraft_version
+    attributes:
+      label: Minecraft Version
+      description: The version of Minecraft you are using (e.g., 1.21.4)
+      placeholder: "1.21.4"
+    validations:
+      required: true
+
+  - type: input
+    id: mod_loader
+    attributes:
+      label: Mod Loader
+      description: The mod loader and version (e.g., NeoForge 26.1.2.130)
+      placeholder: "NeoForge 26.1.2.130"
+    validations:
+      required: true
+
+  - type: input
+    id: mod_version
+    attributes:
+      label: Mod Version
+      description: The version of Lava Infused you are using
+      placeholder: "1.0.0"
+    validations:
+      required: true
+
+  - type: input
+    id: java_version
+    attributes:
+      label: Java Version
+      description: The Java version you are running (run `java -version`)
+      placeholder: "25.0.1"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug Description
+      description: A clear and concise description of what the bug is
+      placeholder: Describe the bug...
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      description: Steps to reproduce the behavior
+      placeholder: |
+        1. Go to '...'
+        2. Click on '...'
+        3. See error
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: A clear and concise description of what you expected to happen
+      placeholder: What should happen...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / Crash Reports
+      description: Paste relevant logs, crash reports, or error messages (use a pastebin for large logs)
+      placeholder: |
+        ```
+        [Error logs here]
+        ```
+      render: text
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional Context
+      description: Any other context, screenshots, or information about the problem
+      placeholder: Additional info...
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I have searched existing issues to avoid duplicates
+          required: true
+        - label: I have read the [documentation](https://github.com/skylark193/lava-infused/wiki)
+          required: false
