@@ -10,6 +10,16 @@ Versions match `mod_version` in `gradle.properties`.
 
 _No changes yet._
 
+## [1.1.2] - 2026-12-19
+
+### Fixed
+
+- **ci:** pin all GitHub Actions to commit SHAs
+
+### Documentation
+
+- document release versioning on getting started
+
 ## [1.1.1] - 2026-12-19
 
 ### Fixed
