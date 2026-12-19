@@ -167,8 +167,9 @@ documentation site is published at <https://skylark193.github.io/lava-infused/>.
   `docs` (the required status-check names) and `publish`. `publish` derives a
   Conventional Commit PR title/body via `.github/scripts/pr_metadata.py`,
   creates or updates the PR (label `automated`), waits for required checks,
-  squash-merges with `gh pr merge`, and dispatches `main.yml` for the merge SHA.
-  Skipped for `release/*` branches.
+  squash-merges with `gh pr merge`, deletes the merged remote branch via the
+  Git refs API, and dispatches `main.yml` for the merge SHA. Skipped for
+  `release/*` branches.
 - `.github/workflows/main.yml` (`Main Pipeline`) — runs on `push` to `main` and
   on `workflow_dispatch` (optional `sha`). Jobs: `build`, `gametest`, `docs`,
   `release`, `deploy-docs`. The `release` job runs
@@ -177,7 +178,8 @@ documentation site is published at <https://skylark193.github.io/lava-infused/>.
   `CHANGELOG.md` via `release.py apply`), dispatches `branch.yml` on the release
   branch, verifies the run and posts the required `build`/`gametest`/`docs`
   commit statuses on the release head SHA (workflow_dispatch check runs are not
-  counted in the PR required-check rollup), builds
+  counted in the PR required-check rollup), squash-merges the PR, deletes the
+  merged remote release branch, builds
   `build/libs/lavainfused-X.Y.Z.jar` from merged `main`, and publishes a GitHub
   Release with the jar attached. `deploy-docs` builds MkDocs strictly and
   deploys to GitHub Pages.

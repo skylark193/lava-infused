@@ -282,7 +282,8 @@ required checks and merges with `gh pr merge --squash` rather than pushing to
    `branch.yml` on that branch, waits for the run to succeed with
    `gh run watch`, posts the required `build`/`gametest`/`docs` commit statuses
    on the release head SHA (with `statuses: write`), waits for the PR to become
-   mergeable, and squash-merges it.
+   mergeable, squash-merges it, and deletes the remote release branch via the
+   Git refs API.
 3. **Build jar** — checks out the merged `main` and builds
    `build/libs/lavainfused-X.Y.Z.jar` (fails if the exact file is missing).
 4. **Publish release** — `gh release create vX.Y.Z <jar> --target <merge-sha>
@@ -314,7 +315,11 @@ required checks and merges with `gh pr merge --squash` rather than pushing to
   missing, run the Main Pipeline's remaining steps against that merge commit or
   create the tag/release from it manually as a recovery action.
 - If a `release/vX.Y.Z` branch is stale, delete it; the pipeline force-pushes a
-  fresh branch with the same name.
+  fresh branch with the same name. Merged branch heads are deleted explicitly
+  via `DELETE /repos/{owner}/{repo}/git/refs/heads/{branch}` after each
+  automated merge (the pipeline does not rely on the repository's
+  delete-branch-on-merge setting, which did not remove branches merged with
+  `GITHUB_TOKEN`).
 - Manual API/branch-rule edits are not part of regular development; prefer
   changing workflow files in a branch so the automation self-tests the change.
 
