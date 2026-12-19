@@ -1,0 +1,54 @@
+# Mod metadata for Lava Infused.
+# Placeholder values are expanded by the generateModMetadata Gradle task from gradle.properties.
+# Format: https://toml.io/ (TOML)
+
+# The license of the mod (SPDX identifier). Must match the LICENSE file.
+license="${mod_license}"
+
+# issueTrackerURL: add when a public issue tracker exists.
+
+[[mods]]
+
+# The modid of the mod (must match mod_id in gradle.properties and LavaInfused.MODID)
+modId="${mod_id}"
+
+# The version number of the mod
+version="${mod_version}"
+
+# A display name for the mod
+displayName="${mod_name}"
+
+# updateJSONURL, displayURL, logoFile: add when those resources exist.
+credits="AI-assisted development with Claude Code (Anthropic); see AI_DISCLOSURE.md. Built on the NeoForge MDK template (MIT)."
+
+# The authors of the mod, displayed in the mod UI
+authors="skylark193"
+
+# The description text for the mod
+description='''
+A simple mod to add lava-infused upgraded variants of things
+'''
+
+# Declares the mixin config to FML so that it gets loaded.
+[[mixins]]
+config="${mod_id}.mixins.json"
+
+# Access Transformers are loaded from META-INF/accesstransformer.cfg if present.
+# [[accessTransformers]]
+# file="META-INF/accesstransformer.cfg"
+
+# Required dependency on NeoForge.
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[${neo_version},)"
+    ordering="NONE"
+    side="BOTH"
+
+# Required dependency on Minecraft.
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"

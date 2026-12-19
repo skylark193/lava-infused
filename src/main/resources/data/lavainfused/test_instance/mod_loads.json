@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "lavainfused:mod_loads",
+  "structure": "minecraft:empty",
+  "max_ticks": 100,
+  "setup_ticks": 1,
+  "required": true
+}
