@@ -164,7 +164,10 @@ recovering from a failure.
 Dependabot opens pull requests for GitHub Actions, Gradle, and Python docs
 dependencies. Because they are ordinary branches, the same Branch Pipeline
 merges them automatically once checks pass. Keep dependency pins explicit
-(`gradle.properties`, `requirements-docs.txt`, workflow action tags).
+(`gradle.properties`, `requirements-docs.txt`). Workflow actions must be pinned
+to a full 40-character commit SHA with a trailing version comment, for example
+`uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1`;
+never use floating tags such as `@v7` or `@main`. Dependabot updates the pins.
 
 ## Reporting bugs and requesting features
 

@@ -223,7 +223,13 @@ in `gradle.properties`.
 
 Dependabot (`.github/dependabot.yml`) checks GitHub Actions, Gradle, and pip
 (`requirements-docs.txt`) weekly and groups updates. Its branches go through the
-same Branch Pipeline and merge automatically when checks pass.
+same Branch Pipeline and merge automatically when checks pass. Every `uses:` in
+the workflows is pinned to a full 40-character commit SHA with a trailing
+`# vX.Y.Z` comment (e.g. `gradle/actions/setup-gradle@e8fca55a... # v6.5.0`);
+Dependabot updates these pins. Never use floating action tags (`@v6`, `@main`)
+— resolve the release tag commit with
+`git ls-remote https://github.com/<owner>/<repo>.git 'refs/tags/<tag>^{}'`
+and add the pin.
 
 ## GitHub automation and the release pipeline
 
