@@ -18,8 +18,9 @@ empty and must be populated as content is added.
 |------|-------|-------------|
 | [index.md](index.md) | Documentation site landing page (not part of the maintainer docs index) | Project status, supported versions table, installation steps, or site links change |
 | [getting-started.md](getting-started.md) | User installation and verification guide for clients and dedicated servers | Requirements, installation steps, verification instructions, or troubleshooting change |
-| [architecture.md](architecture.md) | Project structure, toolchain, entry points, registration/metadata/resource pipelines, mixin setup, GitHub automation and docs site | Packages, entry points, registries, metadata flow, datagen, mixin setup, workflows, or repository configuration change |
+| [architecture.md](architecture.md) | Project structure, toolchain, entry points, registration/metadata/resource pipelines, texture generation tooling, mixin setup, GitHub automation and docs site | Packages, entry points, registries, metadata flow, datagen, tooling, mixin setup, workflows, or repository configuration change |
 | [content.md](content.md) | Living catalog of all gameplay content (blocks, items, entities, recipes, ...) plus counts | Any content is added, changed, or removed |
+| [texture-generation.md](texture-generation.md) | Reusable animated lava-vein texture generator: features, usage, options, output `.mcmeta`/manifest format, seeding, algorithm, verification, headless caveats | Generator CLI/algorithm/settings, output format, requirements, or headless verification behavior change |
 | [testing.md](testing.md) | Headless-only testing policy, test layers, GameTest format, HeadlessMc, CI, limits of headless testing | Test commands, GameTest format/IDs, CI workflows, or testing rules change |
 | [development.md](development.md) | Setup, commands, conventions, adding-content checklists, datagen, GitHub automation and release pipeline, documentation site maintenance, troubleshooting | Toolchain, commands, conventions, workflows, or tooling change |
 | [changelog.md](changelog.md) | Site wrapper including root `CHANGELOG.md` via snippets | Never edit directly — edit `../CHANGELOG.md` |
@@ -33,6 +34,11 @@ Related files outside `docs/`:
 |------|---------|
 | [../mkdocs.yml](../mkdocs.yml) | MkDocs Material site configuration, theme, strict validation, and `nav:` |
 | [../requirements-docs.txt](../requirements-docs.txt) | Pinned Python packages for the docs build |
+| [../requirements-textures.txt](../requirements-textures.txt) | Pinned Python packages for the texture generator |
+| [../tools/lava_textures/](../tools/lava_textures/) | Reusable animated lava-vein texture generator package and tests |
+| [../tools/generate_textures.py](../tools/generate_textures.py) | Command-line launcher for the texture generator |
+| [../tools/run_texture_tests.py](../tools/run_texture_tests.py) | Texture test runner with a zero-test guard (used by CI) |
+| [assets/](assets/) | Static images used by documentation pages |
 | [../README.md](../README.md) | User-facing project overview, build/install instructions, links, badges |
 | [../CLAUDE.md](../CLAUDE.md) | Agent instructions and mandatory development rules |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | Contributor workflow, Conventional Commits, automation, verification |
@@ -45,7 +51,7 @@ Related files outside `docs/`:
 | [../TEMPLATE_LICENSE.txt](../TEMPLATE_LICENSE.txt) | Upstream NeoForged MDK MIT notice (keep unchanged) |
 | [../.github/workflows/](../.github/workflows/) | `branch.yml`, `main.yml`, `runtime-test.yml` CI/CD pipelines |
 | [../.github/scripts/](../.github/scripts/) | `release.py` (SemVer/changelog plan/apply), `pr_metadata.py` (PR title/body) |
-| [../.github/dependabot.yml](../.github/dependabot.yml) | Dependabot config for Actions, Gradle, and pip docs dependencies |
+| [../.github/dependabot.yml](../.github/dependabot.yml) | Dependabot config for Actions, Gradle, and pip dependencies |
 
 ## Update policy (mandatory)
 
@@ -81,6 +87,7 @@ Related files outside `docs/`:
 | Test harness, GameTest ID, CI workflow, or testing rule change | `testing.md`, `development.md` (release pipeline), `architecture.md` (automation), `CLAUDE.md` (Commands / Testing) |
 | Workflow, ruleset, release script, or Pages configuration change | `architecture.md` (GitHub automation), `development.md` (release pipeline / troubleshooting), `testing.md` (CI workflows), `CLAUDE.md` |
 | Docs site theme, plugin, Python dependency, or `mkdocs.yml` change | `requirements-docs.txt` (if deps), `architecture.md`, `development.md`, `README.md` |
+| Texture generator CLI, algorithm, settings, dependencies, output format, or manifest change | `texture-generation.md`, `architecture.md`, `development.md`, `testing.md` (if test/CI changes), `README.md` (if user-facing), `CLAUDE.md` |
 | New coding convention or gotcha | `development.md` and/or `CLAUDE.md` (Code Style / Gotchas) |
 | Datagen provider or generated-resource change | `architecture.md`, `content.md` |
 | Release / version bump | Automatic: release pipeline updates `CHANGELOG.md` and `gradle.properties`; re-check `README.md` / `docs/` only if behavior or versions changed |
