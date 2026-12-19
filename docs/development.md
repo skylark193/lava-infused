@@ -23,15 +23,24 @@ Last updated: 2026-12-19
 
 - Git Bash or PowerShell. No IDE is required (VS Code settings exist under
   `.vscode/`, which is gitignored).
+- **Python 3.14** for the MkDocs documentation site:
+  `python -m pip install -r requirements-docs.txt`.
 - Optional: HeadlessMc 3.0.0-RC9 is installed on `PATH` as `headlessmc` for
   local headless client smoke tests (see [testing.md](testing.md)).
-- This directory is **not a git repository** yet. Do not run `git init` or
-  commit unless asked.
+- Optional: GitHub CLI (`gh`, authenticated as `skylark193`) for inspecting
+  workflow runs and releases.
+- This directory is a **git repository** with remote
+  `origin https://github.com/skylark193/lava-infused.git` (public) and default
+  branch `main`. `main` is protected by the `protect-main` ruleset: all changes
+  land through the automated Branch Pipeline (branch push → PR → squash-merge),
+  never by pushing directly to `main`. See
+  [CONTRIBUTING.md](https://github.com/skylark193/lava-infused/blob/main/CONTRIBUTING.md)
+  for the full workflow.
 
 ## Common commands
 
-All run tasks are headless (see [testing.md](testing.md)); `runClient` is
-off-limits for verification.
+All Gradle run tasks are headless (see [testing.md](testing.md)); `runClient`
+is off-limits for verification.
 
 | Command | Purpose |
 |---------|---------|
@@ -45,6 +54,9 @@ off-limits for verification.
 | `./gradlew --console=plain --refresh-dependencies build` | Refresh the dependency cache, then build |
 | `./gradlew --stop` | Stop Gradle daemons |
 | `./gradlew --console=plain test` | JUnit tests (none configured yet) |
+| `python -m pip install -r requirements-docs.txt` | Install pinned MkDocs Material dependencies |
+| `NO_MKDOCS_2_WARNING=1 python -m mkdocs build --strict` | Build the docs site into `site/`; any warning fails (run from repo root) |
+| `python -m mkdocs serve` | Preview the docs site locally at `http://127.0.0.1:8000` (docs only, not the Minecraft client) |
 
 Never pass Gradle `--args` to ModDevGradle run tasks — it replaces
 ModDevGradle's `@programArgsFile` argument. Edit `programArgument` in
@@ -54,20 +66,27 @@ ModDevGradle's `@programArgsFile` argument. Edit `programArgument` in
 
 ```
 build.gradle          ModDevGradle plugin, run configs, metadata expansion, Java 25 toolchain
-gradle.properties     Versions and mod identity (single source of toolchain versions)
+gradle.properties     Versions and mod identity (single source of toolchain versions; mod_version managed by releases)
 settings.gradle       Plugin management + foojay toolchain resolver
 gradlew(.bat)         Gradle 9.2.1 wrapper
+mkdocs.yml            MkDocs Material site configuration (nav, theme, strict validation)
+requirements-docs.txt Pinned Python dependencies for the docs build
 src/main/java/com/skylark193/lavainfused/   Java sources
 src/main/resources/   assets/, data/, lavainfused.mixins.json
 src/main/templates/   META-INF/neoforge.mods.toml (placeholder template)
 src/generated/resources/   Datagen output (gitignored cache inside)
-docs/                 Living documentation (see docs/README.md)
-.github/workflows/    build.yml (build + gametest), runtime-test.yml (headless client smoke)
+docs/                 Living documentation + published site pages (see docs/README.md)
+.github/workflows/    branch.yml (checks + auto PR/merge), main.yml (checks + release + Pages), runtime-test.yml
+.github/scripts/      release.py (SemVer/changelog plan/apply), pr_metadata.py (PR title/body from commits)
+.github/ISSUE_TEMPLATE/, pull_request_template.md, CODEOWNERS, dependabot.yml
+site/                 Gitignored MkDocs build output (deployed by main.yml)
+README.md, CONTRIBUTING.md, SECURITY.md, SUPPORT.md, CODE_OF_CONDUCT.md, CHANGELOG.md, AI_DISCLOSURE.md, LICENSE, TEMPLATE_LICENSE.txt
 ```
 
 Ignored/generated (do not edit by hand): `.gradle/`, `build/`, `run/`, `bin/`,
-`.eclipse/`, `.vscode/`, `src/generated/**/.cache/`. Note `gradlew clean` does
-not remove `bin/` or `.eclipse/`; delete them manually if stale.
+`.eclipse/`, `.vscode/`, `site/`, `__pycache__/`, `.venv/`,
+`src/generated/**/.cache/`. Note `gradlew clean` does not remove `bin/` or
+`.eclipse/`; delete them manually if stale.
 
 ## Mod metadata and versioning
 
@@ -79,8 +98,13 @@ not remove `bin/` or `.eclipse/`; delete them manually if stale.
     `lavainfused.mixins.json` naming)
   - `mod_name=Lava Infused`
   - `mod_license=MIT` (must stay in sync with `LICENSE`)
-  - `mod_version=1.0.0` (SemVer)
+  - `mod_version=<x.y.z>` (SemVer; **written by the release pipeline**)
   - `mod_group_id=com.skylark193.lavainfused` (package root)
+- `mod_version` is bumped automatically on `main` by `.github/scripts/release.py`
+  through an auto-merged `release/vX.Y.Z` pull request. Releases come from
+  Conventional Commits since the latest `v*` tag (`feat` → minor,
+  `fix`/`perf`/`revert` → patch, `!`/`BREAKING CHANGE` → major). Do not bump
+  `mod_version`, edit `CHANGELOG.md` sections, or create tags/releases by hand.
 - `src/main/templates/META-INF/neoforge.mods.toml` holds the mod metadata.
   `generateModMetadata` expands `${mod_id}`, `${mod_name}`, `${mod_license}`,
   `${mod_version}`, `${minecraft_version}`, `${minecraft_version_range}`,
@@ -115,6 +139,26 @@ not remove `bin/` or `.eclipse/`; delete them manually if stale.
   `com.skylark193.lavainfused.mixin`, `compatibilityLevel: JAVA_25`,
   `overwrites.requireAnnotations: true`.
 
+## Version control and commits
+
+- Work on a branch, never directly on `main` (the `protect-main` ruleset
+  rejects direct pushes). Suggested prefixes: `feat/`, `fix/`, `docs/`,
+  `chore/`, `ci/`, `refactor/`, `test/`, `perf/`, `build/`.
+- Use Conventional Commits (`feat: ...`, `fix(block): ...`, `docs: ...`,
+  `chore: ...`). Commit types drive the automated SemVer release and appear
+  in the release notes; `!` or a `BREAKING CHANGE:` footer triggers a major
+  bump.
+- Pushing a branch triggers `.github/workflows/branch.yml`, which runs the
+  required checks, creates/updates a pull request titled from the newest
+  conventional subject, waits for the checks, squash-merges into `main`,
+  deletes the branch, and dispatches `.github/workflows/main.yml` for the
+  merge commit. Do not open or merge PRs manually during normal work.
+- `release/*` branches are reserved for the release pipeline; the Branch
+  Pipeline only runs checks for them (no auto-publish).
+- Never commit generated/IDE output (`build/`, `run/`, `bin/`, `.eclipse/`,
+  `.vscode/`, `site/`). `.gitattributes` normalizes text to LF in the
+  repository and keeps Windows scripts CRLF.
+
 ## Adding-content checklist
 
 Generic steps for any new content:
@@ -131,9 +175,12 @@ Generic steps for any new content:
    `TEST_FUNCTION` body) with a stable `lavainfused:<id>`.
 8. Run `./gradlew --console=plain build`, `runGameTestServer`, and `runData`
    (if datagen changed) — verify headlessly.
-9. Update `docs/content.md` (entry + counts + status), `CHANGELOG.md`
-   `[Unreleased]`, and `docs/architecture.md` / `CLAUDE.md` if structure or
-   conventions changed.
+9. Update `docs/content.md` (entry + counts + status), `docs/architecture.md` /
+   `CLAUDE.md` if structure or conventions changed, and add new site pages to
+   `mkdocs.yml` nav. Run `NO_MKDOCS_2_WARNING=1 python -m mkdocs build --strict`.
+10. Commit with a Conventional Commit subject (`feat:`, `fix:`, ...). The
+    release pipeline writes `CHANGELOG.md` and bumps `mod_version`; do not edit
+    those by hand.
 
 ### Per-type sub-checklists
 
@@ -174,31 +221,109 @@ Declare additional repositories in the `repositories { }` block of
 new dependencies in `CLAUDE.md` and `docs/architecture.md` and record versions
 in `gradle.properties`.
 
-## Release checklist
+Dependabot (`.github/dependabot.yml`) checks GitHub Actions, Gradle, and pip
+(`requirements-docs.txt`) weekly and groups updates. Its branches go through the
+same Branch Pipeline and merge automatically when checks pass.
 
-1. Update `CHANGELOG.md`: move `[Unreleased]` entries under a new
-   `[x.y.z] - YYYY-MM-DD` heading.
-2. Bump `mod_version` in `gradle.properties` (SemVer).
-3. Re-check `README.md` (supported versions, content status, links) and
-   `docs/` (refresh "Last updated" / "Last reviewed").
-4. Run `./gradlew --console=plain build` and `./gradlew --console=plain runGameTestServer`
-   headlessly and record results.
-5. Verify `build/generated/sources/modMetadata/META-INF/neoforge.mods.toml`
-   has `license="MIT"` and the expected version/credits.
-6. Tag the release once a git repository/remote exists.
-7. Note: `docs/README.md` and `CLAUDE.md` must already reflect the release
-   content.
+## GitHub automation and the release pipeline
+
+### Workflows
+
+| Workflow | Triggers | Jobs |
+|----------|----------|------|
+| `.github/workflows/branch.yml` (`Branch Pipeline`) | `push` to any branch except `main`; `workflow_dispatch` | `build`, `gametest`, `docs` (required check names), `publish` (push only, skipped for `release/*`) |
+| `.github/workflows/main.yml` (`Main Pipeline`) | `push` to `main`; `workflow_dispatch` with optional `sha` | `build`, `gametest`, `docs`, `release`, `deploy-docs` |
+| `.github/workflows/runtime-test.yml` (`Runtime Test (Headless Client)`) | `push`; `workflow_dispatch` | `runtime-test` (non-blocking MC-Runtime-Test smoke test) |
+
+Because GitHub does not let `GITHUB_TOKEN`-created pushes/merges/tags trigger
+other `push` workflows, automation chains runs with `workflow_dispatch`
+(`gh workflow run`) instead of relying on PATs or GitHub App secrets. The only
+token used is `GITHUB_TOKEN` with job-level permissions.
+
+### Main branch protection
+
+GitHub ruleset `protect-main` targets the default branch:
+
+- blocks deletions and non-fast-forward pushes;
+- requires linear history;
+- requires a pull request with squash merges only (0 approving reviews — the
+  automated pipeline is the sole approver);
+- requires status checks `build`, `gametest`, and `docs` (provided by
+  `branch.yml`/`main.yml`, including `workflow_dispatch` runs).
+
+`GITHUB_TOKEN` cannot bypass rulesets, which is why the pipeline satisfies
+required checks and merges with `gh pr merge --squash` rather than pushing to
+`main` or using admin overrides.
+
+### Release pipeline (`main.yml` → `release` job)
+
+1. **Plan** — `.github/scripts/release.py plan` reads `v*` git tags and
+   Conventional Commits since the latest tag and writes release notes and a JSON
+   plan:
+   - `!` or `BREAKING CHANGE:` → major
+   - `feat` → minor
+   - `fix`, `perf`, `revert` → patch
+   - other types → no release
+   - no tag yet → bootstrap release of the current `mod_version`
+   - bullet lines in squash/merge commit bodies are parsed so multi-commit PRs
+     are fully accounted for; entries are deduplicated.
+2. **Release PR** (non-bootstrap releases) — `release.py apply` sets
+   `mod_version` in `gradle.properties` and inserts a dated
+   `## [X.Y.Z] - YYYY-MM-DD` section into `CHANGELOG.md` (resetting
+   `[Unreleased]` to `_No changes yet._`). The job pushes `release/vX.Y.Z`
+   from `main`, opens `chore(release): vX.Y.Z` (label `release`), dispatches
+   `branch.yml` on that branch, waits for the run to succeed with
+   `gh run watch`, waits for the PR to become mergeable, and squash-merges it.
+3. **Build jar** — checks out the merged `main` and builds
+   `build/libs/lavainfused-X.Y.Z.jar` (fails if the exact file is missing).
+4. **Publish release** — `gh release create vX.Y.Z <jar> --target <merge-sha>
+   --title "Lava Infused vX.Y.Z" --notes-file ... --latest`. If the release
+   already exists it is skipped (idempotent).
+
+### Docs deployment (`main.yml` → `deploy-docs` job)
+
+- Runs after `docs` on `main` (also if `release` failed, as long as `docs`
+  passed), with `pages: write` and `id-token: write`.
+- Checks out the latest `main`, builds the site with
+  `python -m mkdocs build --strict`, and deploys via
+  `actions/configure-pages@v6`, `actions/upload-pages-artifact@v5`, and
+  `actions/deploy-pages@v5` to the `github-pages` environment
+  (`https://skylark193.github.io/lava-infused/`).
+- Repository Pages is configured with `build_type: workflow`; the
+  `github-pages` environment only allows deployments from `main`.
+
+### Recovery notes
+
+- A failed Branch Pipeline run can be re-run from the Actions tab, or by pushing
+  another commit to the branch.
+- To retry a failed release: fix the cause on a branch (or re-run the Main
+  Pipeline via **Run workflow** with the merge SHA). Planning is based on tags,
+  so an incomplete release is retried as-is until the tag/release is created.
+- If a `release/vX.Y.Z` branch is stale, delete it; the pipeline force-pushes a
+  fresh branch with the same name.
+- Manual API/branch-rule edits are not part of regular development; prefer
+  changing workflow files in a branch so the automation self-tests the change.
 
 ## Documentation maintenance (mandatory)
 
 - Same-change rule: docs ship with the code they describe.
-- Use the change-to-doc matrix in [docs/README.md](README.md).
+- Use the change-to-doc matrix in
+  [docs/README.md](https://github.com/skylark193/lava-infused/blob/main/docs/README.md)
+  (the in-repo `docs/README.md` is excluded from the published site).
 - Update `CLAUDE.md` whenever structure, commands, conventions, testing, or
   gotchas change.
 - Never leave "None yet" placeholders once content exists; never leave stale
   or contradictory docs.
 - Update `AI_DISCLOSURE.md` (and its "Last updated" date) if the AI tooling or
   development process materially changes.
+- **Docs site:** `mkdocs.yml` defines the site and `nav:` (MkDocs Material).
+  New pages under `docs/` must be added to `nav:` or strict validation fails.
+  `docs/changelog.md`, `docs/ai_disclosure.md`, and `docs/license.md` are
+  snippet wrappers around the root `CHANGELOG.md`, `AI_DISCLOSURE.md`, and
+  `LICENSE`; edit the root files. `docs/README.md` is excluded from the site.
+  Run `NO_MKDOCS_2_WARNING=1 python -m mkdocs build --strict` from the repo
+  root before finishing (the snippets extension resolves `base_path` from the
+  current directory).
 
 ## Troubleshooting
 
@@ -216,6 +341,18 @@ in `gradle.properties`.
 - **Spaces in the project path** → quote all paths.
 - **`mods.toml` expansion error** → a `$` or unknown `${...}` placeholder is in
   the template; use only keys from `replaceProperties`.
+- **`git push` to `main` rejected** → main is protected by `protect-main`; push
+  a feature branch and let the Branch Pipeline open/merge the PR.
+- **Workflow push/PR didn't trigger on a merge** → expected: GitHub suppresses
+  `push` workflows for `GITHUB_TOKEN` actions. The pipelines dispatch the next
+  stage explicitly with `gh workflow run`.
+- **MkDocs strict failure: link to `README.md` not found** →
+  `docs/README.md` is excluded from the site; link to it with its GitHub URL
+  (or a code span) instead.
+- **MkDocs snippet not found** → run MkDocs from the repository root; snippets
+  use `base_path: ["."]`.
+- **Git reports LF→CRLF warnings** → `.gitattributes` normalizes text; verify
+  with `git add --renormalize .` and commit only if content changed.
 
 ## License and AI notes
 
@@ -223,8 +360,8 @@ in `gradle.properties`.
   skylark193); `mod_license=MIT` in `gradle.properties`.
 - `TEMPLATE_LICENSE.txt` must remain unchanged (NeoForged MDK MIT notice for
   template-derived files: `build.gradle`, `settings.gradle`, `gradle.properties`,
-  `.gitignore`, wrapper files, `.gitattributes`, `.github/workflows/build.yml`,
-  and the `mods.toml` skeleton).
+  `.gitignore`, wrapper files, `.gitattributes`, the `mods.toml` skeleton, and
+  the workflow skeleton derived from the template).
 - AI-assisted development is disclosed in `AI_DISCLOSURE.md`; commits may
   include `Co-Authored-By: Claude ...` trailers. `LICENSE`,
   `TEMPLATE_LICENSE.txt`, and `AI_DISCLOSURE.md` are bundled at the root of the

@@ -1,0 +1,209 @@
+name: Branch Pipeline
+
+# Runs for every branch push (except main) and for manual workflow_dispatch.
+# Checks are named build/gametest/docs because the main-branch ruleset requires those
+# exact status-check contexts. When triggered by a push (not a release/* branch),
+# the publish job turns the branch into an auto-merged pull request and dispatches
+# the Main Pipeline for the resulting main commit.
+on:
+  push:
+    branches-ignore:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: branch-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup JDK 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Build with Gradle
+        run: ./gradlew --console=plain build
+
+      - name: Upload mod jar
+        uses: actions/upload-artifact@v7
+        with:
+          name: mod-jar
+          path: build/libs/lavainfused-*.jar
+          if-no-files-found: error
+
+  gametest:
+    name: gametest
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup JDK 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      # Headless GameTest gate. build.gradle passes --tests "lavainfused:*", so an empty
+      # or non-matching test selection fails instead of passing silently.
+      - name: Run GameTests (headless GameTestServer)
+        run: ./gradlew --console=plain runGameTestServer
+
+      - name: Upload GameTest report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gametest-report
+          path: run/gametest-report.xml
+          if-no-files-found: error
+
+  docs:
+    name: docs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: requirements-docs.txt
+
+      - name: Install MkDocs dependencies
+        run: python -m pip install -r requirements-docs.txt
+
+      - name: Build documentation (strict)
+        run: python -m mkdocs build --strict
+        env:
+          NO_MKDOCS_2_WARNING: '1'
+
+      - name: Upload site artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: docs-site
+          path: site
+          if-no-files-found: error
+
+  publish:
+    name: publish
+    needs: [build, gametest, docs]
+    if: github.event_name == 'push' && !startsWith(github.ref_name, 'release/')
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      checks: read
+      contents: write
+      pull-requests: write
+      statuses: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Fetch main
+        run: git fetch origin +refs/heads/main:refs/remotes/origin/main
+
+      - name: Check for changes against main
+        id: changes
+        run: |
+          if git diff --quiet "origin/main...HEAD"; then
+            echo "No changes relative to origin/main; nothing to merge."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Generate pull request metadata
+        id: meta
+        if: steps.changes.outputs.skip != 'true'
+        run: python3 .github/scripts/pr_metadata.py --base origin/main --output-dir "$RUNNER_TEMP"
+
+      - name: Create or update pull request
+        id: pr
+        if: steps.changes.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_TITLE: ${{ steps.meta.outputs.title }}
+        run: |
+          set -euo pipefail
+          BRANCH="${GITHUB_REF_NAME}"
+          EXISTING="$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$EXISTING" ]; then
+            PR="$EXISTING"
+            gh pr edit "$PR" --title "$PR_TITLE" --body-file "$RUNNER_TEMP/pr-body.md"
+          else
+            PR_URL="$(gh pr create --base main --head "$BRANCH" --title "$PR_TITLE" --body-file "$RUNNER_TEMP/pr-body.md" --label automated)"
+            echo "Created pull request: $PR_URL"
+            PR="$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number // empty')"
+          fi
+          if [ -z "$PR" ]; then
+            echo "::error::Could not determine pull request number for $BRANCH"
+            exit 1
+          fi
+          echo "PR=$PR" >> "$GITHUB_OUTPUT"
+
+      - name: Wait for required checks and squash-merge
+        if: steps.changes.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.pr.outputs.PR }}
+          PR_TITLE: ${{ steps.meta.outputs.title }}
+        run: |
+          set -euo pipefail
+          echo "Waiting for pull request #$PR to become mergeable..."
+          for attempt in $(seq 1 90); do
+            STATE="$(gh pr view "$PR" --json mergeStateStatus --jq '.mergeStateStatus')"
+            echo "mergeStateStatus=$STATE"
+            case "$STATE" in
+              CLEAN|UNSTABLE|HAS_HOOKS|BEHIND)
+                break
+                ;;
+              DIRTY|MISMATCH)
+                echo "::error::Pull request #$PR cannot be merged automatically (state: $STATE)"
+                exit 1
+                ;;
+            esac
+            if [ "$attempt" -eq 90 ]; then
+              echo "::error::Timed out waiting for pull request #$PR to become mergeable (last state: $STATE)"
+              exit 1
+            fi
+            sleep 10
+          done
+          gh pr merge "$PR" --squash --subject "$PR_TITLE" --body-file "$RUNNER_TEMP/pr-body.md"
+          git fetch origin +refs/heads/main:refs/remotes/origin/main
+          MERGE_SHA="$(git rev-parse origin/main)"
+          echo "Merged pull request #$PR into main at $MERGE_SHA"
+          gh workflow run main.yml --ref main -f "sha=$MERGE_SHA"
+          echo "Dispatched Main Pipeline for $MERGE_SHA"

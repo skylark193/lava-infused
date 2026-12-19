@@ -1,0 +1,40 @@
+name: Feature Request
+description: Suggest new content or an improvement for Lava Infused.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea! Please search
+        [existing issues](https://github.com/skylark193/lava-infused/issues)
+        and [Discussions](https://github.com/skylark193/lava-infused/discussions)
+        first.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or motivation
+      description: What gap, limitation, or gameplay need does this address?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the content or behavior you would like to see.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches or designs you have considered.
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional context
+      description: Screenshots, references to similar mods/features, balancing notes, etc.

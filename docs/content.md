@@ -43,10 +43,15 @@ When you add, change, or remove content:
 2. Update the count in the counts summary table.
 3. On the first real gameplay entry, remove the "NONE YET" banner above and
    replace category "None yet" placeholders with the entry.
-4. Add a `CHANGELOG.md` `[Unreleased]` bullet.
+4. Use a Conventional Commit (`feat:` for new content, `fix:` for fixes):
+   the release pipeline generates `CHANGELOG.md` sections and bumps
+   `mod_version` automatically from commit messages, so do not edit
+   `CHANGELOG.md` by hand.
 5. If a new registry or package appeared, update `docs/architecture.md` and
    `CLAUDE.md` as needed.
-6. Bump the "Last updated" date at the top of this file.
+6. Add any new docs pages to the `nav:` list in `mkdocs.yml` (the site is built
+   strictly).
+7. Bump the "Last updated" date at the top of this file.
 
 ## Entry template
 
@@ -142,7 +147,7 @@ None yet.
 
 | Test ID | Function / JSON | Covers | Status |
 |---------|-----------------|--------|--------|
-| `lavainfused:mod_loads` | `ModGameTests.MOD_LOADS` / `data/lavainfused/test_instance/mod_loads.json` | Baseline smoke test: mod loads and a mod GameTest function runs | Done (baseline, 1.0.0) |
+| `lavainfused:mod_loads` | `ModGameTests.MOD_LOADS` / `data/lavainfused/test_instance/mod_loads.json` | Baseline smoke test: mod loads and a mod GameTest function runs | Done since 1.0.0 |
 
 ## Planned content (non-binding)
 

@@ -36,3 +36,9 @@ bin/
 run/
 !**/src/**/run/
 **/src/generated/**/.cache/
+
+### Documentation site (MkDocs) ###
+site/
+__pycache__/
+*.py[cod]
+.venv/

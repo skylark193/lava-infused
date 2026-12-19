@@ -1,0 +1,345 @@
+name: Main Pipeline
+
+# Runs on pushes to main and on workflow_dispatch (the Branch Pipeline dispatches it
+# after an automated merge because GITHUB_TOKEN-created main pushes do not trigger
+# push workflows). Builds/tests/docs, computes the next SemVer release, prepares and
+# merges a release PR when needed, publishes the GitHub Release with the mod jar,
+# and deploys the MkDocs site to GitHub Pages.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Commit on main to build, release, and deploy
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: main-pipeline
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Setup JDK 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Build with Gradle
+        run: ./gradlew --console=plain build
+
+      - name: Upload mod jar
+        uses: actions/upload-artifact@v7
+        with:
+          name: mod-jar
+          path: build/libs/lavainfused-*.jar
+          if-no-files-found: error
+
+  gametest:
+    name: gametest
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Setup JDK 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Run GameTests (headless GameTestServer)
+        run: ./gradlew --console=plain runGameTestServer
+
+      - name: Upload GameTest report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gametest-report
+          path: run/gametest-report.xml
+          if-no-files-found: error
+
+  docs:
+    name: docs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: requirements-docs.txt
+
+      - name: Install MkDocs dependencies
+        run: python -m pip install -r requirements-docs.txt
+
+      - name: Build documentation (strict)
+        run: python -m mkdocs build --strict
+        env:
+          NO_MKDOCS_2_WARNING: '1'
+
+      - name: Upload site artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: docs-site
+          path: site
+          if-no-files-found: error
+
+  release:
+    name: release
+    needs: [build, gametest, docs]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      checks: read
+      contents: write
+      pull-requests: write
+      statuses: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.sha || github.sha }}
+          fetch-depth: 0
+
+      - name: Setup JDK 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Configure git author
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Plan release
+        id: plan
+        run: |
+          python3 .github/scripts/release.py plan \
+            --notes-file "$RUNNER_TEMP/release-notes.md" \
+            --plan-file "$RUNNER_TEMP/release-plan.json"
+
+      - name: Prepare release pull request
+        id: prepare
+        if: steps.plan.outputs.should_release == 'true' && steps.plan.outputs.bootstrap != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.plan.outputs.version }}
+          TAG: ${{ steps.plan.outputs.tag }}
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/release.py apply --plan-file "$RUNNER_TEMP/release-plan.json"
+          BRANCH="release/${TAG}"
+          git checkout -B "$BRANCH"
+          git add gradle.properties CHANGELOG.md
+          git commit -m "chore(release): ${TAG}"
+          BRANCH_SHA="$(git rev-parse HEAD)"
+          git push --force origin "$BRANCH"
+          BODY_FILE="$RUNNER_TEMP/release-pr-body.md"
+          cat > "$BODY_FILE" <<EOF
+          ## Summary
+
+          Automated release preparation for ${TAG}.
+
+          * Update \`gradle.properties\` to \`mod_version=${VERSION}\`
+          * Add the \`${TAG}\` section to \`CHANGELOG.md\` and reset \`[Unreleased]\`
+
+          ---
+          Created automatically by the Main Pipeline.
+          EOF
+          EXISTING="$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$EXISTING" ]; then
+            gh pr edit "$EXISTING" --title "chore(release): ${TAG}" --body-file "$BODY_FILE"
+          else
+            gh pr create --base main --head "$BRANCH" --title "chore(release): ${TAG}" --body-file "$BODY_FILE" --label release
+          fi
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+          echo "sha=$BRANCH_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Wait for release pull request checks and merge
+        if: steps.prepare.outputs.branch != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ steps.prepare.outputs.branch }}
+          BRANCH_SHA: ${{ steps.prepare.outputs.sha }}
+          TAG: ${{ steps.plan.outputs.tag }}
+        run: |
+          set -euo pipefail
+          # Pushes made with GITHUB_TOKEN do not trigger push workflows, so dispatch
+          # Branch Pipeline on the release branch to produce the required checks.
+          gh workflow run branch.yml --ref "$BRANCH"
+          RUN_ID=""
+          for attempt in $(seq 1 60); do
+            RUN_ID="$(gh run list --workflow branch.yml --branch "$BRANCH" --event workflow_dispatch --limit 20 \
+              --json databaseId,headSha \
+              --jq --arg sha "$BRANCH_SHA" '.[] | select(.headSha == $sha) | .databaseId' | head -n 1)"
+            if [ -n "$RUN_ID" ]; then
+              break
+            fi
+            sleep 5
+          done
+          if [ -z "$RUN_ID" ]; then
+            echo "::error::No Branch Pipeline run found for $BRANCH at $BRANCH_SHA"
+            exit 1
+          fi
+          echo "Watching Branch Pipeline run $RUN_ID"
+          gh run watch "$RUN_ID" --exit-status --interval 10
+
+          PR="$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number // empty')"
+          if [ -z "$PR" ]; then
+            echo "::error::No open release pull request found for $BRANCH"
+            exit 1
+          fi
+          for attempt in $(seq 1 60); do
+            STATE="$(gh pr view "$PR" --json mergeStateStatus --jq '.mergeStateStatus')"
+            echo "Release PR #$PR mergeStateStatus=$STATE"
+            case "$STATE" in
+              CLEAN|UNSTABLE|HAS_HOOKS|BEHIND)
+                break
+                ;;
+              DIRTY|MISMATCH)
+                echo "::error::Release pull request #$PR cannot be merged automatically (state: $STATE)"
+                exit 1
+                ;;
+            esac
+            if [ "$attempt" -eq 60 ]; then
+              echo "::error::Timed out waiting for release pull request #$PR to become mergeable (last state: $STATE)"
+              exit 1
+            fi
+            sleep 10
+          done
+          gh pr merge "$PR" --squash --subject "chore(release): ${TAG}" --body-file "$RUNNER_TEMP/release-pr-body.md"
+          git fetch origin +refs/heads/main:refs/remotes/origin/main
+          git checkout -B main origin/main
+
+      - name: Build release jar
+        id: jar
+        if: steps.plan.outputs.should_release == 'true'
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          set -euo pipefail
+          ./gradlew --console=plain build
+          JAR="build/libs/lavainfused-${VERSION}.jar"
+          if [ ! -f "$JAR" ]; then
+            echo "::error::Expected release jar $JAR was not produced"
+            ls -la build/libs || true
+            exit 1
+          fi
+          echo "Built $JAR"
+          echo "path=$JAR" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub release
+        id: publish
+        if: steps.plan.outputs.should_release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.plan.outputs.tag }}
+          VERSION: ${{ steps.plan.outputs.version }}
+          NOTES_FILE: ${{ runner.temp }}/release-notes.md
+          JAR_PATH: ${{ steps.jar.outputs.path }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; skipping."
+            exit 0
+          fi
+          TARGET_SHA="$(git rev-parse HEAD)"
+          gh release create "$TAG" "$JAR_PATH" \
+            --target "$TARGET_SHA" \
+            --title "Lava Infused $TAG" \
+            --notes-file "$NOTES_FILE" \
+            --latest
+          echo "Published release $TAG with $JAR_PATH at $TARGET_SHA"
+
+  deploy-docs:
+    name: deploy-docs
+    needs: [docs, release]
+    if: always() && needs.docs.result == 'success' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Checkout latest main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: requirements-docs.txt
+
+      - name: Install MkDocs dependencies
+        run: python -m pip install -r requirements-docs.txt
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v6
+
+      - name: Build documentation (strict)
+        run: python -m mkdocs build --strict
+        env:
+          NO_MKDOCS_2_WARNING: '1'
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

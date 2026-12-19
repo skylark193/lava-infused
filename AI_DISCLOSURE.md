@@ -29,8 +29,9 @@ CI. AI tools do not publish or release the mod.
 ## Responsibility
 
 The maintainer accepts responsibility for the final mod. If you find a bug or a
-mistake in AI-assisted content, please report it through the project's issue
-tracker once one is available.
+mistake in AI-assisted content, please report it through the project's
+[issue tracker](https://github.com/skylark193/lava-infused/issues) or privately
+as described in `SECURITY.md`.
 
 ## License
 
@@ -42,10 +43,11 @@ not a legal conclusion about authorship in any particular jurisdiction.
 
 ## Provenance
 
-Once the project is tracked in a git repository, git history will be the
-detailed record of provenance, and commits may include
-`Co-Authored-By: Claude ...` trailers. The `LICENSE`, `TEMPLATE_LICENSE.txt`,
-and this disclosure are bundled in the mod jar.
+Git history in the public repository
+(<https://github.com/skylark193/lava-infused>) is the detailed record of
+provenance, and commits may include `Co-Authored-By: Claude ...` trailers. The
+`LICENSE`, `TEMPLATE_LICENSE.txt`, and this disclosure are bundled in the mod
+jar.
 
 ## No warranty
 

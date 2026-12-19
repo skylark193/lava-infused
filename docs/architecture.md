@@ -13,7 +13,7 @@ or mixin setup changes.
 | Display name | Lava Infused |
 | Mod ID | `lavainfused` |
 | Java package root | `com.skylark193.lavainfused` |
-| Version | `1.0.0` (`mod_version` in `gradle.properties`) |
+| Version | `mod_version` in `gradle.properties` (SemVer, updated by the release pipeline; latest tag `vX.Y.Z`) |
 | Author | skylark193 |
 | License | MIT (`LICENSE`; `mod_license=MIT` in `gradle.properties`) |
 | Description | A simple mod to add lava-infused upgraded variants of things |
@@ -40,6 +40,8 @@ build.gradle                 ModDevGradle runs, metadata expansion, Java 25 tool
 gradle.properties            Versions + mod identity (single source of versions)
 settings.gradle              Plugin management + foojay toolchain resolver
 gradlew / gradlew.bat / gradle/wrapper/   Gradle 9.2.1 wrapper
+mkdocs.yml                   MkDocs Material configuration (site, nav, strict validation)
+requirements-docs.txt        Pinned Python dependencies for the docs build
 
 src/main/java/com/skylark193/lavainfused/
   LavaInfused.java           @Mod entry point
@@ -52,9 +54,15 @@ src/main/resources/
 
 src/main/templates/META-INF/neoforge.mods.toml    Mod metadata template
 src/generated/resources/   Datagen output (created on first runData; also a main-resource srcDir)
-docs/                      Living documentation (see docs/README.md)
+docs/                      Living documentation + published site pages (see docs/README.md)
+  index.md                 Docs landing page (not in the maintainer docs index)
+  changelog.md / license.md / ai_disclosure.md   Snippet wrappers for root CHANGELOG.md, LICENSE, AI_DISCLOSURE.md
+.github/workflows/         branch.yml, main.yml, runtime-test.yml
+.github/scripts/           release.py, pr_metadata.py
+.github/ISSUE_TEMPLATE/, pull_request_template.md, CODEOWNERS, dependabot.yml
+CONTRIBUTING.md, SECURITY.md, SUPPORT.md, CODE_OF_CONDUCT.md
 
-Generated / ignored (not source): build/, run/, bin/, .eclipse/, .vscode/, .gradle/
+Generated / ignored (not source): build/, run/, bin/, .eclipse/, .vscode/, .gradle/, site/, __pycache__/, .venv/
 ```
 
 ## Current code baseline (post-cleanup)
@@ -147,6 +155,69 @@ already exists).
    `src/main/resources/META-INF/accesstransformer.cfg` (config line is currently
    commented out in `build.gradle`).
 
+## GitHub automation and documentation site
+
+The repository is public at <https://github.com/skylark193/lava-infused> and the
+documentation site is published at <https://skylark193.github.io/lava-infused/>.
+
+### Workflows and scripts
+
+- `.github/workflows/branch.yml` (`Branch Pipeline`) — runs on `push` to any
+  branch except `main` and on `workflow_dispatch`. Jobs: `build`, `gametest`,
+  `docs` (the required status-check names) and `publish`. `publish` derives a
+  Conventional Commit PR title/body via `.github/scripts/pr_metadata.py`,
+  creates or updates the PR (label `automated`), waits for required checks,
+  squash-merges with `gh pr merge`, and dispatches `main.yml` for the merge SHA.
+  Skipped for `release/*` branches.
+- `.github/workflows/main.yml` (`Main Pipeline`) — runs on `push` to `main` and
+  on `workflow_dispatch` (optional `sha`). Jobs: `build`, `gametest`, `docs`,
+  `release`, `deploy-docs`. The `release` job runs
+  `.github/scripts/release.py plan`, prepares an auto-merged
+  `release/vX.Y.Z` PR (updating `gradle.properties` `mod_version` and
+  `CHANGELOG.md` via `release.py apply`), builds
+  `build/libs/lavainfused-X.Y.Z.jar` from merged `main`, and publishes a GitHub
+  Release with the jar attached. `deploy-docs` builds MkDocs strictly and
+  deploys to GitHub Pages.
+- `.github/workflows/runtime-test.yml` — non-required headless client smoke test
+  via MC-Runtime-Test on `push` / `workflow_dispatch`.
+- `.github/scripts/release.py` — Python stdlib release planner/applier
+  (Conventional Commit parsing, SemVer bump, release notes, changelog update).
+- `.github/scripts/pr_metadata.py` — stdlib PR title/body generator from branch
+  commits (newest conventional subject as title; bullet list of all commits in
+  the body so squash merges preserve commit types for release planning).
+
+### Repository configuration
+
+- **Branch ruleset `protect-main`** on `~DEFAULT_BRANCH`: no deletion,
+  non-fast-forward pushes blocked, linear history required, pull request
+  required with squash merges only and 0 approving reviews, required status
+  checks `build`, `gametest`, `docs` (GitHub Actions integration), no bypass
+  actors.
+- **Merge settings:** squash merge only (`PR_TITLE`/`PR_BODY`), auto-merge and
+  delete-branch-on-merge enabled, update branch allowed.
+- **Actions permissions:** workflow default token is read-only; jobs elevate
+  per-job (`contents: write`, `pull-requests: write`, `actions: write` for
+  publish/release; `pages: write`, `id-token: write` for docs deploy). Workflow
+  PR approval is enabled so `GITHUB_TOKEN` can open PRs.
+- **GitHub Pages:** source is GitHub Actions (`build_type: workflow`); the
+  `github-pages` environment restricts deployments to the `main` branch.
+- **Security:** Dependabot alerts + security updates, secret scanning with push
+  protection, CodeQL default setup (Java/Kotlin) with default query suite,
+  private vulnerability reporting (`SECURITY.md`).
+- **Community:** issue templates (bug report, feature request, contact links),
+  PR template, CODEOWNERS (`* @skylark193`), Discussions enabled, Wiki disabled,
+  labels `automated`, `release`, `dependencies`, `ci`, `chore`, `needs-triage`.
+- **MkDocs Material site:** `mkdocs.yml` sets `site_url`, Material theme with
+  light/dark palettes, search, edit/view links, `exclude_docs: /README.md`,
+  snippet inclusion from the repo root, and strict link/nav/anchor validation.
+  `requirements-docs.txt` pins `mkdocs==1.6.1`, `mkdocs-material==9.8.2`,
+  `mkdocs-material-extensions==1.3.1`, `pymdown-extensions==13.1.2`.
+  `NO_MKDOCS_2_WARNING=1` suppresses the Material v2 support-window banner.
+
+Detailed command references, rules, and recovery notes live in
+[development.md](development.md) and [testing.md](testing.md); the contributor
+workflow is in `CONTRIBUTING.md`.
+
 ## Mixins
 
 - Config: `src/main/resources/lavainfused.mixins.json`, declared in
@@ -189,6 +260,11 @@ Fill this in with the first feature:
 
 ## Architectural decisions log
 
+- **2026-12-19** — Initialized local git (`main`) and created the public GitHub
+  repository `skylark193/lava-infused` with full branch/PR/release/docs
+  automation using only `GITHUB_TOKEN` (`branch.yml` + `main.yml` +
+  `.github/scripts/release.py` + `.github/scripts/pr_metadata.py`), a
+  `protect-main` ruleset, and auto-deployed MkDocs Material Pages site.
 - **2026-12-19** — Reset from the NeoForge MDK template to a fresh mod: removed
   all example content, adopted MIT license, AI disclosure, CLAUDE.md, and
   living docs.

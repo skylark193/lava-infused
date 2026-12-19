@@ -7,8 +7,11 @@ Guidance for Claude Code (and other contributors) working in this repository.
 **Lava Infused** — a NeoForge mod for Minecraft that adds lava-infused upgraded variants of things.
 
 - **Status:** fresh-start baseline (reset 2026-12-19). No gameplay content yet; see `docs/content.md`.
+- **Repository:** <https://github.com/skylark193/lava-infused> (public, local git repo, default branch `main`, protected by ruleset `protect-main`)
+- **Documentation site:** <https://skylark193.github.io/lava-infused/> (MkDocs Material, auto-deployed to GitHub Pages from `main`)
 - **Mod ID:** `lavainfused` · **Package:** `com.skylark193.lavainfused` · **Author:** skylark193 · **License:** MIT
 - **Target:** Minecraft 26.1.2 · NeoForge 26.1.2.130 · Java 25 · Gradle 9.2.1 · ModDevGradle 2.0.149
+- **Version:** `mod_version` in `gradle.properties` (SemVer) — updated automatically by the release pipeline; latest release is tagged `vX.Y.Z`
 
 ## Mandatory Development Rules
 
@@ -19,16 +22,26 @@ Guidance for Claude Code (and other contributors) working in this repository.
    - Never claim rendering, textures, models, GUI layout, or visual results were verified by a headless run.
      Record "not verified headlessly" for visual work and add the non-visual checks that do apply.
 2. **Keep CLAUDE.md updated throughout development.** In the same change, update this file whenever structure,
-   packages, entry points, commands, dependencies, versions, conventions, testing setup, rules, or gotchas change.
-   Prune stale lines; keep commands copy-pasteable. Put detail in `docs/` and link it here rather than duplicating.
+   packages, entry points, commands, dependencies, versions, conventions, testing setup, automation, rules, or gotchas
+   change. Prune stale lines; keep commands copy-pasteable. Put detail in `docs/` and link it here rather than duplicating.
 3. **Keep documentation updated throughout development.** Documentation ships in the same change as the code:
    - New/modified content (blocks, items, entities, recipes, loot, tags, worldgen, ...) → update `docs/content.md`
-     (entry, counts, remove "None yet" on first entry) and `CHANGELOG.md` (`[Unreleased]`).
-   - Structure/packages/entry points/registries → `docs/architecture.md` (and this file).
-   - Build/test/CI/JDK/version changes → `docs/development.md`, `docs/testing.md` (and this file).
+     (entry, counts, remove "None yet" on first entry). `CHANGELOG.md` is generated automatically from commits.
+   - Structure/packages/entry points/registries/automation → `docs/architecture.md` (and this file).
+   - Build/test/CI/JDK/version/tooling changes → `docs/development.md`, `docs/testing.md`, `README.md` (and this file).
+   - New `docs/` page → add it to `nav:` in `mkdocs.yml`. Edit root `CHANGELOG.md`, `LICENSE`, `AI_DISCLOSURE.md`
+     (not their `docs/` snippet wrappers). Never link `docs/README.md` from site pages; use its GitHub URL.
    - Read the change-to-doc matrix in `docs/README.md` before finishing a task.
+   - Do **not** hand-edit `CHANGELOG.md` version sections or `mod_version`; the release pipeline owns them.
 4. **Verify before claiming done.** Run `./gradlew --console=plain build` and `./gradlew --console=plain runGameTestServer`;
-   report actual results. Never leave TODOs, skipped tests, or stale docs as "done".
+   when documentation or `mkdocs.yml` changed also run
+   `NO_MKDOCS_2_WARNING=1 python -m mkdocs build --strict` from the repo root. Report actual results.
+   Never leave TODOs, skipped tests, or stale docs as "done".
+5. **Work with the GitHub automation, not against it.** Never push directly to `main` (the `protect-main` ruleset
+   rejects it). Make changes on a branch with Conventional Commit subjects and push; the Branch Pipeline runs the
+   required checks (`build`, `gametest`, `docs`), opens/updates a PR, waits for checks, squash-merges, and dispatches the
+   Main Pipeline. Never bump `mod_version`, edit dated `CHANGELOG.md` sections, create tags/releases, or open/merge PRs
+   manually during normal work. See `docs/development.md` and `docs/testing.md` for pipeline details.
 
 ## Commands
 
@@ -53,9 +66,16 @@ $env:JAVA_HOME = 'C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot'; $env:Path 
 | `./gradlew --console=plain runServer` | Dedicated server `--nogui` (needs `run/eula.txt` with the user's EULA consent; blocks) |
 | `./gradlew --console=plain clean` | Delete `build/` (does not clean IDE output dirs like `bin/`) |
 | `./gradlew --console=plain test` | JUnit tests (none configured currently) |
+| `python -m pip install -r requirements-docs.txt` | Install pinned MkDocs Material dependencies |
+| `NO_MKDOCS_2_WARNING=1 python -m mkdocs build --strict` | Build docs site into `site/`; warnings fail (run from repo root; matches CI `docs` job) |
+| `python -m mkdocs serve` | Local docs preview at `http://127.0.0.1:8000` (docs only, not the Minecraft client) |
+| `python .github/scripts/release.py plan --notes-file OUT.md --plan-file OUT.json` | Dry-run release calculation from git tags/commits |
+| `git push -u origin <branch>` | Trigger the Branch Pipeline: checks → auto PR → auto squash-merge → Main Pipeline |
+| `gh run list --limit 5` / `gh run watch <id> --exit-status` | Inspect or watch workflow runs |
+| `gh release view v<version>` | Inspect a published release and its jar asset |
 
 Off-limits: `runClient` (GUI — forbidden for testing); Gradle `--args` on run tasks (it replaces ModDevGradle's
-`@argfile`; add `programArgument` in `build.gradle` instead).
+`@argfile`; add `programArgument` in `build.gradle` instead); direct pushes to `main`.
 
 ## Architecture
 
@@ -71,7 +91,11 @@ src/main/resources/
   data/lavainfused/test_instance/mod_loads.json   Data-driven GameTest definition
 src/main/templates/META-INF/neoforge.mods.toml    Mod metadata template (placeholders expanded by Gradle)
 src/generated/resources/   Datagen output, also a resource srcDir
-docs/                      Living documentation (see docs/README.md)
+docs/                      Living documentation + MkDocs site pages (see docs/README.md)
+mkdocs.yml                 MkDocs Material config (nav, theme, strict validation, snippets)
+requirements-docs.txt      Pinned docs dependencies (mkdocs 1.6.1, mkdocs-material 9.8.2, ...)
+.github/workflows/         branch.yml (checks + auto PR/merge + dispatch), main.yml (checks + release + Pages), runtime-test.yml
+.github/scripts/           release.py (SemVer/changelog plan/apply), pr_metadata.py (PR title/body from commits)
 ```
 
 - Entry point: exactly one public constructor. Currently `LavaInfused(IEventBus modEventBus)`; may accept
@@ -84,21 +108,55 @@ docs/                      Living documentation (see docs/README.md)
   `build/generated/sources/modMetadata/META-INF/neoforge.mods.toml`. Never edit generated or `bin/` copies.
 - Mixins: add classes under `com.skylark193.lavainfused.mixin` and list them in `lavainfused.mixins.json`.
 - Config: none yet. When added, use `ModConfigSpec` and `ModContainer.registerConfig(...)`.
-- `docs/architecture.md` is the detailed source of truth for structure.
+- `docs/architecture.md` is the detailed source of truth for structure and GitHub automation.
+
+## GitHub automation (summary; detail in `docs/development.md`)
+
+- **Branch Pipeline** (`.github/workflows/branch.yml`): on `push` to non-`main` branches and `workflow_dispatch`;
+  jobs `build`, `gametest`, `docs` (required check names) and `publish`. `publish` (push only, skipped for `release/*`)
+  generates PR title/body with `.github/scripts/pr_metadata.py`, creates/updates PR (label `automated`), waits for
+  `mergeStateStatus`, squash-merges via `gh pr merge --squash`, fetches merge SHA, then
+  `gh workflow run main.yml --ref main -f sha=<merge SHA>`.
+- **Main Pipeline** (`.github/workflows/main.yml`): on `push` to `main` and `workflow_dispatch` with optional `sha`;
+  jobs `build`, `gametest`, `docs`, `release`, `deploy-docs`. `release` plans with `.github/scripts/release.py plan`
+  (no tag → bootstrap release of current `mod_version`; else `feat` → minor, `fix`/`perf`/`revert` → patch,
+  `!`/`BREAKING CHANGE` → major), applies bump on a `release/vX.Y.Z` branch (`mod_version` + dated `CHANGELOG.md`
+  section, resetting `[Unreleased]`), opens `chore(release): vX.Y.Z` PR, dispatches `branch.yml` on it, waits with
+  `gh run watch`, squash-merges, builds `build/libs/lavainfused-X.Y.Z.jar` from merged `main`, and
+  `gh release create vX.Y.Z <jar> --target <sha> --notes-file ... --latest` (idempotent). `deploy-docs` rebuilds
+  MkDocs strictly and deploys to Pages from `main` after `docs` succeeds.
+- **Runtime Test** (`.github/workflows/runtime-test.yml`): non-required headless client smoke test on `push` /
+  `workflow_dispatch`.
+- Only `GITHUB_TOKEN` is used (no PAT/App secrets). GITHUB_TOKEN-caused pushes/merges/tags don't trigger `push`
+  workflows, so stages dispatch each other explicitly; job permissions are elevated per job. Do not add
+  `pull_request` triggers to branch/main pipelines or use `--admin`/auto-merge.
+- **Ruleset `protect-main`**: no deletion/non-fast-forward, linear history, PR required with squash-only merge and
+  0 approvals, required checks `build`, `gametest`, `docs`, empty bypass list (GITHUB_TOKEN cannot bypass).
+- **Pages**: `build_type: workflow`, `github-pages` environment restricted to `main`, URL
+  `https://skylark193.github.io/lava-infused/`.
+- **Repo features**: squash-only merges, auto-merge, delete branch on merge, discussions on, wiki off, topics,
+  Dependabot (github-actions, gradle, pip; grouped), Dependabot alerts/security updates, secret scanning + push
+  protection, CodeQL default setup (Java/Kotlin), private vulnerability reporting, issue templates, PR template,
+  CODEOWNERS (`* @skylark193`), labels `automated`, `release`, `dependencies`, `ci`, `chore`, `needs-triage`.
 
 ## Key Files
 
 - `src/main/java/com/skylark193/lavainfused/LavaInfused.java` — mod entry point
 - `src/main/java/com/skylark193/lavainfused/gametest/ModGameTests.java` — GameTest function bodies
 - `src/main/templates/META-INF/neoforge.mods.toml` — mod metadata template (license, credits, mixins, deps)
-- `gradle.properties` — versions + mod identity (`mod_license=MIT` must stay in sync with `LICENSE`)
+- `gradle.properties` — versions + mod identity (`mod_license=MIT` must stay in sync with `LICENSE`; `mod_version` is pipeline-managed)
 - `build.gradle` — ModDevGradle runs (incl. `gameTestServer` test filter/report), metadata expansion
 - `src/main/resources/data/lavainfused/test_instance/mod_loads.json` — baseline smoke GameTest
 - `src/main/resources/lavainfused.mixins.json` — mixin config
-- `.github/workflows/build.yml` — CI: `build` + headless `gametest` jobs
-- `.github/workflows/runtime-test.yml` — CI: headless client world-load smoke test (MC-Runtime-Test)
-- `docs/README.md` — documentation index and update matrix
-- `README.md`, `LICENSE`, `TEMPLATE_LICENSE.txt`, `AI_DISCLOSURE.md`, `CHANGELOG.md`
+- `mkdocs.yml`, `requirements-docs.txt` — MkDocs Material site config and pinned deps
+- `docs/index.md` — docs landing page; `docs/changelog.md`, `docs/license.md`, `docs/ai_disclosure.md` — snippet wrappers
+- `docs/README.md` — documentation index and update matrix (excluded from published site)
+- `.github/workflows/branch.yml` — branch checks + automated PR/merge + dispatch
+- `.github/workflows/main.yml` — main checks + release (SemVer, changelog PR, jar release) + Pages deploy
+- `.github/workflows/runtime-test.yml` — headless client world-load smoke test (MC-Runtime-Test)
+- `.github/scripts/release.py`, `.github/scripts/pr_metadata.py` — release/PR automation (stdlib Python)
+- `.github/dependabot.yml`, `.github/CODEOWNERS`, `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md`
+- `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `SUPPORT.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md`, `AI_DISCLOSURE.md`, `LICENSE`, `TEMPLATE_LICENSE.txt`
 
 ## Testing (headless only)
 
@@ -115,8 +173,11 @@ GameTests in Minecraft 26.1.2 are **data-driven** — there are no `@GameTest`/`
 - `mod_loads` is the baseline smoke test. Every new behavior/feature needs at least one GameTest.
 - `test_instance`/`test_environment` JSON are datapack registries loaded on every world join — invalid JSON breaks
   normal world loading, not just tests.
-- Other headless layers: build, datagen, dedicated server (`runServer`), MC-Runtime-Test CI, local HeadlessMc
-  (`headlessmc -Dhmc.jline.enabled=false launch --headless <profile>` — see `docs/testing.md`; `--offline` is CI-only).
+- Other headless layers: build, datagen, dedicated server (`runServer`), docs strict build, MC-Runtime-Test CI, local
+  HeadlessMc (`headlessmc -Dhmc.jline.enabled=false launch --headless <profile>` — see `docs/testing.md`; `--offline`
+  is CI-only).
+- CI: `branch.yml`/`main.yml` run `build`, `gametest`, `docs` (required checks) and deploy docs from `main`;
+  `runtime-test.yml` runs the non-blocking headless client smoke test.
 - See `docs/testing.md` for commands, HeadlessMc setup, CI details, and what headless testing cannot verify.
 
 ## Code Style
@@ -127,6 +188,8 @@ GameTests in Minecraft 26.1.2 are **data-driven** — there are no `@GameTest`/`
   `item.lavainfused.<id>`, `entity.lavainfused.<id>`, `itemGroup.lavainfused.<id>`.
 - Prefer datagen providers over hand-edited JSON. No MDK example code or placeholder identifiers.
 - Keep mixins minimal and documented; `overwrites.requireAnnotations` is enabled.
+- Commit subjects follow Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `ci:`, ...); scopes welcome;
+  `!` or `BREAKING CHANGE:` for breaking changes. Newest conventional subject becomes the PR title.
 
 ## Gotchas
 
@@ -140,18 +203,32 @@ GameTests in Minecraft 26.1.2 are **data-driven** — there are no `@GameTest`/`
 - Never pass Gradle `--args` to ModDevGradle run tasks (replaces the `@argfile`); edit `programArgument` instead.
 - `runGameTestServer` with no `--tests` filter runs all registered tests and exits 0 even on zero tests.
 - `runServer` needs `run/eula.txt`; only accept the Minecraft EULA with the user's consent.
-- This directory is **not a git repository**; do not `git init` or commit unless asked.
-- `.gradle/`, `build/`, `run/`, `bin/`, `.eclipse/`, `.vscode/` are gitignored/generated. `gradlew clean` leaves
-  `bin/` and `.eclipse/` behind; delete them manually if stale.
+- **Do not push to `main`:** ruleset `protect-main` requires a PR and green `build`, `gametest`, `docs` checks;
+  `GITHUB_TOKEN` cannot bypass rulesets. Push a feature branch instead; the Branch Pipeline merges it.
+- **GITHUB_TOKEN triggers:** pushes/merges/tags/releases made with `GITHUB_TOKEN` do not trigger `push`/`release`
+  workflows; pipelines chain via `workflow_dispatch` (`gh workflow run`). PRs created by `GITHUB_TOKEN` would create
+  `action_required` runs on `pull_request` events — that's why branch/main workflows have no `pull_request` trigger.
+- **Release automation:** `mod_version` and `CHANGELOG.md` dated sections are updated only by `release.py` on `main`;
+  never edit them by hand. Release planning excludes commits reachable from the latest `v*` tag and ignores
+  `chore(release)` commits. Release creation skips if the tag's release already exists.
+- **MkDocs:** always run from repo root (snippets `base_path: ["."]`, relative paths for wrappers); `docs/README.md`
+  is excluded from the site (`exclude_docs`), so don't link to it from site pages — use the GitHub URL. Warnings fail
+  `--strict`; `NO_MKDOCS_2_WARNING=1` silences the Material v2 support-window banner. `site/` is gitignored.
+- `.gradle/`, `build/`, `run/`, `bin/`, `.eclipse/`, `.vscode/`, `site/`, `__pycache__/`, `.venv/`, `src/generated/**/.cache/`
+  are gitignored/generated. `gradlew clean` leaves `bin/` and `.eclipse/` behind; delete them manually if stale.
 
 ## Workflow
 
 - Before work: read `docs/README.md`, `docs/architecture.md`, and the relevant page (`docs/content.md`,
   `docs/testing.md`, `docs/development.md`); follow the adding-content checklist in `docs/development.md`.
-- Implement in small changes. In the same change: update `docs/` (per matrix), `CHANGELOG.md` `[Unreleased]`,
-  and `CLAUDE.md` if any rule/command/structure/gotcha changed.
-- Verify headlessly (`./gradlew --console=plain build` and `runGameTestServer`); record real results.
-- Release: move `[Unreleased]` to a dated version, bump `mod_version` in `gradle.properties`, re-check docs/README.
+- Implement in small changes on a branch. In the same change: update `docs/` (per matrix), `mkdocs.yml` nav for new
+  pages, and `CLAUDE.md` if any rule/command/structure/gotcha changed. `CHANGELOG.md` is auto-generated from commits.
+- Verify headlessly (`./gradlew --console=plain build` and `runGameTestServer`, plus
+  `NO_MKDOCS_2_WARNING=1 python -m mkdocs build --strict` for docs); record real results.
+- Commit with a Conventional Commit (`feat:`/`fix:`/`docs:`/...) and push the branch; watch the Branch Pipeline and
+  Main Pipeline with `gh run list`/`gh run watch`. Do not open/merge PRs or push `main` directly.
+- Release: automatic on merge to `main` — the Main Pipeline bumps `mod_version`, updates `CHANGELOG.md` via a release
+  PR, tags `vX.Y.Z`, attaches the built jar to a GitHub Release, and deploys the docs site.
 
 ## License & AI Disclosure
 

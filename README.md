@@ -1,10 +1,17 @@
 # Lava Infused
 
+[![Main Pipeline](https://github.com/skylark193/lava-infused/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/skylark193/lava-infused/actions/workflows/main.yml)
+[![Latest release](https://img.shields.io/github/v/release/skylark193/lava-infused)](https://github.com/skylark193/lava-infused/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Documentation](https://img.shields.io/badge/docs-skylark193.github.io%2Flava--infused-blue)](https://skylark193.github.io/lava-infused/)
+
 A NeoForge mod for Minecraft that adds lava-infused upgraded variants of things.
 
 > **Status:** fresh-start baseline (2026-12-19). No gameplay content has been
-> added yet — see [docs/content.md](docs/content.md) for the living content
-> catalog, which is updated as content lands.
+> added yet — see the [Content Catalog](https://skylark193.github.io/lava-infused/content/)
+> for the living catalog, which is updated as content lands.
+
+**Documentation site:** <https://skylark193.github.io/lava-infused/>
 
 ## Supported versions
 
@@ -17,14 +24,15 @@ A NeoForge mod for Minecraft that adds lava-infused upgraded variants of things.
 | ModDevGradle | 2.0.149 |
 
 - **Mod ID:** `lavainfused`
-- **Version:** `1.0.0`
 - **Author:** skylark193
 - **License:** MIT (see [LICENSE](LICENSE))
+- **Latest mod version:** see [Releases](https://github.com/skylark193/lava-infused/releases/latest)
 
 ## Content
 
-None yet. Gameplay content (blocks, items, entities, recipes, ...) will be
-catalogued in [docs/content.md](docs/content.md).
+None yet. Gameplay content (blocks, items, entities, recipes, ...) is
+catalogued in the [Content Catalog](https://skylark193.github.io/lava-infused/content/)
+as it lands.
 
 ## Requirements
 
@@ -34,9 +42,10 @@ catalogued in [docs/content.md](docs/content.md).
 
 ## Installation
 
-1. Build the mod (see below) or obtain a release jar.
-2. Place `lavainfused-<version>.jar` in the `mods/` folder of a NeoForge 26.1.2
-   game profile or server.
+1. Download the latest `lavainfused-<version>.jar` from
+   [GitHub Releases](https://github.com/skylark193/lava-infused/releases).
+   Release jars are built and attached automatically by the Main Pipeline.
+2. Place it in the `mods/` folder of a NeoForge 26.1.2 game profile or server.
 
 ## Building from source
 
@@ -71,19 +80,56 @@ graphical client for verification:
 | `./gradlew --console=plain runGameTestServer` | Headless GameTests (`--tests lavainfused:*`, report in `run/gametest-report.xml`) |
 | `./gradlew --console=plain runData` | Headless data generation into `src/generated/resources` |
 | `./gradlew --console=plain runServer` | Dedicated server (`--nogui`; requires accepting the EULA in `run/eula.txt`) |
+| `NO_MKDOCS_2_WARNING=1 python -m mkdocs build --strict` | Documentation site builds without warnings |
 
 See [docs/testing.md](docs/testing.md) for the full headless testing policy,
 HeadlessMc usage, and the CI workflows.
 
+## Automation
+
+The repository is fully automated from branch push to release and docs deploy:
+
+- **Branches → PRs → `main`:** pushing any branch except `main` runs the
+  `Branch Pipeline` (`build`, `gametest`, `docs`). When the checks pass it
+  creates or updates a pull request titled from the newest
+  [Conventional Commit](https://www.conventionalcommits.org/), squash-merges it,
+  deletes the branch, and dispatches the `Main Pipeline`.
+- **Main Pipeline:** builds and tests `main`, computes the next SemVer release
+  from Conventional Commits (`feat` → minor, `fix`/`perf`/`revert` → patch,
+  `!`/`BREAKING CHANGE` → major), updates `gradle.properties` and
+  `CHANGELOG.md` through an auto-merged `release/vX.Y.Z` pull request, tags
+  `vX.Y.Z`, and publishes a **GitHub Release with the mod jar attached**.
+- **Documentation:** the MkDocs Material site in `mkdocs.yml` / `docs/` is built
+  strictly on every branch and deployed automatically to GitHub Pages from
+  `main`: <https://skylark193.github.io/lava-infused/>.
+- **Repository features:** `main` is protected by the `protect-main` ruleset
+  (pull request + required checks `build`, `gametest`, `docs`); Dependabot
+  (Actions, Gradle, Python docs), CodeQL default setup, secret scanning with
+  push protection, Dependabot alerts and security updates, issue templates,
+  CODEOWNERS, and a private security policy are enabled.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the day-to-day workflow and
+[docs/development.md](docs/development.md) for the release pipeline details.
+
 ## Documentation
+
+Published site: <https://skylark193.github.io/lava-infused/>
 
 | Document | Contents |
 |----------|----------|
+| [docs/index.md](docs/index.md) | Documentation site landing page |
 | [docs/README.md](docs/README.md) | Documentation index and the mandatory update policy |
-| [docs/architecture.md](docs/architecture.md) | Project structure, toolchain, and registration pipeline |
+| [docs/architecture.md](docs/architecture.md) | Project structure, toolchain, registration pipeline, GitHub automation |
 | [docs/content.md](docs/content.md) | Living catalog of all gameplay content (currently empty) |
 | [docs/testing.md](docs/testing.md) | Headless-only testing policy, commands, and CI |
-| [docs/development.md](docs/development.md) | Setup, conventions, and adding-content checklists |
+| [docs/development.md](docs/development.md) | Setup, conventions, adding-content checklists, release pipeline |
+| [docs/changelog.md](docs/changelog.md) | Published changelog (includes `CHANGELOG.md`) |
+| [docs/license.md](docs/license.md) | Published license (includes `LICENSE`) |
+| [docs/ai_disclosure.md](docs/ai_disclosure.md) | Published AI disclosure (includes `AI_DISCLOSURE.md`) |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Contributor workflow and automation rules |
+| [SECURITY.md](SECURITY.md) | Private vulnerability reporting |
+| [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Contributor Covenant 2.1 |
+| [SUPPORT.md](SUPPORT.md) | Where to get help |
 | [CLAUDE.md](CLAUDE.md) | Agent/developer instructions and mandatory rules |
 | [CHANGELOG.md](CHANGELOG.md) | Notable changes |
 | [AI_DISCLOSURE.md](AI_DISCLOSURE.md) | AI-assistance disclosure |
@@ -111,3 +157,4 @@ Mojang assets remain subject to their own terms.
 - [NeoForge](https://neoforged.net/) and the NeoForge MDK template
 - [NeoForge documentation](https://docs.neoforged.net/)
 - [NeoForged Discord](https://discord.neoforged.net/)
+- [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/)

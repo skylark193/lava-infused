@@ -36,8 +36,10 @@ $env:JAVA_HOME = 'C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot'
 $env:Path = "$env:JAVA_HOME\bin;$env:Path"
 ```
 
-The project path contains spaces — quote paths. The directory is not a git
-repository yet.
+The project path contains spaces — quote paths. The directory is a git
+repository with remote `origin` (`https://github.com/skylark193/lava-infused.git`);
+all changes reach `main` through the automated Branch Pipeline (see
+[development.md](development.md)).
 
 ## Test layers
 
@@ -49,9 +51,11 @@ repository yet.
 | 4. Dedicated server | `./gradlew --console=plain runServer` | Server boot / interactive commands (`/test run lavainfused:*`, `stop`) | `--nogui` already set; needs `run/eula.txt` (EULA consent only); blocks until stopped |
 | 5. Headless client | `headlessmc -Dhmc.jline.enabled=false launch --headless <profile>` | Client-side boot / screen-tree smoke checks | Requires HeadlessMc setup below; no rendering; returns `Screen:` dumps, not pixels |
 | 6. Unit tests | `./gradlew --console=plain test` | Pure JUnit tests | None configured yet (`src/test` absent) |
+| 7. Docs build | `NO_MKDOCS_2_WARNING=1 python -m mkdocs build --strict` | MkDocs Material site builds with zero warnings | Run from the repo root; required CI check `docs` |
 
-CI runs layers 1, 2 (`.github/workflows/build.yml`) and 5
-(`.github/workflows/runtime-test.yml`).
+CI runs layers 1, 2, and 7 in `.github/workflows/branch.yml` (branches) and
+`.github/workflows/main.yml` (`main`), and layer 5 in
+`.github/workflows/runtime-test.yml`.
 
 ## GameTests (Minecraft 26.1.2)
 
@@ -172,8 +176,10 @@ verifies the mod loads and the GameTest framework runs a function from it.
 2. Run `./gradlew --console=plain runGameTestServer` and confirm the failure.
 3. Implement the feature.
 4. Re-run until green.
-5. Update `docs/content.md` (entry, GameTest reference, counts) and
-   `CHANGELOG.md`.
+5. Update `docs/content.md` (entry, GameTest reference, counts), the matching
+   `docs/` pages, `CLAUDE.md` if structure/conventions changed, and
+   `mkdocs.yml` nav for any new page. Commit with a Conventional Commit; the
+   release pipeline writes `CHANGELOG.md` and bumps `mod_version`.
 
 Every new feature or bugfix must add at least one GameTest with a stable
 `lavainfused:<id>`. Never merge with zero tests or with tests filtered out.
@@ -276,12 +282,48 @@ verify widget trees and text, not pixels. On first use, confirm paths with
 
 ## CI workflows
 
-- `.github/workflows/build.yml`
-  - `build` — JDK 25 (Temurin), Gradle setup, `./gradlew --console=plain build`.
-  - `gametest` — `./gradlew --console=plain runGameTestServer` (headless
-    GameTestServer; fails on zero matching tests thanks to `--tests
+All workflows run headless on `ubuntu-latest` with JDK 25 (Temurin) or Python
+3.14 and use the workflow's `GITHUB_TOKEN` (no PAT or app secrets).
+
+- `.github/workflows/branch.yml` — **Branch Pipeline** (`on: push` for all
+  branches except `main`, plus `workflow_dispatch`; concurrency
+  `branch-${{ github.ref }}` cancels superseded runs)
+  - `build` (required check) — `./gradlew --console=plain build`, uploads
+    `build/libs/lavainfused-*.jar`.
+  - `gametest` (required check) — `./gradlew --console=plain runGameTestServer`
+    (headless GameTestServer; fails on zero matching tests thanks to `--tests
     lavainfused:*`), uploads `run/gametest-report.xml`.
-- `.github/workflows/runtime-test.yml`
+  - `docs` (required check) — installs `requirements-docs.txt`, runs
+    `python -m mkdocs build --strict` with `NO_MKDOCS_2_WARNING=1`, uploads
+    `site/`.
+  - `publish` (push events only; skipped for `release/*` branches) — runs after
+    the required checks. Fetches `origin/main`, skips if the branch has no diff,
+    generates the PR title/body from commits with
+    `.github/scripts/pr_metadata.py`, creates or updates a PR labelled
+    `automated`, waits for `mergeStateStatus` to be mergeable (the required
+    checks are already green from this run), squash-merges with
+    `gh pr merge --squash`, then dispatches `main.yml` for the new `main` SHA
+    (`gh workflow run main.yml --ref main -f sha=...`).
+- `.github/workflows/main.yml` — **Main Pipeline** (`on: push` on `main` plus
+  `workflow_dispatch` with optional `sha`; concurrency `main-pipeline`,
+  `cancel-in-progress: false`)
+  - `build`, `gametest`, `docs` (required check names) — same checks as the
+    branch pipeline, checked out at `inputs.sha || github.sha`.
+  - `release` (needs build, gametest, docs; `contents: write`,
+    `pull-requests: write`, `actions: write`) — runs
+    `.github/scripts/release.py plan`, prepares and merges the
+    `release/vX.Y.Z` PR when a release is due (dispatching `branch.yml` on the
+    release branch and watching it, because `GITHUB_TOKEN` pushes do not trigger
+    `push` workflows), builds `build/libs/lavainfused-X.Y.Z.jar` from the merged
+    `main`, and creates the GitHub Release with the jar attached. Bootstrap case
+    (no `v*` tag yet) publishes the current `mod_version` directly.
+  - `deploy-docs` (needs docs, release; skipped unless `docs` passed on
+    `refs/heads/main`; `pages: write`, `id-token: write`) — checks out latest
+    `main`, rebuilds the site strictly, and deploys to GitHub Pages
+    (`https://skylark193.github.io/lava-infused/`). Job concurrency group
+    `pages` prevents overlapping deployments.
+- `.github/workflows/runtime-test.yml` — **Runtime Test (Headless Client)**
+  (`on: push`, `workflow_dispatch`; not a required check)
   - `runtime-test` — builds the mod, stages the jar into `run/mods/` (failing
     the step if no `lavainfused-*.jar` was copied), and runs
     `headlesshq/mc-runtime-test@5.1.0` with `mc: 26.1.2`, `modloader: neoforge`,
@@ -292,13 +334,23 @@ verify widget trees and text, not pixels. On first use, confirm paths with
     itself; do not pass `-lwjgl` again (HeadlessMc rejects the duplicate option).
     This is a headless client boot + world-load smoke test (production
     NeoForge GameTest discovery is unreliable, so GameTests stay in the
-    `gametest` job).
+    `gametest` jobs).
   - Re-check the latest MC-Runtime-Test release before bumping the pinned tag.
-    The workflow has not yet been exercised on GitHub Actions; if it fails on
-    inputs, compare against the action's README/`action.yml`.
 
-CI jobs must remain headless (no GUI/xvfb window steps; `xvfb: false` with the
-action's `-lwjgl` patch for the client smoke test).
+Rules that keep the automation working:
+
+- Only `build`, `gametest`, and `docs` are required checks in the
+  `protect-main` ruleset; keep their job names/contexts unchanged.
+- `GITHUB_TOKEN`-created pushes, merges, tags, and releases do not trigger
+  `push`/`release` workflows, and `GITHUB_TOKEN` cannot bypass rulesets. The
+  pipelines therefore chain with `workflow_dispatch` and merge with
+  `gh pr merge --squash` after required checks pass — do not replace this with
+  `--admin` or auto-merge.
+- Do not add `pull_request` triggers to the branch/main pipelines: PRs created
+  by `GITHUB_TOKEN` would create approval-required runs that conflict with the
+  push runs.
+- CI jobs must remain headless (no GUI/xvfb window steps; `xvfb: false` with the
+  action's `-lwjgl` patch for the client smoke test).
 
 ## What headless testing cannot verify
 
@@ -342,6 +394,7 @@ caveat in docs/change notes.
 ## Evidence rule
 
 Before claiming a change is complete, run `./gradlew --console=plain build`
-and `./gradlew --console=plain runGameTestServer`, and report the actual
-results (pass/fail counts, errors). Never claim a headless run verified visual
-output.
+and `./gradlew --console=plain runGameTestServer` (plus
+`NO_MKDOCS_2_WARNING=1 python -m mkdocs build --strict` when documentation
+changed), and report the actual results (pass/fail counts, errors). Never claim
+a headless run verified visual output.
