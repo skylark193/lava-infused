@@ -302,7 +302,8 @@ All workflows run headless on `ubuntu-latest` with JDK 25 (Temurin) or Python
     `.github/scripts/pr_metadata.py`, creates or updates a PR labelled
     `automated`, waits for `mergeStateStatus` to be mergeable (the required
     checks are already green from this run), squash-merges with
-    `gh pr merge --squash`, then dispatches `main.yml` for the new `main` SHA
+    `gh pr merge --squash`, deletes the merged remote branch via the Git refs
+    API, then dispatches `main.yml` for the new `main` SHA
     (`gh workflow run main.yml --ref main -f sha=...`).
 - `.github/workflows/main.yml` — **Main Pipeline** (`on: push` on `main` plus
   `workflow_dispatch` with optional `sha`; concurrency `main-pipeline`,
@@ -317,10 +318,11 @@ All workflows run headless on `ubuntu-latest` with JDK 25 (Temurin) or Python
     branch, watches it with `gh run watch`, and then posts `build`, `gametest`,
     and `docs` commit statuses on the release head SHA (`workflow_dispatch`
     check runs are not included in the PR required-check rollup, and the
-    ruleset's required checks are not pinned to an integration). It then builds
-    `build/libs/lavainfused-X.Y.Z.jar` from the merged `main` and creates the
-    GitHub Release with the jar attached. Bootstrap case (no `v*` tag yet)
-    publishes the current `mod_version` directly.
+    ruleset's required checks are not pinned to an integration). It then
+    squash-merges the PR, deletes the remote release branch via the Git refs
+    API, builds `build/libs/lavainfused-X.Y.Z.jar` from the merged `main`, and
+    creates the GitHub Release with the jar attached. Bootstrap case (no `v*`
+    tag yet) publishes the current `mod_version` directly.
   - `deploy-docs` (needs docs, release; skipped unless `docs` passed on
     `refs/heads/main`; `pages: write`, `id-token: write`) — checks out latest
     `main`, rebuilds the site strictly, and deploys to GitHub Pages

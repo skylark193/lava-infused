@@ -115,16 +115,16 @@ requirements-docs.txt      Pinned docs dependencies (mkdocs 1.6.1, mkdocs-materi
 - **Branch Pipeline** (`.github/workflows/branch.yml`): on `push` to non-`main` branches and `workflow_dispatch`;
   jobs `build`, `gametest`, `docs` (required check names) and `publish`. `publish` (push only, skipped for `release/*`)
   generates PR title/body with `.github/scripts/pr_metadata.py`, creates/updates PR (label `automated`), waits for
-  `mergeStateStatus`, squash-merges via `gh pr merge --squash`, fetches merge SHA, then
-  `gh workflow run main.yml --ref main -f sha=<merge SHA>`.
+  `mergeStateStatus`, squash-merges via `gh pr merge --squash`, deletes the merged remote branch via the Git refs API,
+  fetches merge SHA, then `gh workflow run main.yml --ref main -f sha=<merge SHA>`.
 - **Main Pipeline** (`.github/workflows/main.yml`): on `push` to `main` and `workflow_dispatch` with optional `sha`;
   jobs `build`, `gametest`, `docs`, `release`, `deploy-docs`. `release` plans with `.github/scripts/release.py plan`
   (no tag → bootstrap release of current `mod_version`; else `feat` → minor, `fix`/`perf`/`revert` → patch,
   `!`/`BREAKING CHANGE` → major), applies bump on a `release/vX.Y.Z` branch (`mod_version` + dated `CHANGELOG.md`
   section, resetting `[Unreleased]`), opens `chore(release): vX.Y.Z` PR, dispatches `branch.yml` on it, waits with
   `gh run watch`, posts the required `build`/`gametest`/`docs` commit statuses on the release head SHA (statuses: write;
-  workflow_dispatch check runs are not counted in the PR required-check rollup), squash-merges, builds
-  `build/libs/lavainfused-X.Y.Z.jar` from merged `main`, and
+  workflow_dispatch check runs are not counted in the PR required-check rollup), squash-merges, deletes the merged
+  remote release branch, builds `build/libs/lavainfused-X.Y.Z.jar` from merged `main`, and
   `gh release create vX.Y.Z <jar> --target <sha> --notes-file ... --latest` (idempotent). `deploy-docs` rebuilds
   MkDocs strictly and deploys to Pages from `main` after `docs` succeeds.
 - **Runtime Test** (`.github/workflows/runtime-test.yml`): non-required headless client smoke test on `push` /
