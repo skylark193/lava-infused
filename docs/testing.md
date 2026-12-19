@@ -310,13 +310,17 @@ All workflows run headless on `ubuntu-latest` with JDK 25 (Temurin) or Python
   - `build`, `gametest`, `docs` (required check names) — same checks as the
     branch pipeline, checked out at `inputs.sha || github.sha`.
   - `release` (needs build, gametest, docs; `contents: write`,
-    `pull-requests: write`, `actions: write`) — runs
+    `pull-requests: write`, `actions: write`, `statuses: write`) — runs
     `.github/scripts/release.py plan`, prepares and merges the
-    `release/vX.Y.Z` PR when a release is due (dispatching `branch.yml` on the
-    release branch and watching it, because `GITHUB_TOKEN` pushes do not trigger
-    `push` workflows), builds `build/libs/lavainfused-X.Y.Z.jar` from the merged
-    `main`, and creates the GitHub Release with the jar attached. Bootstrap case
-    (no `v*` tag yet) publishes the current `mod_version` directly.
+    `release/vX.Y.Z` PR when a release is due. Because `GITHUB_TOKEN` pushes do
+    not trigger `push` workflows, it dispatches `branch.yml` on the release
+    branch, watches it with `gh run watch`, and then posts `build`, `gametest`,
+    and `docs` commit statuses on the release head SHA (`workflow_dispatch`
+    check runs are not included in the PR required-check rollup, and the
+    ruleset's required checks are not pinned to an integration). It then builds
+    `build/libs/lavainfused-X.Y.Z.jar` from the merged `main` and creates the
+    GitHub Release with the jar attached. Bootstrap case (no `v*` tag yet)
+    publishes the current `mod_version` directly.
   - `deploy-docs` (needs docs, release; skipped unless `docs` passed on
     `refs/heads/main`; `pages: write`, `id-token: write`) — checks out latest
     `main`, rebuilds the site strictly, and deploys to GitHub Pages
@@ -340,7 +344,12 @@ All workflows run headless on `ubuntu-latest` with JDK 25 (Temurin) or Python
 Rules that keep the automation working:
 
 - Only `build`, `gametest`, and `docs` are required checks in the
-  `protect-main` ruleset; keep their job names/contexts unchanged.
+  `protect-main` ruleset; keep their job names/contexts unchanged. Their
+  required contexts have no `integration_id` pin so the release job can post
+  verified commit statuses after watching the dispatched Branch Pipeline run.
+- The ruleset keeps `require_extra_approval_for_unattributed_changes` disabled.
+  GitHub defaults it to enabled, which blocks `GITHUB_TOKEN`-authored release
+  PRs (their commits are unattributed) because GITHUB_TOKEN cannot approve.
 - `GITHUB_TOKEN`-created pushes, merges, tags, and releases do not trigger
   `push`/`release` workflows, and `GITHUB_TOKEN` cannot bypass rulesets. The
   pipelines therefore chain with `workflow_dispatch` and merge with

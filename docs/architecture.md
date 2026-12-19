@@ -174,7 +174,10 @@ documentation site is published at <https://skylark193.github.io/lava-infused/>.
   `release`, `deploy-docs`. The `release` job runs
   `.github/scripts/release.py plan`, prepares an auto-merged
   `release/vX.Y.Z` PR (updating `gradle.properties` `mod_version` and
-  `CHANGELOG.md` via `release.py apply`), builds
+  `CHANGELOG.md` via `release.py apply`), dispatches `branch.yml` on the release
+  branch, verifies the run and posts the required `build`/`gametest`/`docs`
+  commit statuses on the release head SHA (workflow_dispatch check runs are not
+  counted in the PR required-check rollup), builds
   `build/libs/lavainfused-X.Y.Z.jar` from merged `main`, and publishes a GitHub
   Release with the jar attached. `deploy-docs` builds MkDocs strictly and
   deploys to GitHub Pages.
@@ -190,15 +193,18 @@ documentation site is published at <https://skylark193.github.io/lava-infused/>.
 
 - **Branch ruleset `protect-main`** on `~DEFAULT_BRANCH`: no deletion,
   non-fast-forward pushes blocked, linear history required, pull request
-  required with squash merges only and 0 approving reviews, required status
-  checks `build`, `gametest`, `docs` (GitHub Actions integration), no bypass
-  actors.
+  required with squash merges only, 0 approving reviews and
+  `require_extra_approval_for_unattributed_changes: false` (otherwise
+  GITHUB_TOKEN-authored release PRs are blocked), required status checks
+  `build`, `gametest`, `docs` with no `integration_id` pin (push runs satisfy
+  them with Actions check runs; the release job posts verified commit statuses
+  after the dispatched run succeeds), no bypass actors.
 - **Merge settings:** squash merge only (`PR_TITLE`/`PR_BODY`), auto-merge and
   delete-branch-on-merge enabled, update branch allowed.
 - **Actions permissions:** workflow default token is read-only; jobs elevate
-  per-job (`contents: write`, `pull-requests: write`, `actions: write` for
-  publish/release; `pages: write`, `id-token: write` for docs deploy). Workflow
-  PR approval is enabled so `GITHUB_TOKEN` can open PRs.
+  per-job (`contents: write`, `pull-requests: write`, `actions: write`,
+  `statuses: write` for publish/release; `pages: write`, `id-token: write` for
+  docs deploy). Workflow PR approval is enabled so `GITHUB_TOKEN` can open PRs.
 - **GitHub Pages:** source is GitHub Actions (`build_type: workflow`); the
   `github-pages` environment restricts deployments to the `main` branch.
 - **Security:** Dependabot alerts + security updates, secret scanning with push
