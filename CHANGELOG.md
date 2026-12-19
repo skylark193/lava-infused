@@ -10,6 +10,12 @@ Versions match `mod_version` in `gradle.properties`.
 
 _No changes yet._
 
+## [1.2.0] - 2026-12-19
+
+### Added
+
+- **tools:** add animated lava vein texture generator
+
 ## [1.1.2] - 2026-12-19
 
 ### Fixed
