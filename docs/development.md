@@ -7,7 +7,7 @@ Last updated: 2026-12-19
 - **JDK 25** — required by the Minecraft 26.1.2 / NeoForge 26.1.2.130 toolchain.
   On this machine JDK 25 is at `C:/Program Files/Microsoft/jdk-25.0.5.103-hotspot`.
   The system `JAVA_HOME` is JDK 11 and `java` on `PATH` is JDK 16; both break
-  Gradle 9.2.1, so set JDK 25 for every command:
+  Gradle 9.x, so set JDK 25 for every command:
 
   ```sh
   # Git Bash
@@ -68,7 +68,7 @@ ModDevGradle's `@programArgsFile` argument. Edit `programArgument` in
 build.gradle          ModDevGradle plugin, run configs, metadata expansion, Java 25 toolchain
 gradle.properties     Versions and mod identity (single source of toolchain versions; mod_version managed by releases)
 settings.gradle       Plugin management + foojay toolchain resolver
-gradlew(.bat)         Gradle 9.2.1 wrapper
+gradlew(.bat)         Gradle 9.x wrapper (exact version in gradle/wrapper/gradle-wrapper.properties)
 mkdocs.yml            MkDocs Material site configuration (nav, theme, strict validation)
 requirements-docs.txt Pinned Python dependencies for the docs build
 src/main/java/com/skylark193/lavainfused/   Java sources

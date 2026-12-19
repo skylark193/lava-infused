@@ -20,7 +20,7 @@ A NeoForge mod for Minecraft that adds lava-infused upgraded variants of things.
 | Minecraft | 26.1.2 |
 | NeoForge | 26.1.2.130 |
 | Java | 25 |
-| Gradle | 9.2.1 (wrapper) |
+| Gradle | 9.x wrapper (exact version in `gradle/wrapper/gradle-wrapper.properties`) |
 | ModDevGradle | 2.0.149 |
 
 - **Mod ID:** `lavainfused`
@@ -50,7 +50,7 @@ as it lands.
 ## Building from source
 
 The build requires JDK 25. On the development machine the default `JAVA_HOME`
-is JDK 11 and the `java` on `PATH` is JDK 16, which break Gradle 9.2.1 — point
+is JDK 11 and the `java` on `PATH` is JDK 16, which break Gradle 9.x — point
 both at JDK 25 first:
 
 ```sh
@@ -118,6 +118,7 @@ Published site: <https://skylark193.github.io/lava-infused/>
 | Document | Contents |
 |----------|----------|
 | [docs/index.md](docs/index.md) | Documentation site landing page |
+| [docs/getting-started.md](docs/getting-started.md) | Installation and verification guide for clients and servers |
 | [docs/README.md](docs/README.md) | Documentation index and the mandatory update policy |
 | [docs/architecture.md](docs/architecture.md) | Project structure, toolchain, registration pipeline, GitHub automation |
 | [docs/content.md](docs/content.md) | Living catalog of all gameplay content (currently empty) |

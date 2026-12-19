@@ -25,7 +25,7 @@ or mixin setup changes.
 | Minecraft | 26.1.2 (`minecraft_version`, `minecraft_version_range=[26.1.2]`) |
 | NeoForge | 26.1.2.130 (`neo_version`; dependency range `[26.1.2.130,)`) |
 | Java | 25 toolchain (`java.toolchain.languageVersion = 25`) |
-| Gradle | 9.2.1 wrapper (`gradle/wrapper/gradle-wrapper.properties`, BIN) |
+| Gradle | 9.x wrapper (`gradle/wrapper/gradle-wrapper.properties`, BIN; exact version pinned there) |
 | ModDevGradle | 2.0.149 (`net.neoforged.moddev`) |
 | Build style | Single-module Gradle build; `archivesName = lavainfused`, group `com.skylark193.lavainfused` |
 
@@ -39,7 +39,7 @@ remap step. In 26.1.2, resource locations are `net.minecraft.resources.Identifie
 build.gradle                 ModDevGradle runs, metadata expansion, Java 25 toolchain
 gradle.properties            Versions + mod identity (single source of versions)
 settings.gradle              Plugin management + foojay toolchain resolver
-gradlew / gradlew.bat / gradle/wrapper/   Gradle 9.2.1 wrapper
+gradlew / gradlew.bat / gradle/wrapper/   Gradle 9.x wrapper (version in wrapper properties)
 mkdocs.yml                   MkDocs Material configuration (site, nav, strict validation)
 requirements-docs.txt        Pinned Python dependencies for the docs build
 

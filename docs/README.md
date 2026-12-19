@@ -17,6 +17,7 @@ empty and must be populated as content is added.
 | File | Scope | Update when |
 |------|-------|-------------|
 | [index.md](index.md) | Documentation site landing page (not part of the maintainer docs index) | Project status, supported versions table, installation steps, or site links change |
+| [getting-started.md](getting-started.md) | User installation and verification guide for clients and dedicated servers | Requirements, installation steps, verification instructions, or troubleshooting change |
 | [architecture.md](architecture.md) | Project structure, toolchain, entry points, registration/metadata/resource pipelines, mixin setup, GitHub automation and docs site | Packages, entry points, registries, metadata flow, datagen, mixin setup, workflows, or repository configuration change |
 | [content.md](content.md) | Living catalog of all gameplay content (blocks, items, entities, recipes, ...) plus counts | Any content is added, changed, or removed |
 | [testing.md](testing.md) | Headless-only testing policy, test layers, GameTest format, HeadlessMc, CI, limits of headless testing | Test commands, GameTest format/IDs, CI workflows, or testing rules change |
