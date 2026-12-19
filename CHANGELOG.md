@@ -10,6 +10,12 @@ Versions match `mod_version` in `gradle.properties`.
 
 _No changes yet._
 
+## [1.1.1] - 2026-12-19
+
+### Fixed
+
+- **ci:** delete merged remote branches after auto-merge
+
 ## [1.1.0] - 2026-12-19
 
 ### Added
