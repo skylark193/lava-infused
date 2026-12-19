@@ -213,9 +213,8 @@ jobs:
           gh workflow run branch.yml --ref "$BRANCH"
           RUN_ID=""
           for attempt in $(seq 1 60); do
-            RUN_ID="$(gh run list --workflow branch.yml --branch "$BRANCH" --event workflow_dispatch --limit 20 \
-              --json databaseId,headSha \
-              --jq --arg sha "$BRANCH_SHA" '.[] | select(.headSha == $sha) | .databaseId' | head -n 1)"
+            RUN_ID="$(gh run list --workflow branch.yml --branch "$BRANCH" --event workflow_dispatch \
+              --commit "$BRANCH_SHA" --limit 1 --json databaseId --jq '.[0].databaseId // empty')"
             if [ -n "$RUN_ID" ]; then
               break
             fi
