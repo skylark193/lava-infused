@@ -17,7 +17,7 @@ A NeoForge mod for Minecraft that adds lava-infused upgraded variants of things.
 | Minecraft | 26.1.2 |
 | NeoForge | 26.1.2.130 |
 | Java | 25 |
-| Gradle | 9.2.1 (wrapper) |
+| Gradle | 9.x (wrapper; exact version in `gradle/wrapper/gradle-wrapper.properties`) |
 | ModDevGradle | 2.0.149 |
 
 - **Mod ID:** `lavainfused`
@@ -33,6 +33,8 @@ A NeoForge mod for Minecraft that adds lava-infused upgraded variants of things.
 
 ## Explore the documentation
 
+- **[Getting Started](getting-started.md)** — install the mod on a client or
+  dedicated server and verify your setup.
 - **[Content Catalog](content.md)** — every block, item, entity, recipe, and
   GameTest added to the mod.
 - **[Architecture](architecture.md)** — project structure, toolchain,

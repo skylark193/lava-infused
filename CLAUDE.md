@@ -10,7 +10,7 @@ Guidance for Claude Code (and other contributors) working in this repository.
 - **Repository:** <https://github.com/skylark193/lava-infused> (public, local git repo, default branch `main`, protected by ruleset `protect-main`)
 - **Documentation site:** <https://skylark193.github.io/lava-infused/> (MkDocs Material, auto-deployed to GitHub Pages from `main`)
 - **Mod ID:** `lavainfused` · **Package:** `com.skylark193.lavainfused` · **Author:** skylark193 · **License:** MIT
-- **Target:** Minecraft 26.1.2 · NeoForge 26.1.2.130 · Java 25 · Gradle 9.2.1 · ModDevGradle 2.0.149
+- **Target:** Minecraft 26.1.2 · NeoForge 26.1.2.130 · Java 25 · Gradle 9.x wrapper (exact version in `gradle/wrapper/gradle-wrapper.properties`) · ModDevGradle 2.0.149
 - **Version:** `mod_version` in `gradle.properties` (SemVer) — updated automatically by the release pipeline; latest release is tagged `vX.Y.Z`
 
 ## Mandatory Development Rules
@@ -149,7 +149,7 @@ requirements-docs.txt      Pinned docs dependencies (mkdocs 1.6.1, mkdocs-materi
 - `src/main/resources/data/lavainfused/test_instance/mod_loads.json` — baseline smoke GameTest
 - `src/main/resources/lavainfused.mixins.json` — mixin config
 - `mkdocs.yml`, `requirements-docs.txt` — MkDocs Material site config and pinned deps
-- `docs/index.md` — docs landing page; `docs/changelog.md`, `docs/license.md`, `docs/ai_disclosure.md` — snippet wrappers
+- `docs/index.md` — docs landing page; `docs/getting-started.md` — installation guide; `docs/changelog.md`, `docs/license.md`, `docs/ai_disclosure.md` — snippet wrappers
 - `docs/README.md` — documentation index and update matrix (excluded from published site)
 - `.github/workflows/branch.yml` — branch checks + automated PR/merge + dispatch
 - `.github/workflows/main.yml` — main checks + release (SemVer, changelog PR, jar release) + Pages deploy

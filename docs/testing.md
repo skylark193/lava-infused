@@ -21,7 +21,7 @@ All development and automated testing for Lava Infused must run **headlessly**:
 ## Environment
 
 JDK 25 is required. On this machine the default `JAVA_HOME` is JDK 11 and the
-`java` on `PATH` is JDK 16, which break Gradle 9.2.1. Set both before any
+`java` on `PATH` is JDK 16, which break Gradle 9.x. Set both before any
 Gradle or HeadlessMc command:
 
 ```sh
