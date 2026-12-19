@@ -11,8 +11,9 @@ Please report security issues privately as described in [SECURITY.md](SECURITY.m
 ## Prerequisites
 
 - **JDK 25** — Minecraft 26.1.2 / NeoForge 26.1.2.130 requires Java 25.
-- **Python 3.14** with the docs dependencies:
-  `python -m pip install -r requirements-docs.txt`
+- **Python 3.14** with the optional dependencies for what you are changing:
+  docs: `python -m pip install -r requirements-docs.txt`; texture generator:
+  `python -m pip install -r requirements-textures.txt`
 - **Git** and the [GitHub CLI](https://cli.github.com/) (`gh auth login`) if you
   want to inspect runs locally.
 
@@ -35,10 +36,10 @@ $env:Path = "$env:JAVA_HOME\bin;$env:Path"
 
 ```
 push to feat/*, fix/*, docs/*, chore/* (any branch except main)
-  └─ Branch Pipeline: build + gametest + docs (required checks)
+  └─ Branch Pipeline: build + gametest + docs (required checks) + textures (gate)
         └─ publish: create/update PR → wait for checks → squash-merge into main
               └─ dispatch Main Pipeline for the merge commit
-                    ├─ build + gametest + docs
+                    ├─ build + gametest + docs + textures
                     ├─ release: compute next SemVer from Conventional Commits
                     │     ├─ release branch/PR + required checks + squash-merge
                     │     ├─ build jar from merged main
@@ -52,8 +53,10 @@ push to feat/*, fix/*, docs/*, chore/* (any branch except main)
   wait for checks, and squash-merge. Pushes/merges made with `GITHUB_TOKEN` do
   not trigger other workflows, so the pipeline explicitly dispatches the Main
   Pipeline after merging.
-- Only `build`, `gametest`, and `docs` gate merges. `runtime-test.yml`
-  (`Runtime Test (Headless Client)`) is an additional non-blocking smoke test.
+- Only `build`, `gametest`, and `docs` are ruleset-required checks; the
+  `textures` job runs in both pipelines and gates `publish`/`release` through
+  job dependencies. `runtime-test.yml` (`Runtime Test (Headless Client)`) is
+  an additional non-blocking smoke test.
 
 ## Day-to-day workflow
 
@@ -109,13 +112,17 @@ HeadlessMc launch to verify a change.
 | `./gradlew --console=plain build` | Compile, metadata expansion, jar packaging |
 | `./gradlew --console=plain runGameTestServer` | Headless GameTests (`--tests lavainfused:*`, report `run/gametest-report.xml`) |
 | `./gradlew --console=plain runData` | Headless datagen → `src/generated/resources` (review and commit output) |
+| `python tools/run_texture_tests.py` | Texture generator tests (seed/variation, tile seams, loops, item alpha masking, `.mcmeta`, manifests, CLI; fails if zero tests run) |
 | `NO_MKDOCS_2_WARNING=1 python -m mkdocs build --strict` | Documentation site builds without warnings |
 
-- Every new behavior or bug fix needs at least one GameTest with a stable
-  `lavainfused:<id>`.
+- Every new gameplay behavior or bug fix needs at least one GameTest with a
+  stable `lavainfused:<id>`. Pure Python tooling changes (for example
+  `tools/lava_textures/`) are covered by the texture generator unit/CLI tests
+  instead, plus the Gradle build/GameTest checks still required above.
 - Never claim rendering, textures, models, GUI layout, or other visual results
-  were verified by a headless run — mark them "not verified headlessly" and add
-  the non-visual checks that do apply.
+  (including generated texture appearance/animation in Minecraft) were verified
+  by a headless run — mark them "not verified headlessly" and add the
+  non-visual checks that do apply.
 - More detail: [docs/testing.md](docs/testing.md) and [CLAUDE.md](CLAUDE.md).
 
 ## Releases (fully automated)
@@ -161,10 +168,11 @@ recovering from a failure.
 
 ## Dependencies
 
-Dependabot opens pull requests for GitHub Actions, Gradle, and Python docs
-dependencies. Because they are ordinary branches, the same Branch Pipeline
-merges them automatically once checks pass. Keep dependency pins explicit
-(`gradle.properties`, `requirements-docs.txt`). Workflow actions must be pinned
+Dependabot opens pull requests for GitHub Actions, Gradle, and Python
+dependencies (`requirements-docs.txt` and `requirements-textures.txt`). Because
+they are ordinary branches, the same Branch Pipeline merges them automatically
+once checks pass. Keep dependency pins explicit (`gradle.properties`,
+`requirements-docs.txt`, `requirements-textures.txt`). Workflow actions must be pinned
 to a full 40-character commit SHA with a trailing version comment, for example
 `uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1`;
 never use floating tags such as `@v7` or `@main`. Dependabot updates the pins.

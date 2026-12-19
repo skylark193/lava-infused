@@ -23,8 +23,9 @@ Last updated: 2026-12-19
 
 - Git Bash or PowerShell. No IDE is required (VS Code settings exist under
   `.vscode/`, which is gitignored).
-- **Python 3.14** for the MkDocs documentation site:
-  `python -m pip install -r requirements-docs.txt`.
+- **Python 3.14** for the MkDocs documentation site and the texture generator:
+  - docs: `python -m pip install -r requirements-docs.txt`
+  - texture generator: `python -m pip install -r requirements-textures.txt`
 - Optional: HeadlessMc 3.0.0-RC9 is installed on `PATH` as `headlessmc` for
   local headless client smoke tests (see [testing.md](testing.md)).
 - Optional: GitHub CLI (`gh`, authenticated as `skylark193`) for inspecting
@@ -57,6 +58,9 @@ is off-limits for verification.
 | `python -m pip install -r requirements-docs.txt` | Install pinned MkDocs Material dependencies |
 | `NO_MKDOCS_2_WARNING=1 python -m mkdocs build --strict` | Build the docs site into `site/`; any warning fails (run from repo root) |
 | `python -m mkdocs serve` | Preview the docs site locally at `http://127.0.0.1:8000` (docs only, not the Minecraft client) |
+| `python -m pip install -r requirements-textures.txt` | Install pinned texture generator dependencies (`numpy`, `Pillow`) |
+| `python tools/run_texture_tests.py` | Run texture generator tests with a zero-test guard (headless; no Minecraft client) |
+| `python tools/generate_textures.py --help` | Show texture generator CLI help (see [texture-generation.md](texture-generation.md)) |
 
 Never pass Gradle `--args` to ModDevGradle run tasks — it replaces
 ModDevGradle's `@programArgsFile` argument. Edit `programArgument` in
@@ -71,11 +75,15 @@ settings.gradle       Plugin management + foojay toolchain resolver
 gradlew(.bat)         Gradle 9.x wrapper (exact version in gradle/wrapper/gradle-wrapper.properties)
 mkdocs.yml            MkDocs Material site configuration (nav, theme, strict validation)
 requirements-docs.txt Pinned Python dependencies for the docs build
+requirements-textures.txt Pinned Python dependencies for the texture generator
+tools/generate_textures.py  Texture generator CLI launcher
+tools/lava_textures/  Reusable animated lava-vein generator package + tests
 src/main/java/com/skylark193/lavainfused/   Java sources
 src/main/resources/   assets/, data/, lavainfused.mixins.json
 src/main/templates/   META-INF/neoforge.mods.toml (placeholder template)
 src/generated/resources/   Datagen output (gitignored cache inside)
 docs/                 Living documentation + published site pages (see docs/README.md)
+docs/assets/          Static documentation images (e.g., texture generator preview)
 .github/workflows/    branch.yml (checks + auto PR/merge), main.yml (checks + release + Pages), runtime-test.yml
 .github/scripts/      release.py (SemVer/changelog plan/apply), pr_metadata.py (PR title/body from commits)
 .github/ISSUE_TEMPLATE/, pull_request_template.md, CODEOWNERS, dependabot.yml
@@ -212,6 +220,26 @@ Generic steps for any new content:
 3. Review changes under `src/generated/resources`; `.gitattributes` pins
    generated JSON to LF. Commit generated output with the provider change.
 
+## Texture generation
+
+`tools/lava_textures/` is a reusable Python package (CLI:
+`tools/generate_textures.py`) that adds slow-flowing, seamless animated lava
+veins to block and item base PNGs and writes animated vertical-strip PNGs plus
+`.png.mcmeta` sidecars. Block distributions are toroidally tileable, item
+outputs respect the occupied alpha silhouette (transparent pixels and alpha
+are preserved exactly), layouts vary deterministically by master seed + input
+key + variant, and batch runs mirror directories and write a manifest. The tool
+is separate from Minecraft datagen; see [texture-generation.md](texture-generation.md)
+for usage, options, output format, algorithm, and headless verification
+caveats.
+
+Before using the tool, install its pinned dependencies with
+`python -m pip install -r requirements-textures.txt`. Run its tests with
+`python tools/run_texture_tests.py` (a wrapper around
+`python -m unittest discover -s tools/lava_textures/tests -v` that fails if
+zero tests are discovered); CI runs the same command in the `textures` job and
+reports 38 tests.
+
 ## Dependencies
 
 Declare additional repositories in the `repositories { }` block of
@@ -222,14 +250,16 @@ new dependencies in `CLAUDE.md` and `docs/architecture.md` and record versions
 in `gradle.properties`.
 
 Dependabot (`.github/dependabot.yml`) checks GitHub Actions, Gradle, and pip
-(`requirements-docs.txt`) weekly and groups updates. Its branches go through the
-same Branch Pipeline and merge automatically when checks pass. Every `uses:` in
-the workflows is pinned to a full 40-character commit SHA with a trailing
-`# vX.Y.Z` comment (e.g. `gradle/actions/setup-gradle@e8fca55a... # v6.5.0`);
-Dependabot updates these pins. Never use floating action tags (`@v6`, `@main`)
-— resolve the release tag commit with
+(`requirements-docs.txt` and `requirements-textures.txt`) weekly and groups
+updates. Its branches go through the same Branch Pipeline and merge
+automatically when checks pass. Every `uses:` in the workflows is pinned to a
+full 40-character commit SHA with a trailing `# vX.Y.Z` comment (e.g.
+`gradle/actions/setup-gradle@e8fca55a... # v6.5.0`); Dependabot updates these
+pins. Never use floating action tags (`@v6`, `@main`) — resolve the release tag
+commit with
 `git ls-remote https://github.com/<owner>/<repo>.git 'refs/tags/<tag>^{}'`
-and add the pin.
+and add the pin. Python pins live in `requirements-docs.txt` and
+`requirements-textures.txt`; do not install unpinned versions in CI.
 
 ## GitHub automation and the release pipeline
 
@@ -237,8 +267,8 @@ and add the pin.
 
 | Workflow | Triggers | Jobs |
 |----------|----------|------|
-| `.github/workflows/branch.yml` (`Branch Pipeline`) | `push` to any branch except `main`; `workflow_dispatch` | `build`, `gametest`, `docs` (required check names), `publish` (push only, skipped for `release/*`) |
-| `.github/workflows/main.yml` (`Main Pipeline`) | `push` to `main`; `workflow_dispatch` with optional `sha` | `build`, `gametest`, `docs`, `release`, `deploy-docs` |
+| `.github/workflows/branch.yml` (`Branch Pipeline`) | `push` to any branch except `main`; `workflow_dispatch` | `build`, `gametest`, `docs` (required check names), `textures` (pipeline gate), `publish` (push only, skipped for `release/*`; needs all four checks) |
+| `.github/workflows/main.yml` (`Main Pipeline`) | `push` to `main`; `workflow_dispatch` with optional `sha` | `build`, `gametest`, `docs` (required check names), `textures` (pipeline gate), `release` (needs all four checks), `deploy-docs` |
 | `.github/workflows/runtime-test.yml` (`Runtime Test (Headless Client)`) | `push`; `workflow_dispatch` | `runtime-test` (non-blocking MC-Runtime-Test smoke test) |
 
 Because GitHub does not let `GITHUB_TOKEN`-created pushes/merges/tags trigger
@@ -257,12 +287,13 @@ GitHub ruleset `protect-main` targets the default branch:
   is disabled so bot-authored release PRs are not blocked);
 - requires status checks `build`, `gametest`, and `docs` (contexts without an
   `integration_id` pin). Push-triggered Branch Pipeline runs satisfy them via
-  their Actions check runs. For the release PR (which is pushed with
-  `GITHUB_TOKEN` and checked by a `workflow_dispatch` run) GitHub does not
-  include `workflow_dispatch` check runs in the PR's required-check rollup, so
-  the release job posts `build`, `gametest`, and `docs` commit statuses on the
-  release head SHA only after `gh run watch` confirms the dispatched run
-  succeeded.
+  their Actions check runs. The `textures` job is not a ruleset required
+  context, but it runs in both pipelines and gates `publish`/`release` through
+  `needs`. For the release PR (which is pushed with `GITHUB_TOKEN` and checked
+  by a `workflow_dispatch` run) GitHub does not include `workflow_dispatch`
+  check runs in the PR's required-check rollup, so the release job posts
+  `build`, `gametest`, and `docs` commit statuses on the release head SHA only
+  after `gh run watch` confirms the dispatched run (including `textures`) succeeded.
 
 `GITHUB_TOKEN` cannot bypass rulesets, which is why the pipeline satisfies
 required checks and merges with `gh pr merge --squash` rather than pushing to
@@ -285,7 +316,8 @@ required checks and merges with `gh pr merge --squash` rather than pushing to
    `## [X.Y.Z] - YYYY-MM-DD` section into `CHANGELOG.md` (resetting
    `[Unreleased]` to `_No changes yet._`). The job pushes `release/vX.Y.Z`
    from `main`, opens `chore(release): vX.Y.Z` (label `release`), dispatches
-   `branch.yml` on that branch, waits for the run to succeed with
+   `branch.yml` on that branch (the `release` job itself needs `build`,
+   `gametest`, `docs`, and `textures`), waits for the run to succeed with
    `gh run watch`, posts the required `build`/`gametest`/`docs` commit statuses
    on the release head SHA (with `statuses: write`), waits for the PR to become
    mergeable, squash-merges it, and deletes the remote release branch via the
@@ -378,6 +410,16 @@ required checks and merges with `gh pr merge --squash` rather than pushing to
   use `base_path: ["."]`.
 - **Git reports LF→CRLF warnings** → `.gitattributes` normalizes text; verify
   with `git add --renormalize .` and commit only if content changed.
+- **Texture generator fails with `ModuleNotFoundError` for `numpy` or `PIL`** →
+  run `python -m pip install -r requirements-textures.txt` with Python 3.14.
+- **Generated texture appears static or squashed in a client** → verify the
+  sidecar is named `<texture>.png.mcmeta` and sits next to the strip PNG; the
+  strip height must be `frame_height × frames`. The generator emits explicit
+  `width`/`height` and a nested `animation` object. Remember automated tests
+  check files/pixels only — in-game rendering is not verified headlessly.
+- **Batch mode processes unexpected files** → only `.png` files under
+  `--input-dir` are read; `--input-dir` and `--output-dir` must differ, and a
+  nested output directory is skipped during discovery.
 
 ## License and AI notes
 

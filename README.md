@@ -34,11 +34,31 @@ None yet. Gameplay content (blocks, items, entities, recipes, ...) is
 catalogued in the [Content Catalog](https://skylark193.github.io/lava-infused/content/)
 as it lands.
 
+## Texture generation
+
+A reusable Python tool adds slow-flowing, seamless animated lava veins to block
+or item textures and writes Minecraft animated strip PNGs with `.png.mcmeta`
+sidecars. Block outputs tile seamlessly across adjacent copies; item outputs
+only draw veins inside the occupied silhouette and preserve transparent pixels
+and alpha exactly.
+
+```sh
+python -m pip install -r requirements-textures.txt
+python tools/generate_textures.py block base_stone.png out/stone_lava.png
+python tools/generate_textures.py item base_pickaxe.png out/pickaxe_lava.png
+python tools/generate_textures.py batch --kind block --input-dir art/blocks --output-dir out/blocks --variants 3
+```
+
+See the [Texture Generator documentation](https://skylark193.github.io/lava-infused/texture-generation/)
+for options, output/`.mcmeta` format, seeding, manifests, and headless
+verification notes.
+
 ## Requirements
 
 - Minecraft 26.1.2 with NeoForge 26.1.2.130
 - Java 25
 - Works on the client or a dedicated server
+- Python 3.14 with the pinned requirements for docs/theme or texture tooling
 
 ## Installation
 
@@ -80,7 +100,11 @@ graphical client for verification:
 | `./gradlew --console=plain runGameTestServer` | Headless GameTests (`--tests lavainfused:*`, report in `run/gametest-report.xml`) |
 | `./gradlew --console=plain runData` | Headless data generation into `src/generated/resources` |
 | `./gradlew --console=plain runServer` | Dedicated server (`--nogui`; requires accepting the EULA in `run/eula.txt`) |
+| `python tools/run_texture_tests.py` | Texture generator tests (seed variation, tiling, loops, item masking, `.mcmeta`, manifests, CLI; fails if zero tests run) |
 | `NO_MKDOCS_2_WARNING=1 python -m mkdocs build --strict` | Documentation site builds without warnings |
+
+Generated texture pixels and `.png.mcmeta` files are checked by automated
+tests, but in-game rendering/animation is **not** verified headlessly.
 
 See [docs/testing.md](docs/testing.md) for the full headless testing policy,
 HeadlessMc usage, and the CI workflows.
@@ -90,22 +114,24 @@ HeadlessMc usage, and the CI workflows.
 The repository is fully automated from branch push to release and docs deploy:
 
 - **Branches → PRs → `main`:** pushing any branch except `main` runs the
-  `Branch Pipeline` (`build`, `gametest`, `docs`). When the checks pass it
-  creates or updates a pull request titled from the newest
+  `Branch Pipeline` (`build`, `gametest`, `docs`, `textures`). When all gates
+  pass it creates or updates a pull request titled from the newest
   [Conventional Commit](https://www.conventionalcommits.org/), squash-merges it,
   deletes the branch, and dispatches the `Main Pipeline`.
-- **Main Pipeline:** builds and tests `main`, computes the next SemVer release
-  from Conventional Commits (`feat` → minor, `fix`/`perf`/`revert` → patch,
-  `!`/`BREAKING CHANGE` → major), updates `gradle.properties` and
-  `CHANGELOG.md` through an auto-merged `release/vX.Y.Z` pull request, tags
-  `vX.Y.Z`, and publishes a **GitHub Release with the mod jar attached**.
+- **Main Pipeline:** builds and tests `main`, runs the texture generator tests,
+  computes the next SemVer release from Conventional Commits (`feat` → minor,
+  `fix`/`perf`/`revert` → patch, `!`/`BREAKING CHANGE` → major), updates
+  `gradle.properties` and `CHANGELOG.md` through an auto-merged
+  `release/vX.Y.Z` pull request, tags `vX.Y.Z`, and publishes a **GitHub
+  Release with the mod jar attached**.
 - **Documentation:** the MkDocs Material site in `mkdocs.yml` / `docs/` is built
   strictly on every branch and deployed automatically to GitHub Pages from
   `main`: <https://skylark193.github.io/lava-infused/>.
 - **Repository features:** `main` is protected by the `protect-main` ruleset
-  (pull request + required checks `build`, `gametest`, `docs`); Dependabot
-  (Actions, Gradle, Python docs), CodeQL default setup, secret scanning with
-  push protection, Dependabot alerts and security updates, issue templates,
+  (pull request + required checks `build`, `gametest`, `docs`; the `textures`
+  job also gates publish/release in the pipelines); Dependabot
+  (Actions, Gradle, Python), CodeQL default setup, secret scanning with push
+  protection, Dependabot alerts and security updates, issue templates,
   CODEOWNERS, and a private security policy are enabled.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the day-to-day workflow and
@@ -120,8 +146,9 @@ Published site: <https://skylark193.github.io/lava-infused/>
 | [docs/index.md](docs/index.md) | Documentation site landing page |
 | [docs/getting-started.md](docs/getting-started.md) | Installation and verification guide for clients and servers |
 | [docs/README.md](docs/README.md) | Documentation index and the mandatory update policy |
-| [docs/architecture.md](docs/architecture.md) | Project structure, toolchain, registration pipeline, GitHub automation |
+| [docs/architecture.md](docs/architecture.md) | Project structure, toolchain, registration pipeline, texture tooling, GitHub automation |
 | [docs/content.md](docs/content.md) | Living catalog of all gameplay content (currently empty) |
+| [docs/texture-generation.md](docs/texture-generation.md) | Animated lava-vein texture generator: usage, options, output format, seeding, verification |
 | [docs/testing.md](docs/testing.md) | Headless-only testing policy, commands, and CI |
 | [docs/development.md](docs/development.md) | Setup, conventions, adding-content checklists, release pipeline |
 | [docs/changelog.md](docs/changelog.md) | Published changelog (includes `CHANGELOG.md`) |

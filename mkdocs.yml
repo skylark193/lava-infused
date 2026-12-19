@@ -88,6 +88,7 @@ nav:
   - Content Catalog: content.md
   - Architecture: architecture.md
   - Development Guide: development.md
+  - Texture Generator: texture-generation.md
   - Testing: testing.md
   - Changelog: changelog.md
   - License: license.md

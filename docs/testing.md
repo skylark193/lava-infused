@@ -51,9 +51,10 @@ all changes reach `main` through the automated Branch Pipeline (see
 | 4. Dedicated server | `./gradlew --console=plain runServer` | Server boot / interactive commands (`/test run lavainfused:*`, `stop`) | `--nogui` already set; needs `run/eula.txt` (EULA consent only); blocks until stopped |
 | 5. Headless client | `headlessmc -Dhmc.jline.enabled=false launch --headless <profile>` | Client-side boot / screen-tree smoke checks | Requires HeadlessMc setup below; no rendering; returns `Screen:` dumps, not pixels |
 | 6. Unit tests | `./gradlew --console=plain test` | Pure JUnit tests | None configured yet (`src/test` absent) |
-| 7. Docs build | `NO_MKDOCS_2_WARNING=1 python -m mkdocs build --strict` | MkDocs Material site builds with zero warnings | Run from the repo root; required CI check `docs` |
+| 7. Texture generator tests | `python tools/run_texture_tests.py` | Animated lava-vein generator: seeds/variation, tile seams, loop continuity, item alpha masking, `.png.mcmeta`, batch manifests, CLI, errors (38 tests; zero-test guard) | Headless Python; install `requirements-textures.txt` first; does **not** verify in-game rendering/animation; see [texture-generation.md](texture-generation.md) |
+| 8. Docs build | `NO_MKDOCS_2_WARNING=1 python -m mkdocs build --strict` | MkDocs Material site builds with zero warnings | Run from the repo root; required CI check `docs` |
 
-CI runs layers 1, 2, and 7 in `.github/workflows/branch.yml` (branches) and
+CI runs layers 1, 2, 7, and 8 in `.github/workflows/branch.yml` (branches) and
 `.github/workflows/main.yml` (`main`), and layer 5 in
 `.github/workflows/runtime-test.yml`.
 
@@ -296,8 +297,11 @@ All workflows run headless on `ubuntu-latest` with JDK 25 (Temurin) or Python
   - `docs` (required check) — installs `requirements-docs.txt`, runs
     `python -m mkdocs build --strict` with `NO_MKDOCS_2_WARNING=1`, uploads
     `site/`.
+  - `textures` (pipeline gate, not a ruleset-required context) — installs
+    `requirements-textures.txt` and runs `python tools/run_texture_tests.py`
+    (fails if zero tests are discovered).
   - `publish` (push events only; skipped for `release/*` branches) — runs after
-    the required checks. Fetches `origin/main`, skips if the branch has no diff,
+    `build`, `gametest`, `docs`, and `textures`. Fetches `origin/main`, skips if the branch has no diff,
     generates the PR title/body from commits with
     `.github/scripts/pr_metadata.py`, creates or updates a PR labelled
     `automated`, waits for `mergeStateStatus` to be mergeable (the required
@@ -308,9 +312,10 @@ All workflows run headless on `ubuntu-latest` with JDK 25 (Temurin) or Python
 - `.github/workflows/main.yml` — **Main Pipeline** (`on: push` on `main` plus
   `workflow_dispatch` with optional `sha`; concurrency `main-pipeline`,
   `cancel-in-progress: false`)
-  - `build`, `gametest`, `docs` (required check names) — same checks as the
-    branch pipeline, checked out at `inputs.sha || github.sha`.
-  - `release` (needs build, gametest, docs; `contents: write`,
+  - `build`, `gametest`, `docs` (required check names) and `textures` (pipeline
+    gate; the texture tests) — same checks as the branch pipeline, checked out
+    at `inputs.sha || github.sha`.
+  - `release` (needs build, gametest, docs, textures; `contents: write`,
     `pull-requests: write`, `actions: write`, `statuses: write`) — runs
     `.github/scripts/release.py plan`, prepares and merges the
     `release/vX.Y.Z` PR when a release is due. Because `GITHUB_TOKEN` pushes do
@@ -327,7 +332,9 @@ All workflows run headless on `ubuntu-latest` with JDK 25 (Temurin) or Python
     `refs/heads/main`; `pages: write`, `id-token: write`) — checks out latest
     `main`, rebuilds the site strictly, and deploys to GitHub Pages
     (`https://skylark193.github.io/lava-infused/`). Job concurrency group
-    `pages` prevents overlapping deployments.
+    `pages` prevents overlapping deployments. It is not gated by `textures`
+    (a texture failure skips `release` but does not block docs deployment when
+    `docs` passes).
 - `.github/workflows/runtime-test.yml` — **Runtime Test (Headless Client)**
   (`on: push`, `workflow_dispatch`; not a required check)
   - `runtime-test` — builds the mod, stages the jar into `run/mods/` (failing
@@ -349,6 +356,9 @@ Rules that keep the automation working:
   `protect-main` ruleset; keep their job names/contexts unchanged. Their
   required contexts have no `integration_id` pin so the release job can post
   verified commit statuses after watching the dispatched Branch Pipeline run.
+- The `textures` job runs in both pipelines and gates `publish`/`release` via
+  `needs`, but is intentionally not a ruleset-required context; the release job
+  still posts only the three required statuses.
 - The ruleset keeps `require_extra_approval_for_unattributed_changes` disabled.
   GitHub defaults it to enabled, which blocks `GITHUB_TOKEN`-authored release
   PRs (their commits are unattributed) because GITHUB_TOKEN cannot approve.
@@ -381,11 +391,17 @@ Rules that keep the automation working:
 - Production (released-jar) GameTest discovery: `GameTestHooks.isGametestEnabled()`
   requires `!isProduction()`, so GameTests only run in dev/GameTestServer/dev
   harnesses.
+- Generated animated textures: the texture generator tests check pixels, tile
+  and loop continuity, item alpha preservation, sidecar JSON, and manifests,
+  but not Minecraft atlas stitching, mipmaps, animation playback, GUI
+  re-rendering, or perceived quality. Preview images in docs are generator
+  output, not headless client verification. See
+  [texture-generation.md](texture-generation.md).
 
 For visual/GUI/asset work: state the limitation ("not verified headlessly"),
 add the non-visual checks that do apply (build, datagen, JSON/resource
-validation, GameTests, optional headless client smoke test), and record the
-caveat in docs/change notes.
+validation, GameTests, texture generator tests, optional headless client smoke
+test), and record the caveat in docs/change notes.
 
 ## Troubleshooting
 
@@ -405,11 +421,15 @@ caveat in docs/change notes.
 - **HeadlessMc "Not logged in"** → `headlessmc account refresh skylark193`
   (or `headlessmc login`, which requires the human to complete the browser
   device-code step).
+- **Texture generator tests fail to import `numpy`/`PIL`** → run
+  `python -m pip install -r requirements-textures.txt` with Python 3.14.
 
 ## Evidence rule
 
 Before claiming a change is complete, run `./gradlew --console=plain build`
-and `./gradlew --console=plain runGameTestServer` (plus
+and `./gradlew --console=plain runGameTestServer`, plus
+`python tools/run_texture_tests.py` when the texture generator changes and
 `NO_MKDOCS_2_WARNING=1 python -m mkdocs build --strict` when documentation
-changed), and report the actual results (pass/fail counts, errors). Never claim
-a headless run verified visual output.
+changes; report the actual results (pass/fail counts, errors). Never claim a
+headless run verified visual output, including the in-game appearance or
+animation of generated textures.

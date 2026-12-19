@@ -41,6 +41,8 @@ A NeoForge mod for Minecraft that adds lava-infused upgraded variants of things.
   registration pipeline, and metadata flow.
 - **[Development Guide](development.md)** — setup, commands, coding conventions,
   and the adding-content checklist.
+- **[Texture Generator](texture-generation.md)** — reusable tool for adding
+  seamless animated lava veins to block and item textures.
 - **[Testing](testing.md)** — headless-only testing policy, GameTests,
   HeadlessMc, and CI layers.
 - **[Changelog](changelog.md)** — notable changes in every release.

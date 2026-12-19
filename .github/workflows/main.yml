@@ -2,9 +2,9 @@ name: Main Pipeline
 
 # Runs on pushes to main and on workflow_dispatch (the Branch Pipeline dispatches it
 # after an automated merge because GITHUB_TOKEN-created main pushes do not trigger
-# push workflows). Builds/tests/docs, computes the next SemVer release, prepares and
-# merges a release PR when needed, publishes the GitHub Release with the mod jar,
-# and deploys the MkDocs site to GitHub Pages.
+# push workflows). Builds/tests/docs (including texture generator tests), computes
+# the next SemVer release, prepares and merges a release PR when needed, publishes
+# the GitHub Release with the mod jar, and deploys the MkDocs site to GitHub Pages.
 on:
   push:
     branches:
@@ -121,9 +121,32 @@ jobs:
           path: site
           if-no-files-found: error
 
+  textures:
+    name: textures
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: requirements-textures.txt
+
+      - name: Install texture generator dependencies
+        run: python -m pip install -r requirements-textures.txt
+
+      - name: Run texture generator tests
+        run: python tools/run_texture_tests.py
+
   release:
     name: release
-    needs: [build, gametest, docs]
+    needs: [build, gametest, docs, textures]
     runs-on: ubuntu-latest
     permissions:
       actions: write
@@ -232,6 +255,8 @@ jobs:
           # publish commit statuses for the required contexts only after the
           # dispatched run has completed successfully. The ruleset's required
           # status checks are not pinned to an integration so these count.
+          # textures is not a required context: it gates this job via needs and
+          # is covered by watching the whole branch run above.
           RUN_URL="$(gh run view "$RUN_ID" --json url --jq '.url')"
           for context in build gametest docs; do
             gh api --method POST "repos/${GITHUB_REPOSITORY}/statuses/${BRANCH_SHA}" \

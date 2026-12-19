@@ -23,6 +23,6 @@ updates:
     schedule:
       interval: "weekly"
     groups:
-      python-docs:
+      python:
         patterns:
           - "*"
