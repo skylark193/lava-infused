@@ -212,6 +212,10 @@ GameTests in Minecraft 26.1.2 are **data-driven** — there are no `@GameTest`/`
 - **GITHUB_TOKEN triggers:** pushes/merges/tags/releases made with `GITHUB_TOKEN` do not trigger `push`/`release`
   workflows; pipelines chain via `workflow_dispatch` (`gh workflow run`). PRs created by `GITHUB_TOKEN` would create
   `action_required` runs on `pull_request` events — that's why branch/main workflows have no `pull_request` trigger.
+- **Action pinning:** every `uses:` in `.github/workflows/*.yml` is pinned to a full 40-char commit SHA with a
+  trailing `# vX.Y.Z` comment (including `gradle/actions/setup-gradle` and `headlesshq/mc-runtime-test`); never use
+  floating tags (`@v6`, `@main`). Dependabot updates the pins. Verify new pins against upstream with
+  `git ls-remote https://github.com/<owner>/<repo>.git 'refs/tags/<tag>^{}'`.
 - **Release PR checks:** `workflow_dispatch` check runs do not appear in a PR's required-check rollup (push-triggered
   runs do), so the release job posts `build`/`gametest`/`docs` commit statuses on the release head SHA only after the
   dispatched Branch Pipeline run succeeds. The ruleset's required checks must stay unpinned (no `integration_id`).

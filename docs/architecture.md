@@ -207,6 +207,11 @@ documentation site is published at <https://skylark193.github.io/lava-infused/>.
   per-job (`contents: write`, `pull-requests: write`, `actions: write`,
   `statuses: write` for publish/release; `pages: write`, `id-token: write` for
   docs deploy). Workflow PR approval is enabled so `GITHUB_TOKEN` can open PRs.
+- **Action pinning:** every `uses:` in `branch.yml`, `main.yml`, and
+  `runtime-test.yml` (including `gradle/actions/setup-gradle` and
+  `headlesshq/mc-runtime-test`) is pinned to a full 40-character commit SHA
+  with a trailing `# vX.Y.Z` version comment; no floating tags are used.
+  `dependabot.yml` keeps the pins updated.
 - **GitHub Pages:** source is GitHub Actions (`build_type: workflow`); the
   `github-pages` environment restricts deployments to the `main` branch.
 - **Security:** Dependabot alerts + security updates, secret scanning with push
@@ -218,9 +223,9 @@ documentation site is published at <https://skylark193.github.io/lava-infused/>.
 - **MkDocs Material site:** `mkdocs.yml` sets `site_url`, Material theme with
   light/dark palettes, search, edit/view links, `exclude_docs: /README.md`,
   snippet inclusion from the repo root, and strict link/nav/anchor validation.
-  `requirements-docs.txt` pins `mkdocs==1.6.1`, `mkdocs-material==9.8.2`,
-  `mkdocs-material-extensions==1.3.1`, `pymdown-extensions==13.1.2`.
-  `NO_MKDOCS_2_WARNING=1` suppresses the Material v2 support-window banner.
+  `requirements-docs.txt` pins the MkDocs Material toolchain (exact versions are
+  in that file). `NO_MKDOCS_2_WARNING=1` suppresses the Material v2 support-window
+  banner.
 
 Detailed command references, rules, and recovery notes live in
 [development.md](development.md) and [testing.md](testing.md); the contributor

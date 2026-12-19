@@ -360,6 +360,10 @@ Rules that keep the automation working:
 - Do not add `pull_request` triggers to the branch/main pipelines: PRs created
   by `GITHUB_TOKEN` would create approval-required runs that conflict with the
   push runs.
+- All workflow `uses:` references are pinned to full 40-character commit SHAs
+  with trailing version comments (including third-party `gradle/actions/setup-gradle`
+  and `headlesshq/mc-runtime-test`); Dependabot updates the pins. Do not
+  reintroduce floating tags.
 - CI jobs must remain headless (no GUI/xvfb window steps; `xvfb: false` with the
   action's `-lwjgl` patch for the client smoke test).
 
