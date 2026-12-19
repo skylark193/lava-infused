@@ -10,6 +10,17 @@ Versions match `mod_version` in `gradle.properties`.
 
 _No changes yet._
 
+## [1.1.0] - 2026-12-19
+
+### Added
+
+- **docs:** add getting started guide and refresh Gradle version docs
+
+### Fixed
+
+- **ci:** post verified statuses for release PR checks
+- **ci:** find release branch run by commit SHA
+
 ## [1.0.0] - 2026-12-19
 
 ### Added
