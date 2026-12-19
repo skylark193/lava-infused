@@ -122,7 +122,9 @@ requirements-docs.txt      Pinned docs dependencies (mkdocs 1.6.1, mkdocs-materi
   (no tag → bootstrap release of current `mod_version`; else `feat` → minor, `fix`/`perf`/`revert` → patch,
   `!`/`BREAKING CHANGE` → major), applies bump on a `release/vX.Y.Z` branch (`mod_version` + dated `CHANGELOG.md`
   section, resetting `[Unreleased]`), opens `chore(release): vX.Y.Z` PR, dispatches `branch.yml` on it, waits with
-  `gh run watch`, squash-merges, builds `build/libs/lavainfused-X.Y.Z.jar` from merged `main`, and
+  `gh run watch`, posts the required `build`/`gametest`/`docs` commit statuses on the release head SHA (statuses: write;
+  workflow_dispatch check runs are not counted in the PR required-check rollup), squash-merges, builds
+  `build/libs/lavainfused-X.Y.Z.jar` from merged `main`, and
   `gh release create vX.Y.Z <jar> --target <sha> --notes-file ... --latest` (idempotent). `deploy-docs` rebuilds
   MkDocs strictly and deploys to Pages from `main` after `docs` succeeds.
 - **Runtime Test** (`.github/workflows/runtime-test.yml`): non-required headless client smoke test on `push` /
@@ -130,8 +132,10 @@ requirements-docs.txt      Pinned docs dependencies (mkdocs 1.6.1, mkdocs-materi
 - Only `GITHUB_TOKEN` is used (no PAT/App secrets). GITHUB_TOKEN-caused pushes/merges/tags don't trigger `push`
   workflows, so stages dispatch each other explicitly; job permissions are elevated per job. Do not add
   `pull_request` triggers to branch/main pipelines or use `--admin`/auto-merge.
-- **Ruleset `protect-main`**: no deletion/non-fast-forward, linear history, PR required with squash-only merge and
-  0 approvals, required checks `build`, `gametest`, `docs`, empty bypass list (GITHUB_TOKEN cannot bypass).
+- **Ruleset `protect-main`**: no deletion/non-fast-forward, linear history, PR required with squash-only merge, 0
+  approvals, `require_extra_approval_for_unattributed_changes: false` (GitHub defaults it true and blocks bot-authored
+  release PRs), required checks `build`, `gametest`, `docs` (no `integration_id` pin so the release job can post
+  verified commit statuses after watching the dispatched run), empty bypass list (GITHUB_TOKEN cannot bypass).
 - **Pages**: `build_type: workflow`, `github-pages` environment restricted to `main`, URL
   `https://skylark193.github.io/lava-infused/`.
 - **Repo features**: squash-only merges, auto-merge, delete branch on merge, discussions on, wiki off, topics,
@@ -208,6 +212,10 @@ GameTests in Minecraft 26.1.2 are **data-driven** — there are no `@GameTest`/`
 - **GITHUB_TOKEN triggers:** pushes/merges/tags/releases made with `GITHUB_TOKEN` do not trigger `push`/`release`
   workflows; pipelines chain via `workflow_dispatch` (`gh workflow run`). PRs created by `GITHUB_TOKEN` would create
   `action_required` runs on `pull_request` events — that's why branch/main workflows have no `pull_request` trigger.
+- **Release PR checks:** `workflow_dispatch` check runs do not appear in a PR's required-check rollup (push-triggered
+  runs do), so the release job posts `build`/`gametest`/`docs` commit statuses on the release head SHA only after the
+  dispatched Branch Pipeline run succeeds. The ruleset's required checks must stay unpinned (no `integration_id`).
+  Keep `require_extra_approval_for_unattributed_changes` false, or GITHUB_TOKEN-authored release PRs block forever.
 - **Release automation:** `mod_version` and `CHANGELOG.md` dated sections are updated only by `release.py` on `main`;
   never edit them by hand. Release planning excludes commits reachable from the latest `v*` tag and ignores
   `chore(release)` commits. Release creation skips if the tag's release already exists.

@@ -247,9 +247,16 @@ GitHub ruleset `protect-main` targets the default branch:
 - blocks deletions and non-fast-forward pushes;
 - requires linear history;
 - requires a pull request with squash merges only (0 approving reviews — the
-  automated pipeline is the sole approver);
-- requires status checks `build`, `gametest`, and `docs` (provided by
-  `branch.yml`/`main.yml`, including `workflow_dispatch` runs).
+  automated pipeline is the sole approver; `require_extra_approval_for_unattributed_changes`
+  is disabled so bot-authored release PRs are not blocked);
+- requires status checks `build`, `gametest`, and `docs` (contexts without an
+  `integration_id` pin). Push-triggered Branch Pipeline runs satisfy them via
+  their Actions check runs. For the release PR (which is pushed with
+  `GITHUB_TOKEN` and checked by a `workflow_dispatch` run) GitHub does not
+  include `workflow_dispatch` check runs in the PR's required-check rollup, so
+  the release job posts `build`, `gametest`, and `docs` commit statuses on the
+  release head SHA only after `gh run watch` confirms the dispatched run
+  succeeded.
 
 `GITHUB_TOKEN` cannot bypass rulesets, which is why the pipeline satisfies
 required checks and merges with `gh pr merge --squash` rather than pushing to
@@ -273,7 +280,9 @@ required checks and merges with `gh pr merge --squash` rather than pushing to
    `[Unreleased]` to `_No changes yet._`). The job pushes `release/vX.Y.Z`
    from `main`, opens `chore(release): vX.Y.Z` (label `release`), dispatches
    `branch.yml` on that branch, waits for the run to succeed with
-   `gh run watch`, waits for the PR to become mergeable, and squash-merges it.
+   `gh run watch`, posts the required `build`/`gametest`/`docs` commit statuses
+   on the release head SHA (with `statuses: write`), waits for the PR to become
+   mergeable, and squash-merges it.
 3. **Build jar** — checks out the merged `main` and builds
    `build/libs/lavainfused-X.Y.Z.jar` (fails if the exact file is missing).
 4. **Publish release** — `gh release create vX.Y.Z <jar> --target <merge-sha>
@@ -296,9 +305,14 @@ required checks and merges with `gh pr merge --squash` rather than pushing to
 
 - A failed Branch Pipeline run can be re-run from the Actions tab, or by pushing
   another commit to the branch.
-- To retry a failed release: fix the cause on a branch (or re-run the Main
-  Pipeline via **Run workflow** with the merge SHA). Planning is based on tags,
-  so an incomplete release is retried as-is until the tag/release is created.
+- To retry a failed release: fix the cause on a branch (or, once the fix is on
+  `main`, dispatch the Main Pipeline for the current `main` SHA with
+  `gh workflow run main.yml --ref main -f sha=<main-sha>`). Planning is based on
+  tags, so an incomplete release is retried as-is (the release branch is
+  force-pushed and the open release PR is updated) until the tag/release is
+  created. If the release PR is already merged and only the tag/release is
+  missing, run the Main Pipeline's remaining steps against that merge commit or
+  create the tag/release from it manually as a recovery action.
 - If a `release/vX.Y.Z` branch is stale, delete it; the pipeline force-pushes a
   fresh branch with the same name.
 - Manual API/branch-rule edits are not part of regular development; prefer
