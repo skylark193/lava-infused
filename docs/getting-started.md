@@ -48,6 +48,24 @@ client and on dedicated servers.
   recipe to look for yet. Check the [Content Catalog](content.md) for what
   each release adds.
 
+## Release versions
+
+Lava Infused follows [Semantic Versioning](https://semver.org/). Each release
+is tagged `vMAJOR.MINOR.PATCH` on GitHub with the matching
+`lavainfused-<version>.jar` attached to the
+[release](https://github.com/skylark193/lava-infused/releases) and recorded in
+the [Changelog](changelog.md):
+
+- **MAJOR** — breaking changes to the mod or its content.
+- **MINOR** — new content and features (`feat:` changes).
+- **PATCH** — bug fixes and other fixes (`fix:`, `perf:`, `revert:` changes).
+
+Releases are produced automatically from
+[Conventional Commits](https://www.conventionalcommits.org/). The version shown
+in the game log matches the release tag you downloaded; documentation-only
+changes update the [documentation site](index.md) without creating a new mod
+release.
+
 ## Where to go next
 
 - [Changelog](changelog.md) — what changed in each release.
