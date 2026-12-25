@@ -96,7 +96,11 @@ jobs:
                 await github.rest.git.deleteRef({ owner, repo, ref: `heads/${pr.head.ref}` });
                 core.info(`#${pr.number}: deleted branch ${pr.head.ref}`);
               } catch (error) {
-                core.info(`#${pr.number}: branch ${pr.head.ref} not deleted (${error.message})`);
+                if (error.status === 404 || error.status === 422) {
+                  core.info(`#${pr.number}: branch ${pr.head.ref} is already gone`);
+                } else {
+                  core.info(`#${pr.number}: branch ${pr.head.ref} not deleted (${error.message})`);
+                }
               }
             }
 
@@ -141,7 +145,8 @@ jobs:
               }
               if (pr.state === 'closed') {
                 if (pr.merged_at) {
-                  core.info(`#${pr.number}: already merged; ensuring post-merge workflows`);
+                  core.info(`#${pr.number}: already merged; cleaning up and ensuring post-merge workflows`);
+                  await deleteHeadBranch(pr);
                   await dispatchPostMerge(pr);
                 }
                 return;
