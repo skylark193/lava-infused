@@ -51,8 +51,8 @@ The repository is designed to operate with minimal manual intervention:
 
 - **CI** validates every pull request: build, JUnit tests, docs build, commit
   and PR title linting, dependency review, and CodeQL.
-- **Auto-merge** merges clean, trusted pull requests (including release PRs and
-  Dependabot updates) as squash commits once required checks pass.
+- **Auto-merge** merges clean, trusted pull requests (including Dependabot
+  updates) as squash commits once required checks pass.
 - **Releases** are cut automatically by semantic-release: version bump in
   `gradle.properties`, generated `CHANGELOG.md`, tag, GitHub Release with
   release notes, plus the mod JAR, sources JAR, and `SHA256SUMS.txt`.

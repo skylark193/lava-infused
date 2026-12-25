@@ -31,7 +31,9 @@ PR), `.github/workflows/release.yml` runs:
      `build/libs/SHA256SUMS.txt`;
    - commits `CHANGELOG.md` and `gradle.properties` as
      `chore(release): v<version> [skip ci]` and pushes the commit and tags
-     (`@semantic-release/git`);
+     (`@semantic-release/git`) over SSH using the release deploy key
+     (`RELEASE_DEPLOY_KEY` secret, a `DeployKey` bypass actor on the `main`
+     and tag rulesets);
    - creates the GitHub Release `v<version>` with generated release notes
      (`@semantic-release/github`);
    - uploads the release artifacts with
@@ -67,11 +69,15 @@ npm run release:dry
 
 - The release workflow uses the concurrency group `release-main` with
   `cancel-in-progress: false`, so releases never overlap.
-- Release commits are pushed by the GitHub Actions token and include
+- Release commits are pushed with the repository's SSH deploy key and include
   `[skip ci]`; they do not trigger another CI or release run.
-- The release commit is allowed through the `main` ruleset because the GitHub
-  Actions integration is a pull-request-mode bypass actor for automated
-  release commits.
+- The release commit and tag are allowed through the rulesets because the
+  deploy key is a `DeployKey` bypass actor. GitHub does not allow the GitHub
+  Actions app as a bypass actor on personal-account repositories, so a plain
+  `GITHUB_TOKEN` push would be rejected by the `main` ruleset.
+- The deploy key is created once during repository setup with write access and
+  its private half is stored only as the `RELEASE_DEPLOY_KEY` Actions secret.
+  Rotate it by adding a new deploy key and secret, then deleting the old key.
 
 ## Troubleshooting
 
@@ -81,4 +87,5 @@ npm run release:dry
 | `build-release: gradle.properties mod_version (...) does not match` | `set-version.mjs` did not run or was skipped; re-run the workflow. |
 | Verify JARs are missing | Inspect the `build` log in `scripts/build-release.sh`; the release stops before tagging if the build fails. |
 | Tag or release already exists | semantic-release creates tags only once; delete the draft release/tag only as a last resort and re-run with full history. |
+| Push rejected by ruleset (`GH013` / protected branch) | The checkout is not using the deploy key; confirm the `RELEASE_DEPLOY_KEY` secret exists and matches a write deploy key on the repository. |
 | Upload fails | Confirm `GITHUB_TOKEN` has `contents: write` and the release tag exists; re-run the workflow. |
