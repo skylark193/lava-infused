@@ -13,20 +13,21 @@ on:
 permissions:
   contents: write
   pull-requests: write
-  actions: read
+  actions: write
+  checks: read
 
 concurrency:
-  group: auto-merge-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: false
+  group: auto-merge-${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   auto-merge:
     name: auto-merge
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'cancelled'
     steps:
-      - name: Enable auto-merge for trusted pull requests
+      - name: Merge trusted pull requests and dispatch post-merge workflows
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -40,78 +41,193 @@ jobs:
               'github-actions[bot]',
               'release-please[bot]',
             ]);
+            const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+            const firstLine = (message) => String(message || '').split('\n')[0];
 
-            const prs = [];
-
-            if (context.eventName === 'workflow_run') {
-              const run = context.payload.workflow_run;
-              const numbers = new Set((run.pull_requests || []).map((pr) => pr.number));
-              if (numbers.size === 0 && run.head_sha) {
-                const associated = await github.rest.repos.listPullRequestsAssociatedWithCommit({
-                  owner,
-                  repo,
-                  commit_sha: run.head_sha,
-                });
-                for (const pr of associated.data) numbers.add(pr.number);
-              }
-              for (const number of numbers) {
-                const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: number });
-                prs.push(pr);
-              }
-            } else if (context.payload.pull_request) {
-              const { data: pr } = await github.rest.pulls.get({
-                owner,
-                repo,
-                pull_number: context.payload.pull_request.number,
-              });
-              prs.push(pr);
-            } else {
-              core.info('No pull request in event payload; nothing to do.');
-              return;
+            async function getPull(number) {
+              const { data } = await github.rest.pulls.get({ owner, repo, pull_number: number });
+              return data;
             }
 
-            for (const pr of prs) {
-              if (pr.state !== 'open') {
-                core.info(`#${pr.number}: not open; skipping`);
-                continue;
-              }
-              if (pr.draft) {
-                core.info(`#${pr.number}: draft; skipping`);
-                continue;
-              }
-              if (pr.base.ref !== 'main') {
-                core.info(`#${pr.number}: base is ${pr.base.ref}, not main; skipping`);
-                continue;
-              }
-              if ((pr.head.repo?.full_name ?? '').toLowerCase() !== fullRepo) {
-                core.info(`#${pr.number}: fork PR; skipping auto-merge`);
-                continue;
-              }
-
+            function isTrusted(pr) {
               const author = (pr.user?.login ?? '').toLowerCase();
               const labels = new Set((pr.labels || []).map((label) => label.name));
-              const trusted = trustedAuthors.has(author) || labels.has('automerge');
-              if (!trusted) {
-                core.info(`#${pr.number}: author ${author} is not trusted and PR has no automerge label; skipping`);
-                continue;
-              }
+              return trustedAuthors.has(author) || labels.has('automerge');
+            }
 
-              if (pr.auto_merge) {
-                core.info(`#${pr.number}: auto-merge already enabled (${pr.auto_merge.merge_method})`);
-                continue;
+            // Merges performed with GITHUB_TOKEN do not emit push events, so the
+            // push-triggered Docs and Release workflows would never start. Dispatch
+            // them explicitly, skipping when a run already exists for the commit.
+            async function ensureWorkflowRun(workflowFile, sha) {
+              const { data } = await github.rest.actions.listWorkflowRuns({
+                owner,
+                repo,
+                workflow_id: workflowFile,
+                head_sha: sha,
+                per_page: 10,
+              });
+              const existing = data.workflow_runs.find((run) => run.event !== 'pull_request');
+              if (existing) {
+                core.info(`${workflowFile}: run ${existing.id} already exists for ${sha.slice(0, 7)}`);
+                return;
               }
+              await github.rest.actions.createWorkflowDispatch({
+                owner,
+                repo,
+                workflow_id: workflowFile,
+                ref: 'main',
+              });
+              core.info(`${workflowFile}: dispatched for ${sha.slice(0, 7)}`);
+            }
 
+            async function dispatchPostMerge(pr) {
+              const sha = pr.merge_commit_sha;
+              if (!sha) {
+                core.info(`#${pr.number}: merged without a merge commit sha; skipping dispatch`);
+                return;
+              }
+              await ensureWorkflowRun('docs.yml', sha);
+              await ensureWorkflowRun('release.yml', sha);
+            }
+
+            async function deleteHeadBranch(pr) {
+              if ((pr.head.repo?.full_name ?? '').toLowerCase() !== fullRepo) return;
+              try {
+                await github.rest.git.deleteRef({ owner, repo, ref: `heads/${pr.head.ref}` });
+                core.info(`#${pr.number}: deleted branch ${pr.head.ref}`);
+              } catch (error) {
+                core.info(`#${pr.number}: branch ${pr.head.ref} not deleted (${error.message})`);
+              }
+            }
+
+            async function armAutoMerge(pr) {
               try {
                 await github.graphql(
                   `mutation($pullRequestId: ID!) {
                     enablePullRequestAutoMerge(input: {pullRequestId: $pullRequestId, mergeMethod: SQUASH}) {
-                      pullRequest { number autoMergeRequest { enabledAt } }
+                      pullRequest { number }
                     }
                   }`,
                   { pullRequestId: pr.node_id },
                 );
-                core.info(`#${pr.number}: auto-merge (squash) enabled`);
+                core.info(`#${pr.number}: auto-merge armed`);
               } catch (error) {
-                core.warning(`#${pr.number}: could not enable auto-merge: ${error.message}`);
+                core.info(`#${pr.number}: could not arm auto-merge (${firstLine(error.message)})`);
               }
             }
+
+            async function tryMerge(pr) {
+              try {
+                await github.graphql(
+                  `mutation($pullRequestId: ID!) {
+                    mergePullRequest(input: {pullRequestId: $pullRequestId, mergeMethod: SQUASH}) {
+                      pullRequest { number merged }
+                    }
+                  }`,
+                  { pullRequestId: pr.node_id },
+                );
+                core.info(`#${pr.number}: squash-merged`);
+                return true;
+              } catch (error) {
+                return { error: firstLine(error.message) };
+              }
+            }
+
+            async function processPull(number) {
+              let pr = await getPull(number);
+              if (pr.base.ref !== 'main') {
+                core.info(`#${pr.number}: base is ${pr.base.ref}, not main; skipping`);
+                return;
+              }
+              if (pr.state === 'closed') {
+                if (pr.merged_at) {
+                  core.info(`#${pr.number}: already merged; ensuring post-merge workflows`);
+                  await dispatchPostMerge(pr);
+                }
+                return;
+              }
+              if (pr.draft) {
+                core.info(`#${pr.number}: draft; skipping`);
+                return;
+              }
+              if ((pr.head.repo?.full_name ?? '').toLowerCase() !== fullRepo) {
+                core.info(`#${pr.number}: fork PR; skipping auto-merge`);
+                return;
+              }
+              if (!isTrusted(pr)) {
+                core.info(`#${pr.number}: author or labels are not trusted; skipping`);
+                return;
+              }
+
+              if (!pr.auto_merge) await armAutoMerge(pr);
+
+              let lastError = '';
+              let merged = await tryMerge(pr);
+              if (merged === true) {
+                pr = await getPull(number);
+                await deleteHeadBranch(pr);
+                await dispatchPostMerge(pr);
+                return;
+              }
+              lastError = merged.error;
+
+              // Poll while the remaining required checks finish. Later
+              // workflow_run events start a fresh run if this one times out.
+              const deadline = Date.now() + 9 * 60 * 1000;
+              while (Date.now() < deadline) {
+                await sleep(15000);
+                pr = await getPull(number);
+                if (pr.state === 'closed') {
+                  if (pr.merged_at) {
+                    await deleteHeadBranch(pr);
+                    await dispatchPostMerge(pr);
+                  }
+                  return;
+                }
+                merged = await tryMerge(pr);
+                if (merged === true) {
+                  pr = await getPull(number);
+                  await deleteHeadBranch(pr);
+                  await dispatchPostMerge(pr);
+                  return;
+                }
+                if (merged.error !== lastError) {
+                  lastError = merged.error;
+                  core.info(`#${pr.number}: still waiting (${lastError})`);
+                }
+              }
+              core.info(`#${pr.number}: timed out waiting for merge; a later workflow_run event will retry`);
+            }
+
+            const numbers = new Set();
+            if (context.eventName === 'workflow_run') {
+              const run = context.payload.workflow_run;
+              for (const pr of run.pull_requests || []) numbers.add(pr.number);
+              if (numbers.size === 0 && run.head_sha) {
+                const { data } = await github.rest.repos.listPullRequestsAssociatedWithCommit({
+                  owner,
+                  repo,
+                  commit_sha: run.head_sha,
+                });
+                for (const pr of data) numbers.add(pr.number);
+              }
+            } else if (context.payload.pull_request) {
+              numbers.add(context.payload.pull_request.number);
+            } else {
+              const { data } = await github.rest.pulls.list({
+                owner,
+                repo,
+                state: 'open',
+                base: 'main',
+                sort: 'updated',
+                direction: 'desc',
+                per_page: 30,
+              });
+              for (const pr of data) numbers.add(pr.number);
+            }
+
+            if (numbers.size === 0) {
+              core.info('No pull request associated with this event; nothing to do.');
+              return;
+            }
+            for (const number of numbers) await processPull(number);
