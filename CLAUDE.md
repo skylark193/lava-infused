@@ -97,6 +97,7 @@ local gateway aliases (`cc-vision`, `cc-subagent`, `cc-architect`).
 │   └── pull_request_template.md
 ├── docs/                       # MkDocs Material pages (dark mode)
 ├── scripts/
+│   ├── configure-github.sh     # Idempotent repo settings, rulesets, policy, labels, deploy key
 │   ├── set-version.mjs         # Writes mod_version into gradle.properties
 │   ├── build-release.sh        # Clean build, verifies JARs, writes SHA256SUMS.txt
 │   ├── upload-release-assets.sh# gh release upload for JARs + checksums
@@ -248,10 +249,14 @@ Refs: #123
 - Use the repository PR template (`.github/pull_request_template.md`).
 - Required checks: `build`, `docs-build`, `lint`, `dependency-review` (and
   CodeQL when it runs). Do not merge while checks are red or pending.
-- Trusted PRs get auto-merged (squash) once checks pass via
-  `auto-merge.yml`. If auto-merge is not armed (e.g., untrusted fork), the
-  maintainer reviews and merges.
-- Delete the remote branch after merge (`--delete-branch` or GitHub setting).
+- Trusted PRs are merged (squash) by `auto-merge.yml` once required checks
+  pass: it arms auto-merge, merges when ready, polls for readiness, deletes
+  the head branch, and dispatches `docs.yml` + `release.yml` with
+  `workflow_dispatch` because `GITHUB_TOKEN` merges emit no `push` events.
+  If auto-merge does not apply (e.g., untrusted fork), the maintainer
+  reviews and merges.
+- Delete the remote branch after a manual merge (`--delete-branch`); the
+  auto-merge workflow deletes it automatically.
 
 ### Standard Claude Code Git sequence for a task
 
@@ -286,11 +291,15 @@ Release flow on push to `main`:
    `scripts/build-release.sh <version>` (clean Gradle build, verifies JARs,
    writes `build/libs/SHA256SUMS.txt`).
 4. `@semantic-release/git` commits `CHANGELOG.md` + `gradle.properties` as
-   `chore(release): v<version> [skip ci]` and pushes the commit/tag using the
-   GitHub Actions token (bypassing the PR rule for that automated commit only).
+   `chore(release): v<version> [skip ci]` and pushes the commit/tag over SSH
+   using the `RELEASE_DEPLOY_KEY` deploy key (`DeployKey` bypass actor on the
+   main and tag rulesets; GitHub rejects the Actions app as a bypass actor
+   on personal-account repos).
 5. `@semantic-release/github` creates the GitHub Release; then exec's
    `publishCmd` runs `scripts/upload-release-assets.sh <version>` using `gh`
    to attach the mod JAR, sources JAR, and `SHA256SUMS.txt`.
+6. The workflow dispatches `docs.yml` when HEAD is tagged so the site shows
+   the new changelog and version despite `[skip ci]`.
 
 Rules:
 
@@ -325,20 +334,23 @@ Rules:
 | `pr-lint.yml` | PR events | `lint`: validates PR title and commit message range |
 | `codeql.yml` | PR/push to `main`, weekly | CodeQL Java analysis |
 | `scorecard.yml` | push to `main`, weekly | OpenSSF Scorecard |
-| `auto-merge.yml` | PR events, workflow_run, manual | Enables auto-merge (squash) for trusted PRs and Dependabot PRs once required checks pass |
-| `release.yml` | push to `main`, manual (dry-run input) | semantic-release versioning, changelog, tag, release, JAR upload; pushes through the `RELEASE_DEPLOY_KEY` deploy key |
-| `docs.yml` | push to `main`, manual | Build MkDocs and deploy to GitHub Pages |
-| `labeler.yml` | `pull_request_target` events | Path-based labels from `.github/labeler.yml` |
+| `auto-merge.yml` | PR events, workflow_run, manual | Arms auto-merge, squash-merges trusted PRs, deletes the head branch, and dispatches Docs/Release after `GITHUB_TOKEN` merges |
+| `release.yml` | push to `main`, workflow_dispatch, manual (dry-run input) | semantic-release versioning, changelog, tag, release, JAR upload; pushes through the `RELEASE_DEPLOY_KEY` deploy key; dispatches Docs after a release |
+| `docs.yml` | push to `main`, workflow_dispatch, manual | Build MkDocs and deploy to GitHub Pages |
+| `labeler.yml` | `pull_request_target` events | Path-based labels from `.github/labeler.yml`; requires the repository Actions policy allowing `pull_request_target` for this workflow |
 
-Repository configuration (managed via GitHub API): trunk `main`, squash-only
-merges, delete branch on merge, auto-merge enabled, repo ruleset requiring PRs
-+ required checks + linear history, tag ruleset protecting `v*`, GitHub Pages
-from Actions, private vulnerability reporting, topics, Dependabot, labels,
-issue templates. Bypass actors: repository admins via pull requests only, and
-the release deploy key (`DeployKey`) for the automated release commit/tag —
-GitHub rejects the GitHub Actions app as a bypass actor on personal-account
-repositories. Write-only secret files and temporary key material must never be
-committed.
+Repository configuration (managed via GitHub API, reproducible with
+`scripts/configure-github.sh`): trunk `main`, squash-only merges, delete
+branch on merge, auto-merge enabled, repo ruleset requiring PRs + required
+checks + linear history, tag ruleset protecting `v*`, GitHub Pages from
+Actions, private vulnerability reporting, Dependabot alerts/security updates,
+topics, labels, issue templates, Actions default token read-only, and an
+Actions policy allowing `pull_request_target` only for `labeler.yml` (GitHub
+blocks it by default on public repositories). Bypass actors: repository admins
+via pull requests only, and the release deploy key (`DeployKey`) for the
+automated release commit/tag — GitHub rejects the GitHub Actions app as a
+bypass actor on personal-account repositories. Write-only secret files and
+temporary key material must never be committed.
 
 ## Security and safety
 

@@ -52,7 +52,7 @@ What changed, why it changed, and how it was verified.
 | `auto-merge.yml` | `pull_request`, `pull_request_review`, `workflow_run`, manual | Arms auto-merge and squash-merges trusted PRs when required checks pass; dispatches Docs and Release after merges performed with `GITHUB_TOKEN` |
 | `release.yml` | `push` → `main`, `workflow_dispatch`, manual (with dry-run option) | Runs semantic-release: version, changelog, tag, GitHub Release, JAR upload; dispatches Docs after a release commit |
 | `docs.yml` | `push` → `main`, `workflow_dispatch`, manual | Builds MkDocs Material and deploys to GitHub Pages |
-| `labeler.yml` | `pull_request_target` events | Applies path-based labels from `.github/labeler.yml` |
+| `labeler.yml` | `pull_request_target` events | Applies path-based labels from `.github/labeler.yml` (requires the repository Actions policy below) |
 | Dependabot | schedule | Weekly updates for GitHub Actions, Gradle dependencies, pip docs requirements, and npm release tooling |
 
 ## Required checks and ruleset
@@ -71,6 +71,16 @@ The `main` branch ruleset enforces:
 > error). The release workflow therefore pushes the release commit and tag
 > over SSH with a dedicated write deploy key stored as the
 > `RELEASE_DEPLOY_KEY` Actions secret, and `DeployKey` is the bypass actor.
+
+> GitHub also blocks `pull_request_target` by default on public repositories
+> (`startup_failure` with a policy annotation). An active repository Actions
+> policy allows the event only for `.github/workflows/labeler.yml`, which
+> never checks out pull request code.
+
+All of these repository settings, rulesets, the Actions policy, labels,
+topics, Pages, security features, and the release deploy key/secret are
+applied by the idempotent [`scripts/configure-github.sh`](https://github.com/skylark193/lava-infused/blob/main/scripts/configure-github.sh)
+script through the GitHub API.
 
 > Required check names match the job names in the workflow files. If a job is
 > renamed, update the ruleset in the same change.

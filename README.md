@@ -102,7 +102,7 @@ rules in [CLAUDE.md](CLAUDE.md).
 ├── .claude/agents/        # Claude Code subagent definitions
 ├── .github/workflows/     # CI, release, docs, security automation
 ├── docs/                  # MkDocs documentation site
-├── scripts/               # Release and versioning helper scripts
+├── scripts/               # Repo setup, release, and versioning helper scripts
 ├── src/main/java/         # Mod sources (com.skylark193.lavainfused)
 ├── src/main/resources/    # Mod resources and mixin configuration
 ├── src/main/templates/    # Metadata templates expanded at build time

@@ -92,5 +92,5 @@ npm run release:dry
 | `build-release: gradle.properties mod_version (...) does not match` | `set-version.mjs` did not run or was skipped; re-run the workflow. |
 | Verify JARs are missing | Inspect the `build` log in `scripts/build-release.sh`; the release stops before tagging if the build fails. |
 | Tag or release already exists | semantic-release creates tags only once; delete the draft release/tag only as a last resort and re-run with full history. |
-| Push rejected by ruleset (`GH013` / protected branch) | The checkout is not using the deploy key; confirm the `RELEASE_DEPLOY_KEY` secret exists and matches a write deploy key on the repository. |
+| Push rejected by ruleset (`GH013` / protected branch) | The checkout is not using the deploy key; confirm the `RELEASE_DEPLOY_KEY` secret exists and matches a write deploy key on the repository (`scripts/configure-github.sh` restores missing setup). |
 | Upload fails | Confirm `GITHUB_TOKEN` has `contents: write` and the release tag exists; re-run the workflow. |
