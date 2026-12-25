@@ -88,5 +88,7 @@ See [Releasing](../project/releasing.md) for the complete release workflow.
 
 When using Claude Code, follow the mandatory subagent routing in
 [`CLAUDE.md`](https://github.com/skylark193/lava-infused/blob/main/CLAUDE.md):
-delegate Gradle builds to `build-runner`, PNG texture inspection to
-`texture-inspector`, and repeated build/crash diagnosis to `crash-architect`.
+delegate builds (`build-runner`), textures (`texture-inspector`), crash/architecture
+diagnosis (`crash-architect`), documentation updates (`docs-maintainer`),
+Git/release operations (`git-release-manager`), data generation
+(`datagen-specialist`), and milestone code reviews (`code-reviewer`).

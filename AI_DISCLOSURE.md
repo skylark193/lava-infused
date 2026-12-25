@@ -20,9 +20,9 @@ originality.
 ## How AI is used
 
 - **Primary coding agent:** Claude Code (Anthropic) running the project's
-  configured models through a local model gateway. The model aliases in use
-  are `cc-workhorse` (main session), `cc-architect` (deep analysis),
-  `cc-subagent` (focused execution), and `cc-vision` (image inspection).
+  configured models through a local model gateway (`cc-workhorse` backing the
+  main session and the `datagen-specialist`, `cc-architect` for deep analysis,
+  `cc-subagent` for focused execution, and `cc-vision` for image inspection).
 - **Specialized subagents:** project-defined Claude Code subagents in
   `.claude/agents/` handle texture inspection, Gradle runs, crash/architecture
   analysis, data generation, documentation maintenance, code review, and Git

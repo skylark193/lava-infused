@@ -141,6 +141,6 @@ These conventions are intentionally light while the template is empty:
 ## Claude Code agent routing
 
 Project-specific Claude Code subagents live in `.claude/agents/` and are
-bound to the local model gateway aliases `cc-vision`, `cc-subagent`, and
-`cc-architect`. The mandatory routing rules are in
+bound to the local model gateway aliases `cc-vision`, `cc-subagent`,
+`cc-architect`, and `cc-workhorse`. The mandatory routing rules are in
 [`CLAUDE.md`](https://github.com/skylark193/lava-infused/blob/main/CLAUDE.md).

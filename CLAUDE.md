@@ -29,9 +29,9 @@ content yet.
 
 ## Mandatory: Subagent Delegation & Routing
 
-These rules are **mandatory** for every Claude Code session in this
-repository. They exist to keep the main session's context lean and to route
-work to the right model. Do not work around them.
+These rules are **mandatory** for every Claude Code session and all future
+development in this repository. They exist to keep the main session's context
+lean and to route work to the right model. Do not work around them.
 
 1. **PNG textures → `texture-inspector` (uses `cc-vision`).**
    Always delegate `.png` texture visual inspections (seams, contrast, palette,
@@ -48,21 +48,44 @@ work to the right model. Do not work around them.
    capabilities, data sync, GUIs) — stop and delegate read-only root-cause
    diagnosis and planning to the `crash-architect` subagent. The main session
    implements the returned fix plan.
+4. **Documentation updates → `docs-maintainer` (uses `cc-subagent`).**
+   Delegate all MkDocs documentation (`docs/`, `mkdocs.yml`), `README.md`, and
+   `CHANGELOG.md` updates to the `docs-maintainer` subagent so documentation
+   edits stay out of the main Java coding session. `CHANGELOG.md` is generated
+   by semantic-release, so do not hand-edit it in feature work; delegate any
+   documented release-recovery changelog update.
+5. **Trunk-based Git and release operations → `git-release-manager` (uses `cc-subagent`).**
+   Delegate trunk-based Git operations, informative commit creation, SemVer
+   tagging, pull request management, and GitHub CLI CI/release status checks to
+   the `git-release-manager` subagent. Automated tagging and releases remain
+   owned by semantic-release; delegate manual recovery tagging only as allowed
+   by the release recovery rules below.
+6. **Data generation → `datagen-specialist` (uses `cc-workhorse`).**
+   Delegate NeoForge DataGen providers and generated JSON asset work
+   (blockstates, models, recipes, loot tables, tags, lang files) to the
+   `datagen-specialist` subagent to isolate boilerplate data work from core mod
+   logic.
+7. **Milestone and pre-release audits → `code-reviewer` (uses `cc-architect`).**
+   Delegate read-only milestone and pre-release audits (side-safety, registry
+   integrity, JEI/Jade compatibility, and regression checks) to the
+   `code-reviewer` subagent before cutting a release JAR. Only invoke it at
+   milestone boundaries to conserve `cc-architect` usage.
 
 ### Agent roster
 
 Subagent definitions live in `.claude/agents/*.md`. The `model` field uses the
-local gateway aliases (`cc-vision`, `cc-subagent`, `cc-architect`).
+local gateway aliases (`cc-vision`, `cc-subagent`, `cc-workhorse`,
+`cc-architect`).
 
 | Subagent | Model | Permissions | Use for |
 | --- | --- | --- | --- |
 | `texture-inspector` | `cc-vision` | Read, Glob | Visual inspection of generated/modified PNG textures; returns a critique and concrete fixes |
 | `build-runner` | `cc-subagent` | Bash, Read, Grep, Glob | Gradle builds/tests and noisy CLI runs; returns only success summary or exact failure details |
 | `crash-architect` | `cc-architect` | Read, Grep, Glob | Read-only root-cause diagnosis after 2 failed attempts and planning complex multi-file architecture |
-| `code-reviewer` | `cc-architect` | Read, Grep, Glob | Read-only milestone/pre-release audit (side safety, registry integrity, integration, regressions) |
-| `docs-maintainer` | `cc-subagent` | Read, Write, Edit, Glob | Keeping MkDocs pages, README, and changelog in sync with code changes |
-| `datagen-specialist` | `cc-subagent` | Read, Write, Edit, Glob, Grep | NeoForge DataGen providers and generated JSON/data assets |
-| `git-release-manager` | `cc-subagent` | Bash, Read, Glob | Trunk-based git operations, Conventional Commits, PRs, release/CI status checks |
+| `code-reviewer` | `cc-architect` | Read, Grep, Glob | Read-only milestone/pre-release audit (side-safety, registry integrity, JEI/Jade compatibility, regressions) |
+| `docs-maintainer` | `cc-subagent` | Read, Write, Edit, Glob | Keeping MkDocs pages (`docs/`, `mkdocs.yml`), README, and changelog in sync with code changes |
+| `datagen-specialist` | `cc-workhorse` | Read, Write, Edit, Glob, Grep | NeoForge DataGen providers and generated JSON assets (blockstates, models, recipes, loot tables, tags, lang) |
+| `git-release-manager` | `cc-subagent` | Bash, Read, Glob | Trunk-based Git operations, Conventional Commits, SemVer tags/releases, PRs, release/CI status checks |
 
 ### Applying the routing rules
 
@@ -72,8 +95,9 @@ local gateway aliases (`cc-vision`, `cc-subagent`, `cc-architect`).
   the session must be restarted to load `.claude/agents/` — do not silently
   inspect PNGs or run Gradle in the main session instead. (In a session that
   cannot be restarted, `general-purpose` with `model: haiku` maps to
-  `cc-subagent` and `model: opus` maps to `cc-architect`; never emulate
-  `texture-inspector` in the main session.)
+  `cc-subagent`, the inherited session model stands in for `cc-workhorse`, and
+  `model: opus` maps to `cc-architect`; never emulate `texture-inspector` in
+  the main session.)
 - Delegate first, summarize second: pass the subagent the exact command or
   files plus the output format you need, and keep only the returned summary
   in the main session.
@@ -268,15 +292,18 @@ Refs: #123
 
 ### Standard Claude Code Git sequence for a task
 
+Delegate this sequence to `git-release-manager` (or follow it directly as the
+maintainer):
+
 ```bash
 git switch main
 git pull --ff-only origin main
 git switch -c feat/<slug>
-# ... implement, verify via build-runner/docs ...
+# ... implement, verify via build-runner and docs-maintainer ...
 bash scripts/lint-commits.sh origin/main HEAD   # after committing locally
 git push -u origin feat/<slug>
 gh pr create --base main --fill     # or with explicit title/body
-gh pr checks <pr> --watch              # or inspect via git-release-manager
+gh pr checks <pr> --watch           # or delegate checks to git-release-manager
 ```
 
 Never push directly to `main`; never rewrite history on `main`; never commit
@@ -331,8 +358,8 @@ Rules:
   `mkdocs-include-markdown-plugin`; do not duplicate their content manually.
 - Validate with `mkdocs build --strict` (run in CI as `docs-build`).
 - Deployment to GitHub Pages is automatic on push to `main` (`docs.yml`).
-- `docs-maintainer` may be used to update docs when the main task is Java
-  coding.
+- Delegate documentation updates to `docs-maintainer` instead of editing them
+  in the main Java coding session (see the release rules for `CHANGELOG.md`).
 
 ## Repository automation reference
 
