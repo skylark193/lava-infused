@@ -103,6 +103,7 @@ rules in [CLAUDE.md](CLAUDE.md).
 ├── .github/workflows/     # CI, release, docs, security automation
 ├── docs/                  # MkDocs documentation site
 ├── scripts/               # Repo setup, release, and versioning helper scripts
+├── vendor/                # Local no-op stub replacing the unused @semantic-release/npm plugin
 ├── src/main/java/         # Mod sources (com.skylark193.lavainfused)
 ├── src/main/resources/    # Mod resources and mixin configuration
 ├── src/main/templates/    # Metadata templates expanded at build time

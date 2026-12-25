@@ -1,0 +1,9 @@
+{
+  "name": "@semantic-release/npm",
+  "version": "14.0.1",
+  "private": true,
+  "description": "No-op stub replacing the unused @semantic-release/npm plugin so the npm CLI and its bundled vulnerable dependencies are not installed.",
+  "type": "module",
+  "main": "index.js",
+  "license": "MIT"
+}

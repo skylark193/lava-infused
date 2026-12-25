@@ -73,6 +73,7 @@ Read more in [Repository Automation](project/automation.md) and
 ├── .github/workflows/     # CI, release, docs, security automation
 ├── docs/                  # MkDocs Material documentation site
 ├── scripts/               # Versioning, build, upload, and lint helpers
+├── vendor/                # No-op stub for the unused @semantic-release/npm plugin
 ├── src/main/java/         # Mod sources (com.skylark193.lavainfused)
 ├── src/main/resources/    # Mod resources and mixin configuration
 ├── src/main/templates/    # Metadata templates expanded at build time
