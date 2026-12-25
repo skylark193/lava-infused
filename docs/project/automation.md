@@ -180,9 +180,9 @@ AI agents follow the mandatory rules in
 | Task | Subagent | Model alias |
 | --- | --- | --- |
 | PNG texture visual inspection | `texture-inspector` | `cc-vision` |
-| Gradle builds, tests, noisy logs | `build-runner` | `cc-subagent` |
-| Repeated crash/build failure (>2 attempts) or complex multi-file design | `crash-architect` | `cc-architect` |
-| Documentation updates | `docs-maintainer` | `cc-subagent` |
-| Data generation | `datagen-specialist` | `cc-subagent` |
-| Git and release operations | `git-release-manager` | `cc-subagent` |
-| Milestone/pre-release audit | `code-reviewer` | `cc-architect` |
+| Gradle builds, tests, and noisy CLI logs | `build-runner` | `cc-subagent` |
+| Complex multi-file architecture and repeated-failure diagnosis (>2 attempts) | `crash-architect` | `cc-architect` |
+| Documentation (`docs`/MkDocs/README/changelog) updates | `docs-maintainer` | `cc-subagent` |
+| Trunk-based Git, informative commits, SemVer tagging, PRs, gh CI/release status | `git-release-manager` | `cc-subagent` |
+| DataGen providers/generated JSON assets | `datagen-specialist` | `cc-workhorse` |
+| Milestone/pre-release read-only audits only at milestone boundaries | `code-reviewer` | `cc-architect` |

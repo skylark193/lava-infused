@@ -94,7 +94,8 @@ This repository is developed with Claude Code and project subagents. If you
 use AI tools for a contribution:
 
 - Follow the rules in [`CLAUDE.md`](https://github.com/skylark193/lava-infused/blob/main/CLAUDE.md), including mandatory subagent
-  routing for builds, textures, and complex diagnosis.
+  routing for builds, textures, complex diagnosis, documentation, Git/release
+  operations, data generation, and milestone code reviews.
 - Review all generated code and tests yourself.
 - Mention substantial AI assistance in the PR description.
 
