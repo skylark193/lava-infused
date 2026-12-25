@@ -49,9 +49,9 @@ What changed, why it changed, and how it was verified.
 | `pr-lint.yml` | `pull_request` events | Validates PR title and every commit message in the PR |
 | `codeql.yml` | `push`/`pull_request` → `main`, weekly schedule | CodeQL analysis for Java |
 | `scorecard.yml` | weekly schedule, `push` → `main` | OpenSSF Scorecard supply-chain analysis |
-| `auto-merge.yml` | `pull_request`, `pull_request_review`, `workflow_run`, manual | Enables GitHub auto-merge (squash) for trusted PRs once required checks pass |
-| `release.yml` | `push` → `main`, manual (with dry-run option) | Runs semantic-release: version, changelog, tag, GitHub Release, JAR upload |
-| `docs.yml` | `push` → `main`, manual | Builds MkDocs Material and deploys to GitHub Pages |
+| `auto-merge.yml` | `pull_request`, `pull_request_review`, `workflow_run`, manual | Arms auto-merge and squash-merges trusted PRs when required checks pass; dispatches Docs and Release after merges performed with `GITHUB_TOKEN` |
+| `release.yml` | `push` → `main`, `workflow_dispatch`, manual (with dry-run option) | Runs semantic-release: version, changelog, tag, GitHub Release, JAR upload; dispatches Docs after a release commit |
+| `docs.yml` | `push` → `main`, `workflow_dispatch`, manual | Builds MkDocs Material and deploys to GitHub Pages |
 | `labeler.yml` | `pull_request_target` events | Applies path-based labels from `.github/labeler.yml` |
 | Dependabot | schedule | Weekly updates for GitHub Actions, Gradle dependencies, pip docs requirements, and npm release tooling |
 
@@ -77,8 +77,8 @@ The `main` branch ruleset enforces:
 
 ## Automated merge policy
 
-The `auto-merge.yml` workflow arms squash auto-merge (GitHub then merges as
-soon as all required checks pass) only for PRs that meet all of these
+The `auto-merge.yml` workflow merges PRs with a **squash** merge as soon as
+the ruleset requirements are met, only for PRs that meet all of these
 conditions:
 
 - The PR is not a draft.
@@ -89,10 +89,21 @@ conditions:
 - The PR carries the `automerge` label, or was opened by the owner,
   `github-actions[bot]`, `dependabot[bot]`, or `release-please[bot]`.
 
-Untrusted or fork PRs never auto-merge; they wait for human review. Auto-merge
-is only armed when GitHub accepts the request; if enabling auto-merge fails
-(for example, because the PR is in an unstable check state), the workflow
-records a warning and a later `workflow_run` event retries.
+Untrusted or fork PRs never auto-merge; they wait for human review.
+
+When a PR matches, the workflow arms GitHub auto-merge, tries to merge it
+immediately, and polls until the remaining required checks finish (a later
+`workflow_run` event starts a fresh attempt if it times out). After a
+successful merge it deletes the head branch (for same-repository branches)
+and ensures the post-merge workflows run.
+
+Merges performed with the repository `GITHUB_TOKEN` do not emit `push`
+events, so the push-triggered Docs and Release workflows would not start.
+The auto-merge workflow therefore dispatches `docs.yml` and `release.yml`
+with `workflow_dispatch` after such merges, skipping a workflow when a
+non-pull-request run already exists for the merge commit (for example, a
+merge performed by the maintainer). `workflow_dispatch` runs always start,
+even when triggered with `GITHUB_TOKEN`.
 
 ## Release automation
 
@@ -107,6 +118,8 @@ on every push to `main` (see [Releasing](releasing.md) for details):
 5. Create a GitHub Release with generated notes.
 6. Upload `lavainfused-X.Y.Z.jar`, `lavainfused-X.Y.Z-sources.jar`, and
    `SHA256SUMS.txt` to the release.
+7. Dispatch `docs.yml` so the site reflects the release commit's updated
+   changelog and version.
 
 Commits that do not warrant a release (`docs`, `ci`, `chore`, `test`, `build`,
 `style`, `refactor`) produce no tag and no release.
@@ -114,7 +127,10 @@ Commits that do not warrant a release (`docs`, `ci`, `chore`, `test`, `build`,
 ## Documentation automation
 
 - `docs.yml` builds the MkDocs Material site with `mkdocs build --strict` and
-  deploys it through GitHub Pages Actions artifacts on every push to `main`.
+  deploys it through GitHub Pages Actions artifacts on every push to `main`,
+  and when dispatched by `auto-merge.yml` or `release.yml` (merges and release
+  commits made with `GITHUB_TOKEN` / `[skip ci]` do not trigger `push`
+  workflows).
 - The site is dark-mode aware (follows the visitor's system preference) with a
   manual toggle.
 - Documentation pages that mirror repository files use the

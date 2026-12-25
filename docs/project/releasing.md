@@ -18,7 +18,9 @@ The first release-worthy commit on `main` triggers `v1.0.0`.
 ## What happens on a release
 
 When a qualifying commit lands on `main` (for example, a merged `feat` or `fix`
-PR), `.github/workflows/release.yml` runs:
+PR), `.github/workflows/release.yml` runs from the push event, or is dispatched
+by `auto-merge.yml` when the merge itself was performed with `GITHUB_TOKEN`
+(such merges do not emit `push` events):
 
 1. Checks out full history and installs Java 25, Node 26, and npm dependencies.
 2. Runs `npx semantic-release`, which:
@@ -38,6 +40,9 @@ PR), `.github/workflows/release.yml` runs:
      (`@semantic-release/github`);
    - uploads the release artifacts with
      `bash scripts/upload-release-assets.sh <version>`.
+3. Dispatches `docs.yml` when the release commit is tagged, so the published
+   site picks up the new `CHANGELOG.md` and version even though the release
+   commit carries `[skip ci]`.
 
 ## Release assets
 
