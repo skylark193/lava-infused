@@ -102,6 +102,8 @@ local gateway aliases (`cc-vision`, `cc-subagent`, `cc-architect`).
 │   ├── build-release.sh        # Clean build, verifies JARs, writes SHA256SUMS.txt
 │   ├── upload-release-assets.sh# gh release upload for JARs + checksums
 │   └── lint-commits.sh         # Validates every commit in a range
+├── vendor/
+│   └── semantic-release-npm-stub/  # Local no-op replacing unused @semantic-release/npm
 ├── src/main/java/com/skylark193/lavainfused/
 │   ├── LavaInfused.java        # Common @Mod entry point (MODID, NAME, LOGGER)
 │   └── LavaInfusedClient.java  # Client-only @Mod entry point
@@ -136,6 +138,11 @@ Key facts:
   `com.skylark193.lavainfused.mixin` and must be listed there.
 - No registries, items, blocks, configs, networking, or data generation exist
   yet. Add them in dedicated packages and keep the `@Mod` constructors thin.
+- `package.json` is release tooling only (private, never published).
+  `@semantic-release/npm` is not used and is replaced by the local stub in
+  `vendor/semantic-release-npm-stub/` so `npm ci` does not install the npm CLI
+  with its vulnerable bundled dependencies. Do not add the npm plugin to
+  `.releaserc.json` without removing the stub; keep `npm audit` clean.
 
 ## Commands
 
@@ -154,6 +161,7 @@ Route Gradle and noisy commands through `build-runner`.
 | Docs strict build | `mkdocs build --strict` |
 | Commit lint | `bash scripts/lint-commits.sh <base> HEAD` |
 | Release dry run | `npm ci && npm run release:dry` |
+| Release tooling audit | `npm ci && npm audit --audit-level=moderate` (or `npm run audit`) |
 | CI status | `gh run list --branch main --limit 10` / `gh pr checks <pr>` |
 
 Build outputs: `build/libs/lavainfused-<version>.jar` and
@@ -330,7 +338,7 @@ Rules:
 
 | Workflow | Trigger | Purpose |
 | --- | --- | --- |
-| `ci.yml` | PR/push to `main`, manual | `build` (Gradle build + tests), `docs-build` (`mkdocs build --strict`), `dependency-review` (PRs), Gradle wrapper validation |
+| `ci.yml` | PR/push to `main`, manual | `build` (Gradle build + tests + release tooling `npm audit`), `docs-build` (`mkdocs build --strict`), `dependency-review` (PRs), Gradle wrapper validation |
 | `pr-lint.yml` | PR events | `lint`: validates PR title and commit message range |
 | `codeql.yml` | PR/push to `main`, weekly | CodeQL Java analysis |
 | `scorecard.yml` | push to `main`, weekly | OpenSSF Scorecard |

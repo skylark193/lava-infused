@@ -70,6 +70,32 @@ npm ci
 npm run release:dry
 ```
 
+## Release tooling dependencies
+
+The private npm package in `package.json` exists only for semantic-release.
+`@semantic-release/npm` is not configured in `.releaserc.json`: the mod is not
+published to npm, and releases are built and attached to GitHub Releases by
+`@semantic-release/exec`. semantic-release nevertheless declares
+`@semantic-release/npm` as a dependency, which would install the full npm CLI
+and its bundled packages (flagged by `npm audit`, including packages with no
+patched release yet).
+
+To keep the release toolchain free of those vulnerabilities without forking
+semantic-release, `devDependencies` points `@semantic-release/npm` at the
+local no-op stub in
+[`vendor/semantic-release-npm-stub/`](https://github.com/skylark193/lava-infused/tree/main/vendor/semantic-release-npm-stub).
+Its version matches semantic-release's dependency range (`^14.0.0`) so npm
+deduplicates it in place of the registry package. If a semantic-release update
+raises that range, bump the stub version to match; otherwise npm installs the
+registry plugin alongside the stub and the CI audit fails. The stub throws if
+it is ever imported, so adding the npm plugin to `.releaserc.json` fails loudly
+instead of silently doing nothing.
+
+`npm ci && npm audit --audit-level=moderate` (also enforced by CI) must stay
+clean. Remove the stub and the `devDependencies` entry only when
+semantic-release stops depending on `@semantic-release/npm`, or if this
+project starts publishing to npm.
+
 ## Concurrency and ordering
 
 - The release workflow uses the concurrency group `release-main` with

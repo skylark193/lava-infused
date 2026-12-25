@@ -45,7 +45,7 @@ What changed, why it changed, and how it was verified.
 
 | Workflow | Trigger | Purpose |
 | --- | --- | --- |
-| `ci.yml` | `pull_request` → `main`, `push` → `main`, manual | Required `build` job (Java 25, `./gradlew build`), required `docs-build` job (`mkdocs build --strict`), dependency review on PRs, wrapper validation |
+| `ci.yml` | `pull_request` → `main`, `push` → `main`, manual | Required `build` job (Java 25, `./gradlew build`, release tooling `npm audit`), required `docs-build` job (`mkdocs build --strict`), dependency review on PRs, wrapper validation |
 | `pr-lint.yml` | `pull_request` events | Validates PR title and every commit message in the PR |
 | `codeql.yml` | `push`/`pull_request` → `main`, weekly schedule | CodeQL analysis for Java |
 | `scorecard.yml` | weekly schedule, `push` → `main` | OpenSSF Scorecard supply-chain analysis |
@@ -155,7 +155,7 @@ Commits that do not warrant a release (`docs`, `ci`, `chore`, `test`, `build`,
 
 - **CodeQL** scans Java on pushes, pull requests, and a weekly schedule.
 - **OpenSSF Scorecard** runs weekly and publishes results to code scanning.
-- **Dependabot** keeps GitHub Actions, Gradle, pip, and npm dependencies fresh.
+- **Dependabot** keeps GitHub Actions, Gradle, pip, and npm dependencies fresh; CI audits the npm release tooling so advisories fail the required `build` check.
 - **Dependency review** blocks PRs that introduce known-vulnerable dependencies.
 - **Private vulnerability reporting** is enabled for this repository; see
   [Security](security.md).
