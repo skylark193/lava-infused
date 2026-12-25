@@ -79,8 +79,8 @@ minimal manual intervention:
   and pull requests using Conventional Commits with descriptive bodies.
 - **Continuous integration:** every pull request is validated for build,
   tests, docs build, commit format, PR title, dependency review, and CodeQL.
-- **Automated merging:** clean, trusted PRs (including release PRs) enable
-  auto-merge and merge as squash commits once required checks pass.
+- **Automated merging:** clean, trusted PRs enable auto-merge and merge as
+  squash commits once required checks pass.
 - **Releases:** [semantic-release](https://semantic-release.gitbook.io/) derives
   the next SemVer version from commit messages, updates `gradle.properties`
   and `CHANGELOG.md`, creates the tag, publishes a GitHub Release with

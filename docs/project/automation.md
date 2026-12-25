@@ -20,8 +20,8 @@ main ──●───────────────●──────
 - Pull requests are merged with **squash** merges, giving a linear history on
   `main`. Head branches are deleted after merge.
 - Direct pushes to `main` are blocked for the maintainer. Only the automated
-  release commit (pushed by semantic-release through the GitHub Actions
-  integration) may bypass the pull-request rule.
+  release commit (pushed by semantic-release through the repository's release
+  deploy key, a `DeployKey` bypass actor) may bypass the pull-request rule.
 
 ## Commit and PR conventions
 
@@ -49,9 +49,10 @@ What changed, why it changed, and how it was verified.
 | `pr-lint.yml` | `pull_request` events | Validates PR title and every commit message in the PR |
 | `codeql.yml` | `push`/`pull_request` → `main`, weekly schedule | CodeQL analysis for Java |
 | `scorecard.yml` | weekly schedule, `push` → `main` | OpenSSF Scorecard supply-chain analysis |
-| `auto-merge.yml` | `pull_request`, `pull_request_review`, `workflow_run`, manual | Enables GitHub auto-merge for trusted PRs and merges release PRs once required checks pass |
+| `auto-merge.yml` | `pull_request`, `pull_request_review`, `workflow_run`, manual | Enables GitHub auto-merge (squash) for trusted PRs once required checks pass |
 | `release.yml` | `push` → `main`, manual (with dry-run option) | Runs semantic-release: version, changelog, tag, GitHub Release, JAR upload |
 | `docs.yml` | `push` → `main`, manual | Builds MkDocs Material and deploys to GitHub Pages |
+| `labeler.yml` | `pull_request_target` events | Applies path-based labels from `.github/labeler.yml` |
 | Dependabot | schedule | Weekly updates for GitHub Actions, Gradle dependencies, pip docs requirements, and npm release tooling |
 
 ## Required checks and ruleset
@@ -61,17 +62,24 @@ The `main` branch ruleset enforces:
 - Pull request before merging (0 required human approvals; squash merges only)
 - Required status checks: `build`, `docs-build`, `lint`, `dependency-review`
 - Linear history, no force pushes, no branch deletion
-- Bypass: the **GitHub Actions** integration (for the automated release commit)
-  and repository admins, who must still use pull requests (bypass mode
-  `pull_request`)
+- Bypass: the repository's release deploy key (`DeployKey` bypass, used by
+  `release.yml` for the automated release commit and tag) and repository
+  admins, who must still use pull requests (bypass mode `pull_request`)
+
+> GitHub does not allow the GitHub Actions app to be a ruleset bypass actor on
+> repositories owned by a personal account (the API rejects it with a 422
+> error). The release workflow therefore pushes the release commit and tag
+> over SSH with a dedicated write deploy key stored as the
+> `RELEASE_DEPLOY_KEY` Actions secret, and `DeployKey` is the bypass actor.
 
 > Required check names match the job names in the workflow files. If a job is
 > renamed, update the ruleset in the same change.
 
 ## Automated merge policy
 
-The `auto-merge.yml` workflow enables squash auto-merge (or completes the merge)
-only for PRs that meet all of these conditions:
+The `auto-merge.yml` workflow arms squash auto-merge (GitHub then merges as
+soon as all required checks pass) only for PRs that meet all of these
+conditions:
 
 - The PR is not a draft.
 - The head branch lives in this repository (not a fork).
@@ -82,9 +90,9 @@ only for PRs that meet all of these conditions:
   `github-actions[bot]`, `dependabot[bot]`, or `release-please[bot]`.
 
 Untrusted or fork PRs never auto-merge; they wait for human review. Auto-merge
-is only armed if all required checks are part of the PR's checks or will be
-reported; if enabling auto-merge fails because a check is not yet registered,
-the workflow records this and a later run retries.
+is only armed when GitHub accepts the request; if enabling auto-merge fails
+(for example, because the PR is in an unstable check state), the workflow
+records a warning and a later `workflow_run` event retries.
 
 ## Release automation
 

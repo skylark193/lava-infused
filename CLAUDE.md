@@ -91,7 +91,7 @@ local gateway aliases (`cc-vision`, `cc-subagent`, `cc-architect`).
 │   ├── commit-msg              # Conventional Commit + body validation
 │   └── pre-commit              # Blocks direct main commits and secret files
 ├── .github/
-│   ├── workflows/              # ci, pr-lint, codeql, scorecard, auto-merge, release, docs
+│   ├── workflows/              # ci, pr-lint, codeql, scorecard, auto-merge, release, docs, labeler
 │   ├── dependabot.yml          # Weekly updates: actions, gradle, pip, npm
 │   ├── ISSUE_TEMPLATE/         # Bug report and feature request forms
 │   └── pull_request_template.md
@@ -325,14 +325,20 @@ Rules:
 | `pr-lint.yml` | PR events | `lint`: validates PR title and commit message range |
 | `codeql.yml` | PR/push to `main`, weekly | CodeQL Java analysis |
 | `scorecard.yml` | push to `main`, weekly | OpenSSF Scorecard |
-| `auto-merge.yml` | PR events, workflow_run, manual | Enables auto-merge for trusted PRs; merges release PRs once checks pass |
-| `release.yml` | push to `main`, manual (dry-run input) | semantic-release versioning, changelog, tag, release, JAR upload |
+| `auto-merge.yml` | PR events, workflow_run, manual | Enables auto-merge (squash) for trusted PRs and Dependabot PRs once required checks pass |
+| `release.yml` | push to `main`, manual (dry-run input) | semantic-release versioning, changelog, tag, release, JAR upload; pushes through the `RELEASE_DEPLOY_KEY` deploy key |
 | `docs.yml` | push to `main`, manual | Build MkDocs and deploy to GitHub Pages |
+| `labeler.yml` | `pull_request_target` events | Path-based labels from `.github/labeler.yml` |
 
 Repository configuration (managed via GitHub API): trunk `main`, squash-only
 merges, delete branch on merge, auto-merge enabled, repo ruleset requiring PRs
-+ required checks + linear history, GitHub Pages from Actions, private
-vulnerability reporting, topics, Dependabot, labels, issue templates.
++ required checks + linear history, tag ruleset protecting `v*`, GitHub Pages
+from Actions, private vulnerability reporting, topics, Dependabot, labels,
+issue templates. Bypass actors: repository admins via pull requests only, and
+the release deploy key (`DeployKey`) for the automated release commit/tag —
+GitHub rejects the GitHub Actions app as a bypass actor on personal-account
+repositories. Write-only secret files and temporary key material must never be
+committed.
 
 ## Security and safety
 
