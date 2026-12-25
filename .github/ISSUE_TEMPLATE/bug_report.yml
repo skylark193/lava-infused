@@ -1,0 +1,84 @@
+name: Bug report
+description: Report a reproducible problem with Lava-Infused.
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please fill in the version details and
+        reproduction steps so the issue can be diagnosed quickly.
+
+        **Security issues:** do not use this form; follow SECURITY.md instead.
+  - type: input
+    id: minecraft-version
+    attributes:
+      label: Minecraft version
+      placeholder: "26.1.2"
+    validations:
+      required: true
+  - type: input
+    id: neoforge-version
+    attributes:
+      label: NeoForge version
+      placeholder: "26.1.2.130"
+    validations:
+      required: true
+  - type: input
+    id: mod-version
+    attributes:
+      label: Lava-Infused version
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      options:
+        - Single-player client
+        - Multiplayer client (dedicated server)
+        - Dedicated server
+        - Development (runClient / runServer)
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected to happen instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or crash report
+      description: Paste the relevant log/crash report or attach it as a file. Redact any personal information.
+      render: text
+    validations:
+      required: false
+  - type: input
+    id: other-mods
+    attributes:
+      label: Other installed mods
+      description: List other mods (or "none") since interactions can matter.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: This report contains no security vulnerability details.
+          required: true

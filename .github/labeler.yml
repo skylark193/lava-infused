@@ -1,0 +1,45 @@
+docs:
+  - changed-files:
+      - any-glob-to-any-file:
+          - docs/**
+          - mkdocs.yml
+          - requirements-docs.txt
+          - README.md
+          - CHANGELOG.md
+          - AI_DISCLOSURE.md
+          - CONTRIBUTING.md
+          - SECURITY.md
+          - CODE_OF_CONDUCT.md
+
+ci:
+  - changed-files:
+      - any-glob-to-any-file:
+          - .github/**
+          - .githooks/**
+          - scripts/**
+          - package.json
+          - package-lock.json
+          - .releaserc.json
+
+build:
+  - changed-files:
+      - any-glob-to-any-file:
+          - build.gradle
+          - gradle.properties
+          - settings.gradle
+          - gradle/**
+
+code:
+  - changed-files:
+      - any-glob-to-any-file:
+          - src/**
+
+release:
+  - changed-files:
+      - any-glob-to-any-file:
+          - CHANGELOG.md
+          - gradle.properties
+          - .releaserc.json
+          - scripts/set-version.mjs
+          - scripts/build-release.sh
+          - scripts/upload-release-assets.sh

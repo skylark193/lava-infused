@@ -1,0 +1,117 @@
+name: Auto Merge
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review, labeled, unlabeled, edited]
+  pull_request_review:
+    types: [submitted]
+  workflow_run:
+    workflows: [CI, PR Lint, CodeQL]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: read
+
+concurrency:
+  group: auto-merge-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  auto-merge:
+    name: auto-merge
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'cancelled'
+    steps:
+      - name: Enable auto-merge for trusted pull requests
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const fullRepo = `${owner}/${repo}`.toLowerCase();
+            const trustedAuthors = new Set([
+              owner.toLowerCase(),
+              'dependabot[bot]',
+              'github-actions[bot]',
+              'release-please[bot]',
+            ]);
+
+            const prs = [];
+
+            if (context.eventName === 'workflow_run') {
+              const run = context.payload.workflow_run;
+              const numbers = new Set((run.pull_requests || []).map((pr) => pr.number));
+              if (numbers.size === 0 && run.head_sha) {
+                const associated = await github.rest.repos.listPullRequestsAssociatedWithCommit({
+                  owner,
+                  repo,
+                  commit_sha: run.head_sha,
+                });
+                for (const pr of associated.data) numbers.add(pr.number);
+              }
+              for (const number of numbers) {
+                const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: number });
+                prs.push(pr);
+              }
+            } else if (context.payload.pull_request) {
+              const { data: pr } = await github.rest.pulls.get({
+                owner,
+                repo,
+                pull_number: context.payload.pull_request.number,
+              });
+              prs.push(pr);
+            } else {
+              core.info('No pull request in event payload; nothing to do.');
+              return;
+            }
+
+            for (const pr of prs) {
+              if (pr.state !== 'open') {
+                core.info(`#${pr.number}: not open; skipping`);
+                continue;
+              }
+              if (pr.draft) {
+                core.info(`#${pr.number}: draft; skipping`);
+                continue;
+              }
+              if (pr.base.ref !== 'main') {
+                core.info(`#${pr.number}: base is ${pr.base.ref}, not main; skipping`);
+                continue;
+              }
+              if ((pr.head.repo?.full_name ?? '').toLowerCase() !== fullRepo) {
+                core.info(`#${pr.number}: fork PR; skipping auto-merge`);
+                continue;
+              }
+
+              const author = (pr.user?.login ?? '').toLowerCase();
+              const labels = new Set((pr.labels || []).map((label) => label.name));
+              const trusted = trustedAuthors.has(author) || labels.has('automerge');
+              if (!trusted) {
+                core.info(`#${pr.number}: author ${author} is not trusted and PR has no automerge label; skipping`);
+                continue;
+              }
+
+              if (pr.auto_merge) {
+                core.info(`#${pr.number}: auto-merge already enabled (${pr.auto_merge.merge_method})`);
+                continue;
+              }
+
+              try {
+                await github.graphql(
+                  `mutation($pullRequestId: ID!) {
+                    enablePullRequestAutoMerge(input: {pullRequestId: $pullRequestId, mergeMethod: SQUASH}) {
+                      pullRequest { number autoMergeRequest { enabledAt } }
+                    }
+                  }`,
+                  { pullRequestId: pr.node_id },
+                );
+                core.info(`#${pr.number}: auto-merge (squash) enabled`);
+              } catch (error) {
+                core.warning(`#${pr.number}: could not enable auto-merge: ${error.message}`);
+              }
+            }

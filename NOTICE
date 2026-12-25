@@ -1,0 +1,17 @@
+Lava-Infused
+Copyright (c) 2026 skylark193
+
+This project is licensed under the MIT License. See LICENSE for the full text.
+
+Third-party notices
+-------------------
+
+- NeoForge MDK (https://github.com/NeoForged/MDK): the Gradle build layout,
+  wrapper, and NeoForge metadata template conventions originate from the
+  NeoForge MDK, which is licensed under the MIT License, Copyright (c) 2023
+  NeoForged project. See TEMPLATE_LICENSE.txt for the full text.
+- Gradle (https://gradle.org): the Gradle wrapper scripts and wrapper JAR are
+  distributed under the Apache License 2.0.
+- Minecraft and NeoForge are trademarks or property of their respective
+  owners. This project is not affiliated with or endorsed by Mojang Studios,
+  Microsoft, or NeoForged.

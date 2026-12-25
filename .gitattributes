@@ -1,0 +1,22 @@
+# Normalize line endings for text files.
+* text=auto eol=lf
+
+# Windows scripts keep CRLF.
+*.bat text eol=crlf
+
+# Binary files are never line-ending converted or diffed as text.
+*.jar binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.zip binary
+*.bbmodel binary
+
+# Gradle wrapper must stay executable.
+gradlew text eol=lf
+
+# Datagen outputs always use LF.
+src/generated/**/.cache/* text eol=lf
+src/generated/**/*.json text eol=lf

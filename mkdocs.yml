@@ -1,0 +1,106 @@
+site_name: Lava-Infused
+site_description: Documentation for Lava-Infused, a NeoForge mod for Minecraft 26.1.2.
+site_url: https://skylark193.github.io/lava-infused/
+repo_name: skylark193/lava-infused
+repo_url: https://github.com/skylark193/lava-infused
+edit_uri: edit/main/docs/
+copyright: Copyright &copy; 2026 skylark193 — MIT License
+strict: true
+
+theme:
+  name: material
+  language: en
+  palette:
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: deep orange
+      accent: orange
+      toggle:
+        icon: material/weather-night
+        name: Switch to light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: deep orange
+      accent: orange
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to dark mode
+  features:
+    - navigation.instant
+    - navigation.instant.progress
+    - navigation.tracking
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.code.annotate
+    - content.action.edit
+    - content.action.view
+  icon:
+    repo: fontawesome/brands/github
+    edit: material/pencil
+    view: material/eye
+
+nav:
+  - Home: index.md
+  - Getting Started:
+      - Installation: getting-started/installation.md
+      - Development Setup: getting-started/development.md
+  - Project:
+      - Architecture: project/architecture.md
+      - Repository Automation: project/automation.md
+      - Releasing: project/releasing.md
+      - Contributing: project/contributing.md
+      - Security: project/security.md
+      - Code of Conduct: project/code-of-conduct.md
+  - Reference:
+      - Changelog: changelog.md
+      - AI Disclosure: ai-disclosure.md
+      - License: license.md
+
+plugins:
+  - search
+  - include-markdown
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      toc_depth: 3
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+
+extra:
+  generator: false
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/skylark193/lava-infused
+      name: Lava-Infused on GitHub
+  analytics:
+    provider: null
+
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn

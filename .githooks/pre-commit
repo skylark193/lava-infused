@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Local guardrails: block direct commits to main and accidental secret staging.
+# Escape hatch for bootstrap/maintenance: ALLOW_MAIN_COMMIT=1 git commit ...
+set -euo pipefail
+
+if [[ "${ALLOW_MAIN_COMMIT:-0}" != "1" ]]; then
+  branch="$(git symbolic-ref --quiet --short HEAD 2>/dev/null || echo detached)"
+  if [[ "$branch" == "main" ]]; then
+    cat >&2 <<'EOF'
+pre-commit: direct commits to main are blocked (trunk-based development).
+Create a short-lived branch first, e.g.:
+  git switch -c feat/<short-slug>
+Then open a pull request.
+EOF
+    exit 1
+  fi
+fi
+
+staged="$(git diff --cached --name-only --diff-filter=ACMR)"
+bad=0
+while IFS= read -r file; do
+  [[ -z "$file" ]] && continue
+  base="$(basename "$file")"
+  case "$base" in
+    .env.example)
+      continue
+      ;;
+    .env|.env.*|credentials.json|secrets.json|id_rsa|id_ed25519|*.pem|*.p12|*.pfx)
+      echo "pre-commit: refusing to commit likely secret file: $file" >&2
+      bad=1
+      ;;
+  esac
+done <<< "$staged"
+
+if [[ "$bad" -ne 0 ]]; then
+  exit 1
+fi
+exit 0

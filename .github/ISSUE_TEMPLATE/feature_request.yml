@@ -1,0 +1,48 @@
+name: Feature request
+description: Suggest a new feature or improvement for Lava-Infused.
+labels: ["enhancement", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share what you want and why. Note that this project is an early
+        template; concrete gameplay proposals are welcome.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or motivation
+      description: What problem would this solve, or what experience would it improve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the feature and how it should behave in-game.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches or existing mods/features to compare with.
+    validations:
+      required: false
+  - type: dropdown
+    id: side
+    attributes:
+      label: Relevant side
+      options:
+        - Both client and server
+        - Client only
+        - Server only
+        - Not sure
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true

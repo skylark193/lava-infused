@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Validate a commit message: Conventional Commit subject + informative body.
+# Used by the local commit-msg hook and by CI via scripts/lint-commits.sh.
+set -euo pipefail
+
+msg_file="${1:?usage: commit-msg <commit-message-file>}"
+msg="$(cat "$msg_file")"
+subject="${msg%%$'\n'*}"
+
+# Allow GitHub-generated merge commits untouched.
+if [[ "$subject" =~ ^Merge\  ]]; then
+  exit 0
+fi
+
+if [[ "$subject" =~ ^(fixup|squash|amend)! ]]; then
+  echo "commit-msg: fixup/squash/amend commits are not allowed; squash them first." >&2
+  exit 1
+fi
+
+subject_re='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9][a-z0-9._/-]*\))?!?: .+$'
+if [[ ! "$subject" =~ $subject_re ]]; then
+  cat >&2 <<'EOF'
+commit-msg: subject must follow Conventional Commits:
+  <type>(<optional-scope>)!: <imperative summary>
+  types: feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert
+  example: feat(registry): add lava-infused block registry
+EOF
+  exit 1
+fi
+
+if (( ${#subject} > 72 )); then
+  echo "commit-msg: subject is ${#subject} characters; keep it at or below 72." >&2
+  exit 1
+fi
+
+if [[ "$subject" == *. ]]; then
+  echo "commit-msg: subject must not end with a period." >&2
+  exit 1
+fi
+
+second_line="$(printf '%s\n' "$msg" | sed -n '2p')"
+if [[ -n "$second_line" ]]; then
+  echo "commit-msg: leave a blank line between the subject and the body." >&2
+  exit 1
+fi
+
+body="$(printf '%s\n' "$msg" | tail -n +2 | git stripspace --strip-comments)"
+if [[ -z "${body//[[:space:]]/}" ]] || (( ${#body} < 20 )); then
+  cat >&2 <<'EOF'
+commit-msg: an informative body is required (at least 20 characters).
+Explain what changed, why it changed, and how it was verified.
+EOF
+  exit 1
+fi
+
+exit 0

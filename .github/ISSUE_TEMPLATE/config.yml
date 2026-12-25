@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://skylark193.github.io/lava-infused/
+    about: Installation, development, architecture, and release documentation.
+  - name: Security vulnerability
+    url: https://github.com/skylark193/lava-infused/security/advisories/new
+    about: Report security vulnerabilities privately. Do not open public issues.
