@@ -1,0 +1,1190 @@
+#!/usr/bin/env python3
+"""Reusable animated lava-vein texture generator for Lava-Infused.
+
+Reads square pixel-art base textures (blocks or alpha-masked items), overlays a
+periodic, seamlessly tiling and seamlessly looping lava-vein field, and writes
+vertical animated texture strips plus Minecraft ``.png.mcmeta`` files.
+
+The generator is implemented with the Python standard library only.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import random
+import struct
+import zlib
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Iterable, Sequence
+
+RGBA = tuple[int, int, int, int]
+Mask = tuple[bool, ...]  # row-major alpha mask for a square texture
+
+TAU = math.tau
+MASK64 = (1 << 64) - 1
+
+
+# ---------------------------------------------------------------------------
+# PNG codec (8-bit, non-interlaced; sufficient for Minecraft textures)
+# ---------------------------------------------------------------------------
+
+
+def _paeth(a: int, b: int, c: int) -> int:
+    p = a + b - c
+    pa = abs(p - a)
+    pb = abs(p - b)
+    pc = abs(p - c)
+    if pa <= pb and pa <= pc:
+        return a
+    if pb <= pc:
+        return b
+    return c
+
+
+def read_png(path: Path) -> tuple[int, int, list[list[RGBA]]]:
+    """Decode an 8-bit PNG into RGBA rows."""
+    data = path.read_bytes()
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        raise ValueError(f"{path}: not a PNG file")
+
+    offset = 8
+    width = height = bit_depth = color_type = interlace = 0
+    palette: list[tuple[int, int, int]] = []
+    transparency: bytes = b""
+    idat = bytearray()
+
+    while offset < len(data):
+        length = struct.unpack(">I", data[offset : offset + 4])[0]
+        kind = data[offset + 4 : offset + 8]
+        payload = data[offset + 8 : offset + 8 + length]
+        offset += 12 + length
+        if kind == b"IHDR":
+            width, height, bit_depth, color_type, _comp, _filt, interlace = struct.unpack(
+                ">IIBBBBB", payload
+            )
+        elif kind == b"PLTE":
+            palette = [
+                (payload[i], payload[i + 1], payload[i + 2])
+                for i in range(0, len(payload), 3)
+            ]
+        elif kind == b"tRNS":
+            transparency = payload
+        elif kind == b"IDAT":
+            idat.extend(payload)
+        elif kind == b"IEND":
+            break
+
+    if bit_depth != 8:
+        raise ValueError(f"{path}: only 8-bit PNGs are supported (got {bit_depth})")
+    if interlace != 0:
+        raise ValueError(f"{path}: interlaced PNGs are not supported")
+
+    channels = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}.get(color_type)
+    if channels is None:
+        raise ValueError(f"{path}: unsupported PNG color type {color_type}")
+
+    raw = zlib.decompress(bytes(idat))
+    stride = width * channels
+    recon = bytearray(height * stride)
+    prev = bytearray(stride)
+    src = 0
+
+    for y in range(height):
+        filter_type = raw[src]
+        src += 1
+        line = bytearray(raw[src : src + stride])
+        src += stride
+        for i in range(stride):
+            a = line[i - channels] if i >= channels else 0
+            b = prev[i]
+            c = prev[i - channels] if i >= channels else 0
+            if filter_type == 0:
+                value = line[i]
+            elif filter_type == 1:
+                value = line[i] + a
+            elif filter_type == 2:
+                value = line[i] + b
+            elif filter_type == 3:
+                value = line[i] + ((a + b) >> 1)
+            elif filter_type == 4:
+                value = line[i] + _paeth(a, b, c)
+            else:
+                raise ValueError(f"{path}: invalid PNG filter {filter_type}")
+            line[i] = value & 0xFF
+        recon[y * stride : (y + 1) * stride] = line
+        prev = line
+
+    rows: list[list[RGBA]] = []
+    for y in range(height):
+        row: list[RGBA] = []
+        base = y * stride
+        for x in range(width):
+            i = base + x * channels
+            if color_type == 0:
+                v = recon[i]
+                row.append((v, v, v, 255))
+            elif color_type == 2:
+                row.append((recon[i], recon[i + 1], recon[i + 2], 255))
+            elif color_type == 3:
+                idx = recon[i]
+                r, g, b = palette[idx]
+                a = transparency[idx] if idx < len(transparency) else 255
+                row.append((r, g, b, a))
+            elif color_type == 4:
+                v = recon[i]
+                row.append((v, v, v, recon[i + 1]))
+            else:
+                row.append((recon[i], recon[i + 1], recon[i + 2], recon[i + 3]))
+        rows.append(row)
+    return width, height, rows
+
+
+def _chunk(kind: bytes, payload: bytes) -> bytes:
+    crc = zlib.crc32(kind + payload) & 0xFFFFFFFF
+    return struct.pack(">I", len(payload)) + kind + payload + struct.pack(">I", crc)
+
+
+def encode_png(width: int, height: int, rows: Sequence[Sequence[RGBA]]) -> bytes:
+    if len(rows) != height or any(len(row) != width for row in rows):
+        raise ValueError("row dimensions do not match width/height")
+    raw = bytearray()
+    for row in rows:
+        raw.append(0)  # filter type None
+        for r, g, b, a in row:
+            raw.extend((r & 0xFF, g & 0xFF, b & 0xFF, a & 0xFF))
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + _chunk(b"IHDR", ihdr)
+        + _chunk(b"IDAT", zlib.compress(bytes(raw), 9))
+        + _chunk(b"IEND", b"")
+    )
+
+
+def write_png(path: Path, rows: Sequence[Sequence[RGBA]]) -> None:
+    height = len(rows)
+    width = len(rows[0]) if height else 0
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(encode_png(width, height, rows))
+
+
+def rgba_to_mask(rows: Sequence[Sequence[RGBA]], alpha_threshold: int = 1) -> Mask:
+    mask: Mask = []
+    for row in rows:
+        mask.extend(pixel[3] >= alpha_threshold for pixel in row)
+    return tuple(mask)
+
+
+# ---------------------------------------------------------------------------
+# Deterministic helpers / periodic signals
+# ---------------------------------------------------------------------------
+
+
+def _mix64(value: int) -> int:
+    value &= MASK64
+    value ^= value >> 30
+    value = (value * 0xBF58476D1CE4E5B9) & MASK64
+    value ^= value >> 27
+    value = (value * 0x94D049BB133111EB) & MASK64
+    value ^= value >> 31
+    return value
+
+
+def rand01(x: int, y: int, seed: int, salt: int = 0) -> float:
+    h = _mix64((x & 0xFFFFFFFF) * 0x9E3779B1 + (y & 0xFFFFFFFF) * 0x85EBCA77 + seed * 0xC2B2AE3D + salt)
+    return (h >> 11) * (1.0 / (1 << 53))
+
+
+def _smooth(t: float) -> float:
+    return t * t * (3.0 - 2.0 * t)
+
+
+def periodic_value_noise(
+    x: float, y: float, size: int, period_x: int, period_y: int, seed: int
+) -> float:
+    """Periodic value noise sampled at pixel coordinate (x, y)."""
+    u = (x + 0.5) * period_x / size
+    v = (y + 0.5) * period_y / size
+    x0 = math.floor(u)
+    y0 = math.floor(v)
+    fx = _smooth(u - x0)
+    fy = _smooth(v - y0)
+    xa = x0 % period_x
+    xb = (x0 + 1) % period_x
+    ya = y0 % period_y
+    yb = (y0 + 1) % period_y
+
+    def val(ix: int, iy: int, salt: int) -> float:
+        return rand01(ix, iy, seed, salt)
+
+    v00 = val(xa, ya, 0)
+    v10 = val(xb, ya, 1)
+    v01 = val(xa, yb, 2)
+    v11 = val(xb, yb, 3)
+    top = v00 + (v10 - v00) * fx
+    bottom = v01 + (v11 - v01) * fx
+    return top + (bottom - top) * fy
+
+
+def lerp(a: float, b: float, t: float) -> float:
+    return a + (b - a) * t
+
+
+def clamp01(v: float) -> float:
+    return 0.0 if v < 0.0 else (1.0 if v > 1.0 else v)
+
+
+def smoothstep(edge0: float, edge1: float, x: float) -> float:
+    if edge0 == edge1:
+        return 1.0 if x >= edge1 else 0.0
+    t = clamp01((x - edge0) / (edge1 - edge0))
+    return t * t * (3.0 - 2.0 * t)
+
+
+def mix3(a: tuple[int, int, int], b: tuple[int, int, int], t: float) -> tuple[int, int, int]:
+    t = clamp01(t)
+    return (
+        int(round(a[0] + (b[0] - a[0]) * t)),
+        int(round(a[1] + (b[1] - a[1]) * t)),
+        int(round(a[2] + (b[2] - a[2]) * t)),
+    )
+
+
+def _clamp_byte(value: float) -> int:
+    return 0 if value <= 0 else (255 if value >= 255 else int(round(value)))
+
+
+# ---------------------------------------------------------------------------
+# Procedural base textures (original assets, no Mojang texture copies)
+# ---------------------------------------------------------------------------
+
+
+def _brick_base(
+    size: int,
+    seed: int,
+    palette: tuple[tuple[int, int, int], tuple[int, int, int], tuple[int, int, int]],
+    mortar: tuple[int, int, int],
+    grid: int = 3,
+    mortar_width: float = 0.55,
+) -> list[list[RGBA]]:
+    dark, mid, light = palette
+    cell = size / grid
+    rng = random.Random(seed)
+    points: list[tuple[float, float, int]] = []
+    for gy in range(grid):
+        for gx in range(grid):
+            jx = (rng.random() - 0.5) * cell * 0.46
+            jy = (rng.random() - 0.5) * cell * 0.42
+            cx = (gx + 0.5) * cell + jx
+            cy = (gy + 0.5) * cell + jy
+            points.append((cx, cy, len(points)))
+
+    cell_shade = [0.24 + 0.52 * rng.random() for _ in points]
+    rows: list[list[RGBA]] = []
+    for y in range(size):
+        row: list[RGBA] = []
+        for x in range(size):
+            px = x + 0.5
+            py = y + 0.5
+            best = 1e9
+            second = 1e9
+            best_i = 0
+            for qx, qy, qi in points:
+                dx = abs(px - qx)
+                dy = abs(py - qy)
+                dx = min(dx, size - dx)
+                dy = min(dy, size - dy)
+                d = math.hypot(dx, dy)
+                if d < best:
+                    second = best
+                    best = d
+                    best_i = qi
+                elif d < second:
+                    second = d
+
+            # Approximate perpendicular distance to the Voronoi bisector.
+            q1x, q1y, _ = points[best_i]
+            nearest_other = None
+            nearest_d = 1e9
+            for qx, qy, qi in points:
+                if qi == best_i:
+                    continue
+                dx = abs(px - qx)
+                dy = abs(py - qy)
+                dx = min(dx, size - dx)
+                dy = min(dy, size - dy)
+                d = math.hypot(dx, dy)
+                if d < nearest_d:
+                    nearest_d = d
+                    nearest_other = (qx, qy)
+            assert nearest_other is not None
+            # Wrapped vector from cell point to pixel and between cell points.
+            vx = px - q1x
+            vy = py - q1y
+            vx -= size * round(vx / size)
+            vy -= size * round(vy / size)
+            ox = nearest_other[0] - q1x
+            oy = nearest_other[1] - q1y
+            ox -= size * round(ox / size)
+            oy -= size * round(oy / size)
+            olen = math.hypot(ox, oy) or 1.0
+            edge_dist = abs((vx * ox + vy * oy) - olen * olen * 0.5) / olen
+
+            grain = rand01(x, y, seed, 71) - 0.5
+            if edge_dist < mortar_width:
+                t = 0.08 + 0.10 * grain + 0.20 * (edge_dist / mortar_width)
+                color = mix3(mortar, dark, t)
+            else:
+                # Light from the top-left gives each cobble a beveled highlight.
+                bevel = -(vx + vy) / (cell * 2.6)
+                t = cell_shade[best_i] + bevel + grain * 0.16
+                t += 0.10 * (periodic_value_noise(x, y, size, grid * 2, grid * 2, seed + 5) - 0.5)
+                q = round(clamp01(t) * 4.0) / 4.0
+                if q < 0.5:
+                    color = mix3(dark, mid, q * 2.0)
+                else:
+                    color = mix3(mid, light, (q - 0.5) * 2.0)
+                if edge_dist < mortar_width + 0.7 and (vx + vy) < 0:
+                    color = mix3(color, light, 0.20)
+            row.append((color[0], color[1], color[2], 255))
+        rows.append(row)
+    return rows
+
+
+def make_stone_base(size: int = 16, seed: int = 1903) -> list[list[RGBA]]:
+    dark, mid, light = (98, 100, 102), (126, 128, 130), (149, 151, 153)
+    rows: list[list[RGBA]] = []
+    for y in range(size):
+        row: list[RGBA] = []
+        for x in range(size):
+            macro = periodic_value_noise(x, y, size, 4, 4, seed)
+            mid_n = periodic_value_noise(x, y, size, 8, 8, seed + 1)
+            fine = rand01(x, y, seed, 9)
+            t = 0.50 * macro + 0.30 * mid_n + 0.20 * fine
+            # A few darker mineral flecks and subtle pale highlights.
+            fleck = periodic_value_noise(x, y, size, 8, 8, seed + 17)
+            if fleck < 0.17:
+                t -= 0.16
+            elif fleck > 0.88:
+                t += 0.10
+            q = round(clamp01(t) * 6.0) / 6.0
+            if q < 0.5:
+                color = mix3(dark, mid, q * 2.0)
+            else:
+                color = mix3(mid, light, (q - 0.5) * 2.0)
+            row.append((color[0], color[1], color[2], 255))
+        rows.append(row)
+    return rows
+
+
+def make_cobblestone_base(size: int = 16, seed: int = 3111) -> list[list[RGBA]]:
+    return _brick_base(
+        size,
+        seed,
+        ((78, 80, 82), (116, 118, 120), (148, 150, 152)),
+        (55, 57, 59),
+        grid=3,
+        mortar_width=0.62,
+    )
+
+
+def make_deepslate_side_base(size: int = 16, seed: int = 4207) -> list[list[RGBA]]:
+    dark, mid, light = (36, 39, 45), (58, 63, 71), (82, 88, 97)
+    rows: list[list[RGBA]] = []
+    for y in range(size):
+        row: list[RGBA] = []
+        for x in range(size):
+            streaks = periodic_value_noise(x, y, size, 8, 2, seed)
+            blotch = periodic_value_noise(x, y, size, 4, 4, seed + 1)
+            fine = rand01(x, y, seed, 2)
+            t = 0.56 * streaks + 0.30 * blotch + 0.14 * fine
+            # Thin, slightly darker horizontal bedding lines.
+            bed = periodic_value_noise(x, y, size, 2, 8, seed + 9)
+            if bed < 0.22:
+                t -= 0.12
+            elif bed > 0.86:
+                t += 0.08
+            q = round(clamp01(t) * 5.0) / 5.0
+            if q < 0.5:
+                color = mix3(dark, mid, q * 2.0)
+            else:
+                color = mix3(mid, light, (q - 0.5) * 2.0)
+            row.append((color[0], color[1], color[2], 255))
+        rows.append(row)
+    return rows
+
+
+def make_deepslate_top_base(size: int = 16, seed: int = 5231) -> list[list[RGBA]]:
+    dark, mid, light = (36, 39, 45), (59, 64, 72), (85, 91, 100)
+    rows: list[list[RGBA]] = []
+    for y in range(size):
+        row: list[RGBA] = []
+        for x in range(size):
+            swirl = periodic_value_noise(x, y, size, 2, 2, seed)
+            rings = 0.5 + 0.5 * math.sin(TAU * swirl * 1.5 + 0.4)
+            detail = periodic_value_noise(x, y, size, 5, 5, seed + 3)
+            fine = rand01(x, y, seed, 4)
+            t = 0.34 * swirl + 0.28 * rings + 0.25 * detail + 0.13 * fine
+            q = round(clamp01(t) * 5.0) / 5.0
+            if q < 0.5:
+                color = mix3(dark, mid, q * 2.0)
+            else:
+                color = mix3(mid, light, (q - 0.5) * 2.0)
+            row.append((color[0], color[1], color[2], 255))
+        rows.append(row)
+    return rows
+
+
+def make_cobbled_deepslate_base(size: int = 16, seed: int = 6359) -> list[list[RGBA]]:
+    return _brick_base(
+        size,
+        seed,
+        ((32, 35, 41), (57, 62, 70), (83, 89, 98)),
+        (22, 24, 28),
+        grid=3,
+        mortar_width=0.58,
+    )
+
+
+BASE_GENERATORS = {
+    "stone": make_stone_base,
+    "cobblestone": make_cobblestone_base,
+    "deepslate": make_deepslate_side_base,
+    "deepslate_top": make_deepslate_top_base,
+    "cobbled_deepslate": make_cobbled_deepslate_base,
+}
+
+
+# ---------------------------------------------------------------------------
+# Animated lava-vein field
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class VeinConfig:
+    frames: int = 16
+    frametime: int = 10
+    interpolate: bool = True
+    seed: int = 1
+    outer_width: float = 0.78
+    rim_width: float = 0.78
+    halo_width: float = 1.30
+    warp_strength: float = 1.10
+    flow_strength: float = 1.0
+    speed: int = 1
+    alpha_threshold: int = 1
+    min_component: int = 4
+
+    def validate(self) -> None:
+        if self.frames < 1:
+            raise ValueError("frames must be >= 1")
+        if self.frametime < 1:
+            raise ValueError("frametime must be >= 1")
+        if self.outer_width <= 0:
+            raise ValueError("outer_width must be > 0")
+        if not (0 <= self.alpha_threshold <= 255):
+            raise ValueError("alpha_threshold must be 0..255")
+        if self.min_component < 1:
+            raise ValueError("min_component must be >= 1")
+
+
+@dataclass(frozen=True)
+class _Mode:
+    kx: int
+    ky: int
+    amp: float
+    phase: float
+    time_freq: int
+    sin_mix: float
+
+
+def _make_modes(
+    seed: int, size: int, speed: int = 1
+) -> tuple[list[_Mode], list[_Mode], list[_Mode], list[_Mode], tuple[float, float]]:
+    """Build deterministic periodic modes for veins, warp, flow, and width."""
+    rng = random.Random(seed * 7919 + 104729)
+    speed = max(1, int(speed))
+
+    # Integer wavevectors wrap exactly over the square torus.  Low-frequency
+    # modes produce long connected channels; they translate together by one
+    # full tile per loop, so vein topology stays stable while clearly flowing.
+    contour_waves = [
+        (1, 0), (0, 1), (1, 1), (1, -1),
+        (2, 0), (0, 2), (2, 1), (1, 2), (2, -1), (1, -2),
+    ]
+    contour: list[_Mode] = []
+    for kx, ky in contour_waves:
+        length = math.hypot(kx, ky)
+        amp = (1.0 / (length ** 1.25)) * (0.78 + 0.44 * rng.random())
+        contour.append(
+            _Mode(kx, ky, amp, rng.random() * TAU, 0, rng.uniform(0.25, 0.70))
+        )
+
+    # A shared per-loop displacement of an integer number of tiles guarantees
+    # an exact, seamless frame loop for every mode.
+    drift_dir = rng.choice(
+        ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, 1), (1, -1), (-1, -1))
+    )
+    drift = (float(drift_dir[0] * size), float(drift_dir[1] * size))
+
+    warp: list[_Mode] = []
+    for kx, ky in ((1, 0), (0, 1), (1, 1), (1, -1)):
+        warp.append(
+            _Mode(
+                kx,
+                ky,
+                0.9 + 0.25 * rng.random(),
+                rng.random() * TAU,
+                (1 if rng.random() < 0.7 else -1) * speed,
+                0.5,
+            )
+        )
+
+    flow: list[_Mode] = []
+    for kx, ky in ((1, 1), (2, -1), (1, 2), (3, 1), (2, 2), (1, -3)):
+        flow.append(
+            _Mode(
+                kx,
+                ky,
+                0.6 + 0.5 * rng.random(),
+                rng.random() * TAU,
+                (1 if rng.random() < 0.8 else -1) * speed,
+                0.4,
+            )
+        )
+
+    # Width modulation travels with the vein field and creates thin trickles
+    # and wider pools along the same connected channels.
+    width_modes: list[_Mode] = []
+    for kx, ky in ((1, 0), (0, 1), (1, 1), (1, -1), (2, 0), (0, 2)):
+        width_modes.append(
+            _Mode(
+                kx,
+                ky,
+                0.7 + 0.45 * rng.random(),
+                rng.random() * TAU,
+                0,
+                rng.uniform(0.3, 0.7),
+            )
+        )
+    return contour, warp, flow, width_modes, drift
+
+
+def _mode_angle(
+    mode: _Mode,
+    x: float,
+    y: float,
+    size: int,
+    t: float,
+    frames: int,
+    drift_x: float = 0.0,
+    drift_y: float = 0.0,
+) -> float:
+    return (
+        TAU * (mode.kx * x + mode.ky * y) / size
+        + mode.phase
+        - TAU * mode.time_freq * t / frames
+        - TAU * (mode.kx * drift_x + mode.ky * drift_y) * t / (size * frames)
+    )
+
+
+def _eval_mode_sum(
+    modes: Sequence[_Mode],
+    x: float,
+    y: float,
+    size: int,
+    t: float,
+    frames: int,
+    drift: tuple[float, float] = (0.0, 0.0),
+) -> float:
+    total = 0.0
+    dx, dy = drift
+    for mode in modes:
+        angle = _mode_angle(mode, x, y, size, t, frames, dx, dy)
+        total += mode.amp * (
+            math.cos(angle) * (1.0 - mode.sin_mix) + math.sin(angle) * mode.sin_mix
+        )
+    return total
+
+
+def _eval_field_and_gradient(
+    modes: Sequence[_Mode],
+    x: float,
+    y: float,
+    size: int,
+    t: float,
+    frames: int,
+    drift: tuple[float, float] = (0.0, 0.0),
+) -> tuple[float, float, float]:
+    value = 0.0
+    gx = 0.0
+    gy = 0.0
+    scale = TAU / size
+    dx, dy = drift
+    for mode in modes:
+        angle = _mode_angle(mode, x, y, size, t, frames, dx, dy)
+        c = math.cos(angle)
+        s = math.sin(angle)
+        mixed = c * (1.0 - mode.sin_mix) + s * mode.sin_mix
+        value += mode.amp * mixed
+        dmixed = -s * (1.0 - mode.sin_mix) + c * mode.sin_mix
+        gx += mode.amp * dmixed * (scale * mode.kx)
+        gy += mode.amp * dmixed * (scale * mode.ky)
+    return value, gx, gy
+
+
+def _distance_to_contour(
+    modes: Sequence[_Mode],
+    amp_sum: float,
+    x: float,
+    y: float,
+    size: int,
+    t: float,
+    frames: int,
+    drift: tuple[float, float] = (0.0, 0.0),
+) -> float:
+    value, gx, gy = _eval_field_and_gradient(modes, x, y, size, t, frames, drift)
+    grad = math.hypot(gx, gy)
+    norm_grad = grad / max(amp_sum, 1e-6)
+    norm_value = value / max(amp_sum, 1e-6)
+    if norm_grad < 1e-5:
+        return 1e6
+    return abs(norm_value) / norm_grad
+
+
+HOT_PALETTE: tuple[tuple[float, tuple[int, int, int]], ...] = (
+    (0.00, (122, 24, 8)),
+    (0.22, (178, 45, 11)),
+    (0.42, (224, 82, 16)),
+    (0.60, (250, 124, 22)),
+    (0.78, (255, 176, 46)),
+    (0.90, (255, 216, 92)),
+    (1.00, (255, 244, 170)),
+)
+
+
+def _hot_color(heat: float) -> tuple[int, int, int]:
+    heat = clamp01(heat)
+    for i in range(len(HOT_PALETTE) - 1):
+        t0, c0 = HOT_PALETTE[i]
+        t1, c1 = HOT_PALETTE[i + 1]
+        if heat <= t1:
+            f = 0.0 if t1 == t0 else (heat - t0) / (t1 - t0)
+            return mix3(c0, c1, f)
+    return HOT_PALETTE[-1][1]
+
+
+def _filter_vein_components(
+    mask: Sequence[Sequence[bool]], size: int, min_component: int
+) -> list[list[bool]]:
+    """Remove tiny isolated lava islands while preserving torus-connected veins."""
+    if min_component <= 1:
+        return [list(row) for row in mask]
+    keep = [[False] * size for _ in range(size)]
+    visited = [[False] * size for _ in range(size)]
+    for start_y in range(size):
+        for start_x in range(size):
+            if not mask[start_y][start_x] or visited[start_y][start_x]:
+                continue
+            stack = [(start_x, start_y)]
+            visited[start_y][start_x] = True
+            component: list[tuple[int, int]] = []
+            while stack:
+                cx, cy = stack.pop()
+                component.append((cx, cy))
+                for ox, oy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    nx = (cx + ox) % size
+                    ny = (cy + oy) % size
+                    if mask[ny][nx] and not visited[ny][nx]:
+                        visited[ny][nx] = True
+                        stack.append((nx, ny))
+            if len(component) >= min_component:
+                for cx, cy in component:
+                    keep[cy][cx] = True
+    return keep
+
+
+def generate_frames(
+    base_rows: Sequence[Sequence[RGBA]],
+    config: VeinConfig,
+) -> list[list[list[RGBA]]]:
+    """Generate animated frames from a square RGBA base texture."""
+    config.validate()
+    size = len(base_rows)
+    if size == 0 or any(len(row) != size for row in base_rows):
+        raise ValueError("base texture must be a non-empty square")
+
+    base_rgb = [[(r, g, b) for r, g, b, _a in row] for row in base_rows]
+    alpha = [[a for _r, _g, _b, a in row] for row in base_rows]
+    visible = [[a >= config.alpha_threshold for a in row] for row in alpha]
+
+    contour_modes, warp_modes, flow_modes, width_modes, drift = _make_modes(
+        config.seed, size, config.speed
+    )
+    contour_amp = sum(m.amp for m in contour_modes)
+    warp_amp = sum(m.amp for m in warp_modes)
+    flow_amp = sum(m.amp for m in flow_modes)
+    width_amp = sum(m.amp for m in width_modes)
+
+    frames: list[list[list[RGBA]]] = []
+    for t in range(config.frames):
+        dists = [[1e6] * size for _ in range(size)]
+        outers = [[config.outer_width] * size for _ in range(size)]
+        flows = [[0.5] * size for _ in range(size)]
+        widths = [[0.5] * size for _ in range(size)]
+        mask = [[False] * size for _ in range(size)]
+
+        for y in range(size):
+            for x in range(size):
+                if not visible[y][x]:
+                    continue
+                px = x + 0.5
+                py = y + 0.5
+
+                wx = _eval_mode_sum(warp_modes, px, py, size, t, config.frames) / max(
+                    warp_amp, 1e-6
+                )
+                wy = _eval_mode_sum(
+                    warp_modes, px + 3.7, py + 5.1, size, t, config.frames
+                ) / max(warp_amp, 1e-6)
+                qx = px + config.warp_strength * wx
+                qy = py + config.warp_strength * wy
+
+                dist = _distance_to_contour(
+                    contour_modes, contour_amp, qx, qy, size, t, config.frames, drift
+                )
+                flow_raw = _eval_mode_sum(
+                    flow_modes, px, py, size, t, config.frames, drift
+                ) / max(flow_amp, 1e-6)
+                width_raw = _eval_mode_sum(
+                    width_modes, px, py, size, t, config.frames, drift
+                ) / max(width_amp, 1e-6)
+
+                flow = clamp01(0.5 + 0.55 * flow_raw)
+                width_norm = clamp01(0.5 + 0.85 * width_raw)
+                width_factor = 0.55 + 1.05 * smoothstep(0.15, 0.85, width_norm)
+                outer_eff = config.outer_width * width_factor
+
+                dists[y][x] = dist
+                outers[y][x] = outer_eff
+                flows[y][x] = flow
+                widths[y][x] = width_norm
+                mask[y][x] = dist <= outer_eff
+
+        mask = _filter_vein_components(mask, size, config.min_component)
+
+        frame: list[list[RGBA]] = []
+        for y in range(size):
+            row: list[RGBA] = []
+            for x in range(size):
+                a = alpha[y][x]
+                if a == 0 or not visible[y][x]:
+                    row.append((base_rgb[y][x][0], base_rgb[y][x][1], base_rgb[y][x][2], a))
+                    continue
+
+                br, bg, bb = base_rgb[y][x]
+                dist = dists[y][x]
+                outer = outers[y][x]
+                flow = flows[y][x]
+                width_norm = widths[y][x]
+                rim_end = outer + config.rim_width
+                halo_end = rim_end + config.halo_width
+
+                if mask[y][x]:
+                    # Lava body with a dark-red edge, orange mid-band, hot core,
+                    # and rare yellow-white pockets where the channel is widest.
+                    edge = clamp01(1.0 - (dist / outer) ** 1.25)
+                    pulse = 0.5 + 0.5 * math.sin(
+                        TAU * (0.35 * flow + 0.11 * edge) + flow * 5.3
+                    )
+                    hotspot = smoothstep(0.52, 0.94, width_norm) * smoothstep(
+                        0.34, 0.88, flow
+                    )
+                    heat = (
+                        edge * (0.56 + 0.52 * flow)
+                        + 0.12 * flow
+                        - 0.07
+                        + 0.16 * hotspot
+                        + 0.05 * pulse
+                    )
+                    cr, cg, cb = _hot_color(clamp01(heat))
+                    # Cooled crust islands only in wide, slow pockets so thin
+                    # trickles stay bright and readable.
+                    cold = smoothstep(0.24, 0.05, flow) * smoothstep(
+                        0.58, 0.94, width_norm
+                    )
+                    if cold > 0.0:
+                        cr, cg, cb = mix3(
+                            (cr, cg, cb), (96, 23, 10), 0.42 * cold * (1.0 - 0.35 * edge)
+                        )
+                    sparkle = (
+                        smoothstep(0.72, 0.96, flow)
+                        * smoothstep(0.55, 0.95, width_norm)
+                        * smoothstep(0.45, 0.90, edge)
+                    )
+                    if sparkle > 0.0:
+                        cr, cg, cb = mix3((cr, cg, cb), (255, 246, 184), 0.60 * sparkle)
+                    r, g, b = cr, cg, cb
+                else:
+                    # Removed micro-islands are treated as cooled halo, not lava.
+                    if mask[y][x] is False and dist <= outer:
+                        dist = outer + config.rim_width * 0.65
+                    if dist <= rim_end:
+                        rim_t = 1.0 - (dist - outer) / max(config.rim_width, 1e-6)
+                        rim_t = _smooth(clamp01(rim_t))
+                        dark_blend = 0.46 * rim_t
+                        r = int(round(br * (1.0 - dark_blend) + 28 * dark_blend + 18 * rim_t))
+                        g = int(round(bg * (1.0 - dark_blend) + 15 * dark_blend + 4 * rim_t))
+                        b = int(round(bb * (1.0 - dark_blend) + 13 * dark_blend))
+                    elif dist < halo_end:
+                        halo_t = 1.0 - (dist - rim_end) / max(config.halo_width, 1e-6)
+                        halo_t = _smooth(clamp01(halo_t)) * config.flow_strength
+                        r = int(round(br + 26 * halo_t))
+                        g = int(round(bg + 8 * halo_t))
+                        b = int(round(bb - 2 * halo_t))
+                    else:
+                        r, g, b = br, bg, bb
+
+                row.append((_clamp_byte(r), _clamp_byte(g), _clamp_byte(b), a))
+            frame.append(row)
+        frames.append(frame)
+    return frames
+
+
+def strip_frames(frames: Sequence[Sequence[Sequence[RGBA]]]) -> list[list[RGBA]]:
+    if not frames:
+        raise ValueError("no frames")
+    width = len(frames[0][0])
+    strip: list[list[RGBA]] = []
+    for frame in frames:
+        if len(frame[0]) != width or len(frame) != width:
+            raise ValueError("all frames must be square and equal size")
+        strip.extend(frame)
+    return strip
+
+
+def mcmeta_json(config: VeinConfig) -> str:
+    payload = {
+        "animation": {
+            "frametime": config.frametime,
+            "interpolate": config.interpolate,
+        }
+    }
+    return json.dumps(payload, indent=2) + "\n"
+
+
+def generate_texture_file(
+    base_path: Path,
+    out_path: Path,
+    config: VeinConfig,
+    write_mcmeta: bool = True,
+) -> None:
+    width, height, base_rows = read_png(base_path)
+    if width != height:
+        raise ValueError(f"{base_path}: base texture must be square ({width}x{height})")
+    frames = generate_frames(base_rows, config)
+    write_png(out_path, strip_frames(frames))
+    if write_mcmeta:
+        meta_path = out_path.with_name(out_path.name + ".mcmeta")
+        meta_path.write_text(mcmeta_json(config), encoding="utf-8")
+
+
+# ---------------------------------------------------------------------------
+# Preview/diagnostic helper
+# ---------------------------------------------------------------------------
+
+
+def write_preview(texture_path: Path, preview_path: Path, scale: int = 4) -> None:
+    """Write a 2x2 contact sheet; each quadrant tiles one frame 2x2 at 4x.
+
+    Tiling each frame in both axes exposes horizontal and vertical seams while
+    the four quadrants show animation progress at frames 0, 1/4, 1/2 and 3/4.
+    """
+    width, height, rows = read_png(texture_path)
+    frame_h = width
+    if height % width != 0:
+        raise ValueError(f"{texture_path}: not a vertical frame strip")
+    frames = height // width
+    picked = [0, max(0, frames // 4), max(0, frames // 2), max(0, (3 * frames) // 4)]
+    tile_w = width * 2 * scale
+    out_rows: list[list[RGBA]] = []
+    for qy in range(2):
+        for ty in range(tile_w):
+            src_y = (ty // scale) % width
+            line: list[RGBA] = []
+            for qx in range(2):
+                frame_index = picked[qy * 2 + qx]
+                src_row = rows[frame_index * frame_h + src_y]
+                for tx in range(tile_w):
+                    line.append(src_row[(tx // scale) % width])
+            out_rows.append(line)
+    write_png(preview_path, out_rows)
+
+
+# ---------------------------------------------------------------------------
+# Repository build step
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class AssetSpec:
+    key: str
+    out_name: str
+    seed: int
+    overrides: dict[str, object]
+
+
+ASSET_SPECS: tuple[AssetSpec, ...] = (
+    AssetSpec("stone", "lava_infused_stone", 101, {"outer_width": 0.68}),
+    AssetSpec("cobblestone", "lava_infused_cobblestone", 211, {"outer_width": 0.72}),
+    AssetSpec("deepslate", "lava_infused_deepslate_side", 307, {"outer_width": 0.68}),
+    AssetSpec("deepslate_top", "lava_infused_deepslate_top", 401, {"outer_width": 0.68}),
+    AssetSpec(
+        "cobbled_deepslate", "lava_infused_cobbled_deepslate", 503, {"outer_width": 0.72}
+    ),
+)
+
+
+def build_all(base_dir: Path, out_dir: Path, preview_dir: Path | None = None) -> list[Path]:
+    base_dir.mkdir(parents=True, exist_ok=True)
+    for name, maker in BASE_GENERATORS.items():
+        write_png(base_dir / f"{name}.png", maker())
+    outputs: list[Path] = []
+    for spec in ASSET_SPECS:
+        config = VeinConfig(seed=spec.seed, **spec.overrides)  # type: ignore[arg-type]
+        out_path = out_dir / f"{spec.out_name}.png"
+        generate_texture_file(base_dir / f"{spec.key}.png", out_path, config)
+        outputs.append(out_path)
+        if preview_dir is not None:
+            write_preview(out_path, preview_dir / f"{spec.out_name}_preview.png", scale=4)
+    return outputs
+
+
+# ---------------------------------------------------------------------------
+# Self-tests
+# ---------------------------------------------------------------------------
+
+
+def _mean_abs_diff(a: RGBA, b: RGBA) -> float:
+    return (abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2])) / 3.0
+
+
+def self_test() -> None:
+    size = 12
+    # PNG round trip, including transparency.
+    rows: list[list[RGBA]] = []
+    for y in range(size):
+        row: list[RGBA] = []
+        for x in range(size):
+            if x < 3:
+                row.append((0, 0, 0, 0))
+            else:
+                row.append(((x * 17) % 256, (y * 29) % 256, 123, 255))
+        rows.append(row)
+    decoded_w, decoded_h, decoded = read_png_bytes(encode_png(size, size, rows))
+    assert (decoded_w, decoded_h) == (size, size)
+    assert decoded == rows, "PNG round trip mismatch"
+
+    # Alpha masking and silhouette preservation.
+    item_rows: list[list[RGBA]] = []
+    for y in range(size):
+        row = []
+        for x in range(size):
+            inside = (x - size / 2) ** 2 + (y - size / 2) ** 2 <= (size * 0.36) ** 2
+            if inside:
+                row.append((90, 94, 98, 255))
+            else:
+                row.append((0, 0, 0, 0))
+        item_rows.append(row)
+    cfg = VeinConfig(frames=4, seed=77)
+    frames = generate_frames(item_rows, cfg)
+    assert len(frames) == 4
+    for frame in frames:
+        for y in range(size):
+            for x in range(size):
+                base_alpha = item_rows[y][x][3]
+                out = frame[y][x]
+                assert out[3] == base_alpha, "alpha channel changed"
+                if base_alpha == 0:
+                    assert out[:3] == (0, 0, 0), "lava leaked outside item silhouette"
+
+    # Determinism and seed variation.
+    frames_a = generate_frames(item_rows, VeinConfig(frames=4, seed=1234))
+    frames_b = generate_frames(item_rows, VeinConfig(frames=4, seed=1234))
+    frames_c = generate_frames(item_rows, VeinConfig(frames=4, seed=4321))
+    assert frames_a == frames_b, "same seed produced different output"
+    assert frames_a != frames_c, "different seeds produced identical output"
+
+    # Seamless toroidal tiling and animation loop.
+    base = make_stone_base()
+    seam_size = len(base)
+    frames = generate_frames(base, VeinConfig(frames=8, seed=99))
+    for frame in frames:
+        horiz_seam = sum(_mean_abs_diff(frame[y][0], frame[y][seam_size - 1]) for y in range(seam_size)) / seam_size
+        horiz_interior = sum(
+            _mean_abs_diff(frame[y][x], frame[y][(x + 1) % seam_size])
+            for y in range(seam_size)
+            for x in range(seam_size)
+            if x != seam_size - 1
+        ) / (seam_size * (seam_size - 1))
+        vert_seam = sum(_mean_abs_diff(frame[0][x], frame[seam_size - 1][x]) for x in range(seam_size)) / seam_size
+        vert_interior = sum(
+            _mean_abs_diff(frame[y][x], frame[(y + 1) % seam_size][x])
+            for y in range(seam_size)
+            for x in range(seam_size)
+            if y != seam_size - 1
+        ) / (seam_size * (seam_size - 1))
+        assert horiz_seam <= max(2.2 * horiz_interior, 4.0), "horizontal tile seam discontinuity"
+        assert vert_seam <= max(2.2 * vert_interior, 4.0), "vertical tile seam discontinuity"
+
+    loop_seam = sum(
+        _mean_abs_diff(frames[0][y][x], frames[-1][y][x])
+        for y in range(seam_size)
+        for x in range(seam_size)
+    ) / (seam_size * seam_size)
+    loop_interior = sum(
+        _mean_abs_diff(frames[t][y][x], frames[(t + 1) % len(frames)][y][x])
+        for t in range(len(frames))
+        for y in range(seam_size)
+        for x in range(seam_size)
+    ) / (len(frames) * seam_size * seam_size)
+    assert loop_seam <= max(2.2 * loop_interior, 4.0), "animation loop discontinuity"
+
+    # Basic coverage sanity: veins should be clearly visible but not cover all rock.
+    for spec in ASSET_SPECS:
+        base = BASE_GENERATORS[spec.key]()
+        frames = generate_frames(base, VeinConfig(seed=spec.seed, **spec.overrides))  # type: ignore[arg-type]
+        frame = frames[0]
+        n = len(base)
+        vein_pixels = sum(
+            1
+            for y in range(n)
+            for x in range(n)
+            if frame[y][x][0] >= 150 and frame[y][x][0] >= base[y][x][0] + 25
+        )
+        coverage = vein_pixels / (n * n)
+        assert 0.12 <= coverage <= 0.48, f"{spec.out_name}: unexpected vein coverage {coverage:.2f}"
+        # Interior of veins should contain bright lava pixels.
+        bright = sum(
+            1
+            for row in frame
+            for r, g, b, _a in row
+            if r >= 220 and g >= 70
+        )
+        assert bright >= 6, f"{spec.out_name}: no bright lava pixels"
+    print("self-test: PASS")
+
+
+def read_png_bytes(data: bytes) -> tuple[int, int, list[list[RGBA]]]:
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as tmp:
+        p = Path(tmp) / "test.png"
+        p.write_bytes(data)
+        return read_png(p)
+
+
+# ---------------------------------------------------------------------------
+# CLI
+# ---------------------------------------------------------------------------
+
+
+def _print_stats(path: Path) -> None:
+    width, height, rows = read_png(path)
+    if height % width != 0:
+        print(f"{path.name}: {width}x{height} (not a frame strip)")
+        return
+    frames = height // width
+    opaque = sum(1 for row in rows for _r, _g, _b, a in row if a > 0)
+    hot = sum(1 for row in rows for r, g, _b, a in row if a > 0 and r >= 200 and g >= 60)
+    print(
+        f"{path.name}: {width}x{width} x {frames} frames, "
+        f"opaque={opaque / (width * height):.1%}, hot={hot / max(opaque, 1):.1%}"
+    )
+
+
+def main(argv: Iterable[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_bases = sub.add_parser("bases", help="regenerate the bundled procedural base textures")
+    p_bases.add_argument("--out", type=Path, default=Path("tools/textures/base"))
+
+    p_gen = sub.add_parser("generate", help="overlay animated lava veins on one base texture")
+    p_gen.add_argument("--base", type=Path, required=True)
+    p_gen.add_argument("--out", type=Path, required=True)
+    p_gen.add_argument("--seed", type=int, required=True)
+    p_gen.add_argument("--frames", type=int, default=16)
+    p_gen.add_argument("--frametime", type=int, default=10)
+    p_gen.add_argument("--outer-width", type=float, default=0.78)
+    p_gen.add_argument("--rim-width", type=float, default=0.78)
+    p_gen.add_argument("--halo-width", type=float, default=1.30)
+    p_gen.add_argument("--warp-strength", type=float, default=1.10)
+    p_gen.add_argument("--speed", type=int, default=1)
+    p_gen.add_argument("--alpha-threshold", type=int, default=1)
+    p_gen.add_argument("--min-component", type=int, default=4)
+    p_gen.add_argument("--no-interpolate", action="store_true")
+    p_gen.add_argument("--no-mcmeta", action="store_true")
+
+    p_build = sub.add_parser("build", help="generate bundled bases and all Lava-Infused block textures")
+    p_build.add_argument("--base-dir", type=Path, default=Path("tools/textures/base"))
+    p_build.add_argument(
+        "--out-dir",
+        type=Path,
+        default=Path("src/main/resources/assets/lavainfused/textures/block"),
+    )
+    p_build.add_argument("--preview-dir", type=Path, default=None)
+
+    p_preview = sub.add_parser("preview", help="write a scaled tiled preview of a texture")
+    p_preview.add_argument("--texture", type=Path, required=True)
+    p_preview.add_argument("--out", type=Path, required=True)
+    p_preview.add_argument("--scale", type=int, default=4)
+
+    p_stats = sub.add_parser("stats", help="print frame/coverage statistics for textures")
+    p_stats.add_argument("paths", type=Path, nargs="+")
+
+    sub.add_parser("self-test", help="run built-in generator self-tests")
+
+    args = parser.parse_args(list(argv) if argv is not None else None)
+
+    if args.command == "bases":
+        args.out.mkdir(parents=True, exist_ok=True)
+        for name, maker in BASE_GENERATORS.items():
+            write_png(args.out / f"{name}.png", maker())
+            print(f"wrote {args.out / (name + '.png')}")
+    elif args.command == "generate":
+        config = VeinConfig(
+            frames=args.frames,
+            frametime=args.frametime,
+            interpolate=not args.no_interpolate,
+            seed=args.seed,
+            outer_width=args.outer_width,
+            rim_width=args.rim_width,
+            halo_width=args.halo_width,
+            warp_strength=args.warp_strength,
+            speed=args.speed,
+            alpha_threshold=args.alpha_threshold,
+            min_component=args.min_component,
+        )
+        generate_texture_file(args.base, args.out, config, write_mcmeta=not args.no_mcmeta)
+        print(f"wrote {args.out}")
+    elif args.command == "build":
+        outputs = build_all(args.base_dir, args.out_dir, args.preview_dir)
+        for path in outputs:
+            print(f"wrote {path}")
+    elif args.command == "preview":
+        write_preview(args.texture, args.out, args.scale)
+        print(f"wrote {args.out}")
+    elif args.command == "stats":
+        for path in args.paths:
+            _print_stats(path)
+    elif args.command == "self-test":
+        self_test()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
