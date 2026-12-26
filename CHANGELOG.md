@@ -2,6 +2,12 @@
 
 All notable changes to Lava-Infused are documented in this file. It is generated automatically by semantic-release from Conventional Commit messages and must not be edited by hand.
 
+## [1.4.0](https://github.com/skylark193/lava-infused/compare/v1.3.0...v1.4.0) (2026-12-26)
+
+### Features
+
+* add lava-infused ores and coal fuel bonus ([#13](https://github.com/skylark193/lava-infused/issues/13)) ([76aea60](https://github.com/skylark193/lava-infused/commit/76aea608a2e4c10b2a03478ac619390314d4f65c))
+
 ## [1.3.0](https://github.com/skylark193/lava-infused/compare/v1.2.0...v1.3.0) (2026-12-26)
 
 ### Features
