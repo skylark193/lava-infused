@@ -13,6 +13,7 @@ import com.skylark193.lavainfused.dust.DustRegistry;
 import com.skylark193.lavainfused.dust.DynamicDustPack;
 import com.skylark193.lavainfused.inventory.ModMenus;
 import com.skylark193.lavainfused.item.ModItems;
+import com.skylark193.lavainfused.world.ModFeatures;
 import com.skylark193.lavainfused.world.RetroactiveGeneration;
 
 import net.neoforged.bus.api.EventPriority;
@@ -44,6 +45,7 @@ public final class LavaInfused {
         ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
         ModMenus.MENUS.register(modEventBus);
         ModCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
+        ModFeatures.FEATURES.register(modEventBus);
 
         // Runs last so dusts from every other mod are already in the item registry.
         modEventBus.addListener(EventPriority.LOWEST, DustRegistry::onRegister);

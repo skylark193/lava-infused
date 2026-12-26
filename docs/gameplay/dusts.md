@@ -121,7 +121,8 @@ at startup.
 ## Where this shows up
 
 - [Lava-Infused Crushers](crushers.md) accept any raw ore in this catalog and
-  yield two of its dust per ore.
+  yield two of its dust per ore. The mod's own Lava-Infused ores bypass this path
+  entirely and crush into three of their material item instead.
 - Any Lava-Infused Furnace — or a vanilla furnace — smelts the injected dusts
   into ingots at the 200-tick baseline, or faster.
 
@@ -130,3 +131,5 @@ at startup.
 - [Lava-Infused Crushers](crushers.md) — the crushing machine and its tiers.
 - [Lava-Infused Furnaces](furnaces.md) — accelerated smelting of the resulting
   dusts.
+- [Ores and Lava-Infused Coal](ores.md) — the mod's own ores and their crushing
+  and smelting recipes.

@@ -5,6 +5,7 @@ import java.util.stream.Stream;
 import com.skylark193.lavainfused.LavaInfused;
 import com.skylark193.lavainfused.block.ModBlocks;
 import com.skylark193.lavainfused.dust.DustCatalog;
+import com.skylark193.lavainfused.item.ModItems;
 
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
@@ -37,6 +38,14 @@ public final class ModModelProvider extends ModelProvider {
         blockModels.createAxisAlignedPillarBlock(
                 ModBlocks.LAVA_INFUSED_DEEPSLATE.get(), TexturedModel.COLUMN);
         blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_COBBLED_DEEPSLATE.get());
+        blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_COAL_ORE.get());
+        blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_REDSTONE_ORE.get());
+        blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_LAPIS_ORE.get());
+        blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_DIAMOND_ORE.get());
+        blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_COAL_BLOCK.get());
+        blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_REDSTONE_BLOCK.get());
+        blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_LAPIS_BLOCK.get());
+        blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_DIAMOND_BLOCK.get());
         blockModels.createFurnace(
                 ModBlocks.LAVA_INFUSED_FURNACE.get(), TexturedModel.ORIENTABLE_ONLY_TOP);
         blockModels.createFurnace(
@@ -53,6 +62,11 @@ public final class ModModelProvider extends ModelProvider {
                 ModBlocks.GOLD_LAVA_INFUSED_CRUSHER.get(), TexturedModel.ORIENTABLE_ONLY_TOP);
         blockModels.createFurnace(
                 ModBlocks.DIAMOND_LAVA_INFUSED_CRUSHER.get(), TexturedModel.ORIENTABLE_ONLY_TOP);
+
+        itemModels.generateFlatItem(ModItems.LAVA_INFUSED_COAL.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ModItems.LAVA_INFUSED_REDSTONE.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ModItems.LAVA_INFUSED_LAPIS_LAZULI.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ModItems.LAVA_INFUSED_DIAMOND.get(), ModelTemplates.FLAT_ITEM);
 
         // Shared base model for dust items generated at runtime by DustCatalog.
         ModelTemplates.FLAT_ITEM.create(

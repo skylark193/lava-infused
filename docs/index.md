@@ -11,18 +11,25 @@ with the NeoForge ModDevGradle toolchain.
 It adds four glowing stone-type blocks — Lava-Infused Stone, Cobblestone,
 Deepslate, and Cobbled Deepslate — that emit light level 4, generate in the
 Overworld, and can be added to existing worlds through an optional, off-by-default
-retroactive generation pass.
+retroactive generation pass. Four glowing ores (coal, redstone, lapis lazuli,
+diamond) take over a quarter of the matching vanilla ore veins, and their smelted
+materials condense into storage blocks.
 
 Built from those blocks are four tiered **Lava-Infused Furnaces** (base, iron,
 gold, and diamond) that smelt faster than a vanilla furnace, and four matching
-**Lava-Infused Crushers** that crush raw ores into raw-ore dusts. Both have live
-info panels in their GUIs; the furnaces also gain optional JEI fuel categories
-and an optional Jade overlay. Separately, Lava-Infused detects every raw ore with
-a matching ingot and guarantees a dust item plus a dust-to-ingot smelting recipe
-for each one, reusing another mod's dust when it already exists.
+**Lava-Infused Crushers** that crush raw ores into raw-ore dusts and Lava-Infused
+ores into three of their material. Both have live info panels in their GUIs, a
+bonus output slot, and a Lava-Infused Coal fuel that burns longer, runs faster,
+and sometimes duplicates the output; the furnaces also gain optional JEI fuel
+categories and an optional Jade overlay. Separately, Lava-Infused detects every
+raw ore with a matching ingot and guarantees a dust item plus a dust-to-ingot
+smelting recipe for each one, reusing another mod's dust when it already exists.
 
 - [Blocks and Items](gameplay/blocks.md) — block properties, drops, smelting,
   creative tab, and animated textures.
+- [Ores and Lava-Infused Coal](gameplay/ores.md) — the four ores, their material
+  items and storage blocks, smelting and condensing recipes, and the Lava-Infused
+  Coal fuel bonus.
 - [Lava-Infused Furnaces](gameplay/furnaces.md) — the four furnace tiers,
   crafting recipes, speed and fuel configuration, GUI info panel, and JEI/Jade
   integration.
@@ -32,7 +39,8 @@ for each one, reusing another mod's dust when it already exists.
 - [Raw-Ore Dusts](gameplay/dusts.md) — automatic raw-ore detection, dynamic dust
   items, virtual packs, and injected smelting recipes.
 - [World Generation](gameplay/world-generation.md) — chunk-generation features,
-  biome modifier, and retroactive generation configuration.
+  ore vein replacement, biome modifiers, and retroactive generation
+  configuration.
 
 ## Requirements
 
@@ -47,7 +55,8 @@ JEI (`jei`, 29.0.0 or newer) and Jade (`jade`, 26.0.0 or newer) are optional.
 Lava-Infused adds furnace fuel and status read-outs to both when they are
 installed and runs normally without them. The mod also works alongside any other
 ore mod: raw ores added by other mods are detected and given dusts and smelting
-recipes automatically.
+recipes automatically. Its own ore veins only replace part of the vanilla ones,
+so packs that expect vanilla coal, redstone, lapis, and diamond still get plenty.
 
 ## Quick start
 

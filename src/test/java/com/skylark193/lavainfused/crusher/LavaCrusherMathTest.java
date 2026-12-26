@@ -10,6 +10,7 @@ class LavaCrusherMathTest {
     void exposesCycleAndOutputConstants() {
         assertEquals(200, LavaCrusherMath.DEFAULT_CRUSH_TIME_TICKS);
         assertEquals(2, LavaCrusherMath.OUTPUT_COUNT);
+        assertEquals(3, LavaCrusherMath.LAVA_ORE_OUTPUT_COUNT);
     }
 
     @Test

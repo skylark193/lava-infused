@@ -1,6 +1,7 @@
 package com.skylark193.lavainfused.client.compat.jei;
 
 import com.skylark193.lavainfused.config.LavaInfusedConfig;
+import com.skylark193.lavainfused.fuel.LavaCoalBonus;
 import com.skylark193.lavainfused.furnace.LavaFurnaceMath;
 import com.skylark193.lavainfused.furnace.LavaFurnaceTier;
 import com.skylark193.lavainfused.item.ModItems;
@@ -53,7 +54,8 @@ public class LavaFurnaceFuelCategory extends AbstractRecipeCategory<LavaFurnaceF
 
     @Override
     public void createRecipeExtras(IRecipeExtrasBuilder builder, LavaFurnaceFuelRecipe recipe, IFocusGroup focuses) {
-        builder.addAnimatedRecipeFlameWidget(Math.max(1, recipe.burnTicks()))
+        int burnTicks = LavaCoalBonus.machineBurnTicks(recipe.burnTicks(), isLavaCoal(recipe));
+        builder.addAnimatedRecipeFlameWidget(Math.max(1, burnTicks))
                 .setPosition(ARROW_X, ARROW_Y);
     }
 
@@ -64,9 +66,12 @@ public class LavaFurnaceFuelCategory extends AbstractRecipeCategory<LavaFurnaceF
             GuiGraphicsExtractor graphics,
             double mouseX,
             double mouseY) {
-        int speed = LavaInfusedConfig.getFurnaceSpeedPercent(tier);
+        boolean lavaCoal = isLavaCoal(recipe);
+        int configuredSpeed = LavaInfusedConfig.getFurnaceSpeedPercent(tier);
+        int speed = LavaCoalBonus.effectiveSpeedPercent(configuredSpeed, lavaCoal);
         boolean adjust = LavaInfusedConfig.isFurnaceFuelAdjustmentEnabled();
-        long fuelUnits = LavaFurnaceMath.fuelUnits(recipe.burnTicks(), speed, adjust);
+        int burnTicks = LavaCoalBonus.machineBurnTicks(recipe.burnTicks(), lavaCoal);
+        long fuelUnits = LavaFurnaceMath.fuelUnits(burnTicks, configuredSpeed, adjust);
         long durationTenths = LavaFurnaceMath.fuelDurationTenthsSeconds(fuelUnits, speed);
         long itemsTenths = LavaFurnaceMath.itemsLeftTenths(fuelUnits, LavaFurnaceMath.DEFAULT_COOK_TIME_TICKS);
 
@@ -86,9 +91,12 @@ public class LavaFurnaceFuelCategory extends AbstractRecipeCategory<LavaFurnaceF
             IRecipeSlotsView recipeSlotsView,
             double mouseX,
             double mouseY) {
-        int speed = LavaInfusedConfig.getFurnaceSpeedPercent(tier);
+        boolean lavaCoal = isLavaCoal(recipe);
+        int configuredSpeed = LavaInfusedConfig.getFurnaceSpeedPercent(tier);
+        int speed = LavaCoalBonus.effectiveSpeedPercent(configuredSpeed, lavaCoal);
         boolean adjust = LavaInfusedConfig.isFurnaceFuelAdjustmentEnabled();
-        long fuelUnits = LavaFurnaceMath.fuelUnits(recipe.burnTicks(), speed, adjust);
+        int burnTicks = LavaCoalBonus.machineBurnTicks(recipe.burnTicks(), lavaCoal);
+        long fuelUnits = LavaFurnaceMath.fuelUnits(burnTicks, configuredSpeed, adjust);
         long durationTenths = LavaFurnaceMath.fuelDurationTenthsSeconds(fuelUnits, speed);
         long itemsTenths = LavaFurnaceMath.itemsLeftTenths(fuelUnits, LavaFurnaceMath.DEFAULT_COOK_TIME_TICKS);
 
@@ -96,9 +104,16 @@ public class LavaFurnaceFuelCategory extends AbstractRecipeCategory<LavaFurnaceF
                 LavaFurnaceMath.formatTenthsSeconds(durationTenths)));
         tooltip.add(Component.translatable("gui.lavainfused.jei.fuel.smelt_count",
                 speed, LavaFurnaceMath.formatTenths(itemsTenths)));
+        if (lavaCoal) {
+            tooltip.add(Component.translatable("gui.lavainfused.jei.fuel.lava_coal_bonus"));
+        }
         Component adjustment = Component.translatable(adjust
                 ? "gui.lavainfused.furnace.on"
                 : "gui.lavainfused.furnace.off");
         tooltip.add(Component.translatable("gui.lavainfused.jei.fuel.tooltip.adjustment", adjustment));
+    }
+
+    private static boolean isLavaCoal(LavaFurnaceFuelRecipe recipe) {
+        return recipe.inputs().stream().anyMatch(stack -> stack.is(ModItems.LAVA_INFUSED_COAL.get()));
     }
 }

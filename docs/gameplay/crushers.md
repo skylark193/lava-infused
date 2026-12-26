@@ -2,11 +2,12 @@
 
 Lava-Infused adds four tiered **crushers** that turn raw ores into raw-ore dusts
 faster than a manual process and, unlike a furnace, work automatically on every
-raw ore they detect. Like the furnaces, each tier keeps the vanilla furnace's
-hardness, sound group, block model, inventory, hopper, and loot behaviour — only
-the processing loop is replaced by a configurable, units-based accelerator.
-Every tier is registered as a block and a matching block item, appears in the
-**Lava-Infused** creative tab, and is pickaxe-mineable at the stone tool tier.
+raw ore they detect. They also triple each Lava-Infused ore into its material
+item. Like the furnaces, each tier keeps the vanilla furnace's hardness, sound
+group, block model, inventory, hopper, and loot behaviour — only the processing
+loop is replaced by a configurable, units-based accelerator. Every tier is
+registered as a block and a matching block item, appears in the **Lava-Infused**
+creative tab, and is pickaxe-mineable at the stone tool tier.
 
 | Tier | Block and item id | Block class | Default speed |
 | --- | --- | --- | --- |
@@ -19,16 +20,39 @@ Each tier's default is 25 percentage points faster than the tier below it. Speed
 values are configured in `config/lavainfused-common.toml` (see
 [Configuration](#configuration)).
 
+Every crusher also gained a **bonus output slot** next to its result slot and the
+same **Lava-Infused Coal** fuel interaction as the furnaces — a longer-burning
+fuel that adds 25 percentage points of speed and can duplicate output. Both are
+documented in [Ores and Lava-Infused Coal](ores.md#lava-infused-coal-fuel).
+
 Registration lives in `com.skylark193.lavainfused.block.ModBlocks` and
 `com.skylark193.lavainfused.item.ModItems`, driven by the
 `com.skylark193.lavainfused.crusher.LavaCrusherTier` enum.
 
-## Raw-ore dusts
+## What it accepts
 
-A crusher only accepts raw ores that map to a **dust material**, so the mod
-first builds a catalog of raw ore → dust → ingot triplets from the item registry
-(see [Raw-ore dusts](dusts.md) for the full detection, generation, tagging, and
-recipe-injection rules).
+A crusher has two independent input families, both resolved by
+`com.skylark193.lavainfused.crusher.CrusherRecipes`:
+
+### Lava-Infused ores
+
+Each of the four [Lava-Infused ores](ores.md#ores) crushes directly into **3** of
+its material item (`LavaCrusherMath.LAVA_ORE_OUTPUT_COUNT`) — three times what
+smelting the same ore yields:
+
+| Input | Output |
+| --- | --- |
+| `lavainfused:lava_infused_coal_ore` | 3x Lava-Infused Coal |
+| `lavainfused:lava_infused_redstone_ore` | 3x Lava-Infused Redstone |
+| `lavainfused:lava_infused_lapis_ore` | 3x Lava-Infused Lapis Lazuli |
+| `lavainfused:lava_infused_diamond_ore` | 3x Lava-Infused Diamond |
+
+### Raw-ore dusts
+
+Otherwise the crusher only accepts raw ores that map to a **dust material**, so the
+mod first builds a catalog of raw ore → dust → ingot triplets from the item
+registry (see [Raw-ore dusts](dusts.md) for the full detection, generation,
+tagging, and recipe-injection rules).
 
 The practical consequences:
 
@@ -112,14 +136,18 @@ crafting the next tier.
 vanilla furnace block entity and replaces only the crushing loop; inventory
 handling, hopper interaction, and loot drops all come from vanilla. The recipe
 type is `minecraft:smelting` (so vanilla fuel values apply), but the crusher does
-not run a furnace recipe — the input is validated through `DustCatalog` instead.
+not run a furnace recipe — the input is validated through `CrusherRecipes`
+instead, which covers both the Lava-Infused ores and the `DustCatalog` raw-ore
+catalog.
 
-### What it accepts
+### Slot layout
 
-- **Input slot:** only raw ores with a detected dust material
-  (`DustCatalog.entryForRawOre(...) != null`).
-- **Fuel slot:** any item with a positive vanilla burn time.
+- **Input slot:** a Lava-Infused ore, or a raw ore with a detected dust material.
+- **Fuel slot:** any item with a positive vanilla burn time, including
+  Lava-Infused Coal (at its boosted 3200 ticks).
 - **Result slot:** read-only for the player; the crusher fills it itself.
+- **Bonus output slot:** read-only; receives the extra copies produced by the
+  Lava-Infused Coal bonus.
 
 ### Crushing
 
@@ -134,17 +162,20 @@ pure logic, so it is covered by unit tests without bootstrapping Minecraft:
   crusher in about 89 ticks.
 - Because progress accumulates in units, **higher speeds can crush more than one
   ore in a single tick**.
-- Each raw ore yields **2 dusts** (`OUTPUT_COUNT`) of the corresponding dust —
-  the dust registered by another mod when one exists, otherwise the
-  auto-generated `lavainfused:<material>_dust`.
+- A raw ore yields **2 dusts** (`OUTPUT_COUNT`) of the corresponding dust — the
+  dust registered by another mod when one exists, otherwise the auto-generated
+  `lavainfused:<material>_dust`.
+- A Lava-Infused ore yields **3 material items**
+  (`LAVA_ORE_OUTPUT_COUNT`).
 
 ### Fuel is only spent when it does work
 
 Fuel is charged only when all of the following hold:
 
-1. The input slot holds a raw ore with a detected dust material.
-2. The result slot can accept two more of that dust (empty, matching item, and
-   room in the stack).
+1. The input slot holds something `CrusherRecipes` can crush (a Lava-Infused ore
+   or a raw ore with a detected dust material).
+2. **Both** the result slot and the bonus output slot can accept the output —
+   empty, or holding a matching item with room for the full output stack.
 
 Otherwise the crusher pauses. When the output is blocked, **stored fuel and
 partial progress are preserved**; when the input is missing, not crushable, or
@@ -152,16 +183,35 @@ changed, stored fuel is preserved while partial progress is reset.
 
 | Situation | Fuel and progress behaviour |
 | --- | --- |
-| Crushable raw ore, output has room | Fuel is consumed and progress advances by the speed percentage |
-| Input is not a crushable raw ore | Fuel stops; partial progress is cleared, stored fuel is kept |
-| Output slot is full or blocked | Fuel stops; progress and fuel are preserved |
+| Crushable input, both output slots have room | Fuel is consumed and progress advances by the speed percentage |
+| Input is not crushable | Fuel stops; partial progress is cleared, stored fuel is kept |
+| Either output slot is full or blocked | Fuel stops; progress and fuel are preserved |
 | Input runs out mid-cycle | Fuel stops; partial progress is cleared, stored fuel is kept |
 
 Progress and fuel are saved in the block entity NBT
 (`lava_crusher_progress_units`, `lava_crusher_fuel_remaining_units`,
-`lava_crusher_fuel_total_units`), so an unloaded crusher resumes with its stored
-state. The `LIT` block state follows the active flag, driving both the lit
-texture and the lit light level.
+`lava_crusher_fuel_total_units`, `lava_crusher_lava_coal_fuel`), so an unloaded
+crusher resumes with its stored state. The `LIT` block state follows the active
+flag, driving both the lit texture and the lit light level.
+
+### Lava-Infused Coal bonus
+
+Lava-Infused Coal burns for 3200 ticks in a Lava-Infused crusher, and while that
+charge burns the crusher adds **25 percentage points** to its configured speed
+(clamped at 400%) and rolls a **10% chance per finished item** to place an extra
+copy of the result into the bonus output slot.
+
+| Tier | Configured speed | Speed with a Lava-Infused Coal charge burning |
+| --- | --- | --- |
+| Lava-Infused Crusher | 150% | 175% |
+| Iron Lava-Infused Crusher | 175% | 200% |
+| Gold Lava-Infused Crusher | 200% | 225% |
+| Diamond Lava-Infused Crusher | 225% | 250% |
+
+With fuel adjustment on, the 3200 burn ticks power 16 crushing cycles at any
+tier. The shared arithmetic lives in `com.skylark193.lavainfused.fuel.LavaCoalBonus`
+— the same class the furnaces use. See
+[Lava-Infused Coal fuel](ores.md#lava-infused-coal-fuel) for the full rules.
 
 ### Configuration
 
@@ -220,14 +270,16 @@ The in-game numbers depend on the baseline cycle time (200 ticks, 10 s) that
 
 `com.skylark193.lavainfused.client.screen.LavaCrusherScreen` uses the vanilla
 furnace GUI texture and layout — raw ore input at (56, 17), fuel at (56, 53), and
-dust output at (116, 35) — with the vanilla furnace's progress arrow and flame
-indicators. The addition is an info button and fly-out panel, registered for
-`lavainfused:lava_crusher` by `com.skylark193.lavainfused.client.event.ClientScreenEvents`.
+crushed output at (116, 35) — with the vanilla furnace's progress arrow and flame
+indicators. On top of that it draws a **bonus output slot** at (134, 35), next to
+the normal output, and an info button with a fly-out panel. The screen is
+registered for `lavainfused:lava_crusher` by
+`com.skylark193.lavainfused.client.event.ClientScreenEvents`.
 
 - An **`Info` button** sits in the top-right corner of the GUI, labelled from
   `gui.lavainfused.crusher.info_button` with the tooltip "Toggle crusher details"
   from `gui.lavainfused.crusher.info_button.tooltip`. Clicking it toggles a
-  fly-out panel to the right of the GUI (146 x 104 GUI pixels, clamped to stay on
+  fly-out panel to the right of the GUI (146 x 116 GUI pixels, clamped to stay on
   screen).
 - The button repositions itself every client tick.
 - Clicking inside the open panel does not close the crusher GUI, so you can read
@@ -239,15 +291,16 @@ The panel shows, updated live from the menu's container data:
 | --- | --- |
 | Tier name | For example *Diamond Lava-Infused Crusher* |
 | Status | `Crushing`, `Paused`, or `Idle` |
-| Speed | The tier's configured speed percentage |
+| Speed | The tier's effective speed percentage, including the Lava-Infused Coal bonus |
+| Lava-Infused Coal bonus | `On` while a Lava-Infused Coal charge burns, `Off` otherwise |
 | Fuel adjustment | `On` or `Off` |
 | Progress | Current crush progress as a whole percentage |
-| Time per item | Real time to crush one ore at the current speed |
+| Time per item | Real time to crush one item at the current speed |
 | Items left in fuel | How many more ores the stored fuel can crush |
 | Fuel | Remaining / total fuel duration in seconds |
 
 "Paused" means the crusher still has fuel burnt into it but is not consuming it —
-the input is empty or not crushable, or the output slot is blocked.
+the input is empty or not crushable, or one of the output slots is blocked.
 
 ## Textures
 
@@ -274,9 +327,11 @@ how the assets are produced and regenerated.
 
 The optional JEI and Jade integrations cover the **furnaces only**: the mod
 registers no crusher fuel category, no clickable crusher GUI areas, and no Jade
-provider. Crushers still use vanilla fuel values, and the dust-to-ingot smelting
+provider. Crusher fuel still uses vanilla burn times (with the Lava-Infused Coal
+extension applied in the crusher's own tick loop), and the dust-to-ingot smelting
 recipes they consume are ordinary smelting recipes, so JEI shows them in its own
-smelting category without any Lava-Infused code.
+smelting category without any Lava-Infused code. The crusher's own bonus output
+and boosted speed are reported by its GUI info panel instead.
 
 ## See also
 
@@ -284,5 +339,7 @@ smelting category without any Lava-Infused code.
   and given smelting recipes.
 - [Lava-Infused Furnaces](furnaces.md) — the four furnace tiers, which smelt the
   injected dusts into ingots.
+- [Ores and Lava-Infused Coal](ores.md) — the ores a crusher triples and the
+  Lava-Infused Coal fuel that powers it.
 - [Blocks and Items](blocks.md) — the four Lava-Infused stone-type blocks that
   craft into a crusher.

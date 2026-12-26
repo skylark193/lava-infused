@@ -4,9 +4,12 @@ import com.skylark193.lavainfused.LavaInfused;
 import com.skylark193.lavainfused.crusher.LavaCrusherTier;
 import com.skylark193.lavainfused.furnace.LavaFurnaceTier;
 
+import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DropExperienceBlock;
+import net.minecraft.world.level.block.PoweredBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -47,6 +50,46 @@ public final class ModBlocks {
             "lava_infused_cobbled_deepslate",
             Block::new,
             () -> lavaInfusedProperties(Blocks.COBBLED_DEEPSLATE));
+
+    public static final DeferredBlock<DropExperienceBlock> LAVA_INFUSED_COAL_ORE = BLOCKS.registerBlock(
+            "lava_infused_coal_ore",
+            properties -> new DropExperienceBlock(UniformInt.of(0, 2), properties),
+            () -> lavaInfusedProperties(Blocks.COAL_ORE));
+
+    public static final DeferredBlock<DropExperienceBlock> LAVA_INFUSED_REDSTONE_ORE = BLOCKS.registerBlock(
+            "lava_infused_redstone_ore",
+            properties -> new DropExperienceBlock(UniformInt.of(1, 5), properties),
+            () -> lavaInfusedProperties(Blocks.REDSTONE_ORE));
+
+    public static final DeferredBlock<DropExperienceBlock> LAVA_INFUSED_LAPIS_ORE = BLOCKS.registerBlock(
+            "lava_infused_lapis_ore",
+            properties -> new DropExperienceBlock(UniformInt.of(2, 5), properties),
+            () -> lavaInfusedProperties(Blocks.LAPIS_ORE));
+
+    public static final DeferredBlock<DropExperienceBlock> LAVA_INFUSED_DIAMOND_ORE = BLOCKS.registerBlock(
+            "lava_infused_diamond_ore",
+            properties -> new DropExperienceBlock(UniformInt.of(3, 7), properties),
+            () -> lavaInfusedProperties(Blocks.DIAMOND_ORE));
+
+    public static final DeferredBlock<Block> LAVA_INFUSED_COAL_BLOCK = BLOCKS.registerBlock(
+            "lava_infused_coal_block",
+            Block::new,
+            () -> lavaInfusedProperties(Blocks.COAL_BLOCK));
+
+    public static final DeferredBlock<PoweredBlock> LAVA_INFUSED_REDSTONE_BLOCK = BLOCKS.registerBlock(
+            "lava_infused_redstone_block",
+            PoweredBlock::new,
+            () -> lavaInfusedProperties(Blocks.REDSTONE_BLOCK));
+
+    public static final DeferredBlock<Block> LAVA_INFUSED_LAPIS_BLOCK = BLOCKS.registerBlock(
+            "lava_infused_lapis_block",
+            Block::new,
+            () -> lavaInfusedProperties(Blocks.LAPIS_BLOCK));
+
+    public static final DeferredBlock<Block> LAVA_INFUSED_DIAMOND_BLOCK = BLOCKS.registerBlock(
+            "lava_infused_diamond_block",
+            Block::new,
+            () -> lavaInfusedProperties(Blocks.DIAMOND_BLOCK));
 
     public static final DeferredBlock<LavaFurnaceBlock> LAVA_INFUSED_FURNACE = registerFurnace(LavaFurnaceTier.BASE);
 

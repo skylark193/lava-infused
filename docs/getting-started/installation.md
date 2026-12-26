@@ -16,8 +16,8 @@ as optional dependencies in the mod metadata:
 
 | Mod | Mod id | Version range | Side | What it adds |
 | --- | --- | --- | --- | --- |
-| [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) | `jei` | 29.0.0 or newer | Client | Crafting-station catalysts for the vanilla smelting category, plus a per-furnace-tier fuel category showing live burn duration and smelted item counts |
-| [Jade](https://www.curseforge.com/minecraft/mc-mods/jade) | `jade` | 26.0.0 or newer | Client | Live furnace status, speed, fuel-adjustment, progress, and fuel read-outs in the Jade overlay |
+| [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) | `jei` | 29.0.0 or newer | Client | Crafting-station catalysts for the vanilla smelting category, plus a per-furnace-tier fuel category showing live burn duration and smelted item counts — including the extended duration, boosted speed, and bonus output of [Lava-Infused Coal](../gameplay/ores.md) |
+| [Jade](https://www.curseforge.com/minecraft/mc-mods/jade) | `jade` | 26.0.0 or newer | Client | Live furnace status, speed, fuel-adjustment, progress, and fuel read-outs in the Jade overlay, plus a Lava-Infused Coal bonus line while it is burning |
 
 Both are optional dependencies declared client-side, so a dedicated server can
 run Lava-Infused without either mod installed. JEI is purely client-side. Jade's

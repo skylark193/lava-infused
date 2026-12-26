@@ -22,6 +22,7 @@ public final class LavaFurnaceJadeServerData implements IServerDataProvider<Bloc
     public static final String KEY_FUEL_TOTAL_TENTHS = "lavainfused:fuel_total_tenths";
     public static final String KEY_PROGRESS_PERMILLE = "lavainfused:progress_permille";
     public static final String KEY_TIER = "lavainfused:tier";
+    public static final String KEY_LAVA_COAL_BONUS = "lavainfused:lava_coal_bonus";
 
     private LavaFurnaceJadeServerData() {}
 
@@ -30,7 +31,7 @@ public final class LavaFurnaceJadeServerData implements IServerDataProvider<Bloc
         if (!(accessor.getBlockEntity() instanceof LavaFurnaceBlockEntity furnace)) {
             return;
         }
-        data.putInt(KEY_SPEED_PERCENT, furnace.getConfiguredSpeedPercent());
+        data.putInt(KEY_SPEED_PERCENT, furnace.getCurrentSpeedPercent());
         data.putBoolean(KEY_FUEL_ADJUSTMENT, furnace.isFuelAdjustmentEnabled());
         data.putBoolean(KEY_ACTIVE, furnace.isActivelySmelting());
         data.putInt(KEY_ITEMS_LEFT_TENTHS, clampToInt(furnace.getItemsLeftTenths()));
@@ -38,6 +39,7 @@ public final class LavaFurnaceJadeServerData implements IServerDataProvider<Bloc
         data.putInt(KEY_FUEL_TOTAL_TENTHS, clampToInt(furnace.getFuelTotalTenthsSeconds()));
         data.putInt(KEY_PROGRESS_PERMILLE, furnace.getProgressPermille());
         data.putString(KEY_TIER, furnace.tier().id());
+        data.putBoolean(KEY_LAVA_COAL_BONUS, furnace.isLavaCoalBonusActive());
     }
 
     @Override

@@ -449,12 +449,324 @@ def make_cobbled_deepslate_base(size: int = 16, seed: int = 6359) -> list[list[R
     )
 
 
+_ORE_PALETTES: dict[str, tuple[tuple[int, int, int], ...]] = {
+    "coal": ((10, 10, 12), (22, 22, 26), (36, 36, 41), (54, 54, 60), (80, 80, 88)),
+    "redstone": ((80, 6, 12), (140, 10, 18), (198, 22, 26), (234, 48, 44), (255, 108, 96)),
+    "lapis": ((14, 30, 86), (26, 54, 136), (44, 82, 196), (78, 122, 238), (146, 186, 255)),
+    "diamond": ((14, 78, 92), (26, 126, 142), (52, 184, 194), (116, 232, 234), (216, 255, 250)),
+}
+
+_STORAGE_PALETTES: dict[str, tuple[tuple[int, int, int], ...]] = {
+    "coal": ((10, 10, 12), (24, 24, 28), (42, 42, 48), (68, 68, 76), (110, 110, 120), (34, 34, 40)),
+    "redstone": (
+        (72, 4, 10),
+        (132, 10, 16),
+        (190, 20, 24),
+        (230, 46, 42),
+        (255, 108, 92),
+        (104, 8, 12),
+    ),
+    "lapis": (
+        (10, 24, 72),
+        (22, 46, 124),
+        (40, 74, 182),
+        (72, 112, 226),
+        (140, 176, 255),
+        (28, 58, 150),
+    ),
+}
+
+_ORE_CLUSTER_SHAPES = (
+    ((0, 0), (1, 0), (0, 1), (1, 1), (2, 0)),
+    ((0, 0), (1, 0), (1, 1), (2, 1)),
+    ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)),
+    ((0, 0), (1, 0), (0, 1), (-1, 0), (1, 1)),
+    ((0, 0), (1, 0), (2, 0), (2, 1), (1, 1), (0, 1)),
+)
+
+
+def _shade_palette(
+    palette: tuple[tuple[int, int, int], ...], t: float
+) -> tuple[int, int, int]:
+    """Sample a five-stop shadow..highlight palette at ``t`` in 0..1."""
+    t = clamp01(t)
+    if t <= 0.25:
+        return mix3(palette[0], palette[1], t / 0.25)
+    if t <= 0.5:
+        return mix3(palette[1], palette[2], (t - 0.25) / 0.25)
+    if t <= 0.75:
+        return mix3(palette[2], palette[3], (t - 0.5) / 0.25)
+    return mix3(palette[3], palette[4], (t - 0.75) / 0.25)
+
+
+def make_ore_base(material: str, size: int = 16, seed: int = 7103) -> list[list[RGBA]]:
+    """Stone base with embedded ore clusters for a Lava-Infused ore block."""
+    if material not in _ORE_PALETTES:
+        raise ValueError(f"unknown ore material: {material}")
+    palette = _ORE_PALETTES[material]
+    rows = make_stone_base(size=size, seed=seed)
+    rng = random.Random(seed * 131 + 17)
+    occupied: set[tuple[int, int]] = set()
+    cluster_count = 7 if material == "coal" else 5
+    placed = 0
+    attempts = 0
+    while placed < cluster_count and attempts < 400:
+        attempts += 1
+        shape = rng.choice(_ORE_CLUSTER_SHAPES)
+        cx = rng.randrange(0, size)
+        cy = rng.randrange(0, size)
+        pixels: list[tuple[int, int]] = []
+        ok = True
+        for dx, dy in shape:
+            # Wrap so ore clusters tile seamlessly across block edges.
+            px = (cx + dx) % size
+            py = (cy + dy) % size
+            if (px, py) in occupied:
+                ok = False
+                break
+            pixels.append((px, py))
+        if not ok:
+            continue
+        placed += 1
+        for i, (px, py) in enumerate(pixels):
+            dx = px - cx
+            dy = py - cy
+            depth = (i + 0.5) / len(pixels)
+            t = 0.72 - 0.30 * depth + 0.34 * (rand01(px, py, seed, 23) - 0.5)
+            if dx + dy <= -1:
+                t += 0.18
+            elif dx + dy >= 2:
+                t -= 0.18
+            r, g, b = _shade_palette(palette, t)
+            rows[py][px] = (r, g, b, 255)
+            occupied.add((px, py))
+        # Recessed contact shadow on neighbouring stone makes clusters pop.
+        for px, py in pixels:
+            for nx, ny in ((px + 1, py), (px, py + 1)):
+                nx %= size
+                ny %= size
+                if (nx, ny) in occupied:
+                    continue
+                r, g, b, a = rows[ny][nx]
+                c = mix3((r, g, b), (34, 30, 28), 0.30)
+                rows[ny][nx] = (max(0, c[0] - 10), max(0, c[1] - 10), max(0, c[2] - 8), a)
+    return rows
+
+
+def make_storage_block_base(material: str, size: int = 16) -> list[list[RGBA]]:
+    """Compressed material block base with a forged bevel border."""
+    if material not in ("coal", "redstone", "lapis", "diamond"):
+        raise ValueError(f"unknown storage material: {material}")
+    if material == "diamond":
+        return _block_texture_base("diamond", size)
+    palette = _STORAGE_PALETTES[material]
+    shadow, dark, mid, light, highlight, _trim = palette
+    seed = 8600 + ("coal", "redstone", "lapis").index(material) * 53
+    rows: list[list[RGBA]] = []
+    for y in range(size):
+        row: list[RGBA] = []
+        for x in range(size):
+            edge = min(x, y, size - 1 - x, size - 1 - y)
+            fine = rand01(x, y, seed, 3)
+            macro = periodic_value_noise(x, y, size, 4, 4, seed)
+            if material == "coal":
+                # Compressed coal lumps embossed on a 4x4 tiling grid.
+                cell_x = (x % 4) / 3.0
+                cell_y = (y % 4) / 3.0
+                grid_edge = min(x % 4, y % 4, 3 - (x % 4), 3 - (y % 4))
+                diag = 0.5 + 0.5 * math.sin(TAU * ((x + y) / size) * 2.0)
+                t = (
+                    0.30 * macro
+                    + 0.22 * diag
+                    + 0.30 * (1.0 - 0.5 * (cell_x + cell_y))
+                    + 0.18 * fine
+                    - (0.28 if grid_edge == 0 else 0.0)
+                )
+            elif material == "redstone":
+                # Crystalline red panels with bright cores and strong seams.
+                facet = 1.0 if ((x // 4) + (y // 4)) % 2 == 0 else 0.25
+                core = periodic_value_noise(x, y, size, 8, 8, seed + 4)
+                seam = 0.28 if (x % 4 == 0 or y % 4 == 0) else 0.0
+                t = 0.28 * macro + 0.34 * facet + 0.24 * core + 0.14 * fine - seam
+            else:  # lapis
+                # Mottled lazurite stone with pale pyrite flecks.
+                blotch = periodic_value_noise(x, y, size, 6, 6, seed + 9)
+                swirl = 0.5 + 0.5 * math.sin(TAU * blotch * 1.5)
+                t = 0.36 * macro + 0.30 * blotch + 0.20 * swirl + 0.14 * fine
+                if periodic_value_noise(x, y, size, 8, 8, seed + 21) > 0.88:
+                    t = 0.92
+            if edge == 0:
+                if x == 0 or y == 0:
+                    c = mix3(light, highlight, 0.45)
+                else:
+                    c = mix3(shadow, dark, 0.60)
+            elif edge == 1:
+                t = (0.72 + 0.20 * t) if (x == 1 or y == 1) else (0.22 + 0.16 * t)
+                c = _shade_palette(palette, t)
+            else:
+                q = round(clamp01(0.20 + 0.55 * t) * 6.0) / 6.0
+                c = _shade_palette(palette, q)
+                if material == "coal" and min(x % 4, y % 4, 3 - (x % 4), 3 - (y % 4)) == 0:
+                    c = mix3(c, shadow, 0.45)
+            row.append((c[0], c[1], c[2], 255))
+        rows.append(row)
+    return rows
+
+
+def make_item_coal_base(size: int = 16) -> list[list[RGBA]]:
+    """Lumpy charcoal chunk silhouette for the Lava-Infused Coal item icon."""
+    palette = ((14, 14, 16), (28, 28, 32), (48, 48, 54), (78, 78, 86), (124, 124, 132))
+    seed = 9203
+    rows = [[(0, 0, 0, 0) for _ in range(size)] for _ in range(size)]
+    cx, cy = 7.6, 8.2
+    for y in range(size):
+        for x in range(size):
+            dx, dy = x - cx, y - cy
+            angle = math.atan2(dy, dx)
+            radius = (
+                5.0
+                + 0.85 * math.sin(angle * 3.0 + 0.6)
+                + 0.55 * math.sin(angle * 5.0 - 1.1)
+            )
+            dist = math.hypot(dx * 0.96, dy * 1.06)
+            if dist > radius:
+                continue
+            facet = 0.5 + 0.5 * math.sin((dx - dy) * 1.15 + 0.4)
+            noise = (periodic_value_noise(x, y, size, 8, 8, seed) - 0.5) * 0.35
+            t = 0.46 - 0.055 * (dx + dy) + 0.22 * (facet - 0.5) + noise
+            if dist > radius - 0.9:
+                t -= 0.14
+            if rand01(x, y, seed, 7) > 0.90:
+                t += 0.22
+            c = _shade_palette(palette, clamp01(t))
+            rows[y][x] = (c[0], c[1], c[2], 255)
+    return rows
+
+
+def _make_pile_icon(
+    palette: tuple[tuple[int, int, int], ...],
+    seed: int,
+    sparkle_rgb: tuple[int, int, int],
+) -> list[list[RGBA]]:
+    """Coloured dust mound silhouette sharing the generic dust pile geometry."""
+    size = 16
+    rows = [[(0, 0, 0, 0) for _ in range(size)] for _ in range(size)]
+    cx, cy = (size - 1) / 2.0, 9.7
+    for y in range(size):
+        for x in range(size):
+            dx, dy = x - cx, y - cy
+            inside = (dx / 5.6) ** 2 + (dy / 4.6) ** 2 <= 1.0
+            if 11 <= y <= 13:
+                wobble = 0.35 * math.sin(x * 0.9 + seed * 0.01)
+                if abs(dx) <= 5.0 + wobble and y <= 13 - (1 if abs(dx) > 4.0 else 0):
+                    inside = True
+            if inside:
+                lit = 0.72 - 0.42 * (dy / 4.6) - 0.14 * (dx / 5.6)
+                noise = (periodic_value_noise(x, y, size, 8, 8, seed) - 0.5) * 0.35
+                grain = (rand01(x, y, seed, 5) - 0.5) * 0.20
+                c = _shade_palette(palette, clamp01(lit + noise + grain))
+                if rand01(x, y, seed, 11) > 0.88:
+                    c = mix3(c, sparkle_rgb, 0.65)
+                rows[y][x] = (c[0], c[1], c[2], 255)
+            else:
+                grain = rand01(x, y, seed, 23)
+                near = abs(dx) < 6.0 and 7 <= y <= 12
+                if near and grain > 0.975:
+                    c = _shade_palette(palette, 0.85)
+                    rows[y][x] = (c[0], c[1], c[2], 255)
+    return rows
+
+
+def make_item_redstone_base(size: int = 16) -> list[list[RGBA]]:
+    """Red powder mound silhouette for the Lava-Infused Redstone item icon."""
+    return _make_pile_icon(
+        ((84, 6, 8), (148, 12, 14), (204, 24, 20), (244, 54, 40), (255, 132, 92)),
+        9311,
+        (255, 214, 150),
+    )
+
+
+def make_item_lapis_base(size: int = 16) -> list[list[RGBA]]:
+    """Faceted lazurite chunk silhouette for the Lava-Infused Lapis item."""
+    palette = _ORE_PALETTES["lapis"]
+    seed = 9341
+    rows = [[(0, 0, 0, 0) for _ in range(size)] for _ in range(size)]
+    cx, cy = 7.5, 7.8
+    for y in range(size):
+        for x in range(size):
+            dx, dy = (x - cx) / 5.6, (y - cy) / 5.2
+            box = max(abs(dx), abs(dy))
+            radial = abs(dx) + abs(dy)
+            if box > 1.0 or radial > 1.32:
+                continue
+            if y <= 5:
+                facet = 0.28  # bright top crown
+            elif y >= 11:
+                facet = -0.26  # shadowed underside
+            elif x <= 5:
+                facet = 0.12
+            elif x >= 11:
+                facet = -0.14
+            else:
+                facet = 0.0
+            noise = (periodic_value_noise(x, y, size, 8, 8, seed) - 0.5) * 0.30
+            t = 0.56 + facet - 0.045 * (dx + dy) + noise
+            if rand01(x, y, seed, 13) > 0.90:
+                t += 0.22
+            c = _shade_palette(palette, clamp01(t))
+            rows[y][x] = (c[0], c[1], c[2], 255)
+    return rows
+
+
+def make_item_diamond_base(size: int = 16) -> list[list[RGBA]]:
+    """Faceted gem silhouette for the Lava-Infused Diamond item icon."""
+    palette = _ORE_PALETTES["diamond"]
+    seed = 9463
+    rows = [[(0, 0, 0, 0) for _ in range(size)] for _ in range(size)]
+    cx = 7.5
+    for y in range(size):
+        for x in range(size):
+            if y < 3 or y > 13:
+                continue
+            half = (5.6 - 0.25 * (y - 3)) if y <= 7 else (4.6 * (13 - y) / 6.0 + 0.4)
+            dx = abs(x - cx)
+            if dx > half + 0.35:
+                continue
+            if y <= 4:
+                facet = 0.30
+            elif y <= 7:
+                facet = 0.52 - 0.10 * dx
+            elif y <= 10:
+                facet = 0.12 - 0.16 * (dx / 5.0) - 0.06 * (y - 8)
+            else:
+                facet = -0.10 - 0.22 * (dx / 5.0) - 0.07 * (y - 10)
+            noise = (periodic_value_noise(x, y, size, 8, 8, seed) - 0.5) * 0.16
+            t = 0.62 + facet + noise
+            if dx > half - 0.8:
+                t -= 0.16
+            c = _shade_palette(palette, clamp01(t))
+            rows[y][x] = (c[0], c[1], c[2], 255)
+    return rows
+
+
 BASE_GENERATORS = {
     "stone": make_stone_base,
     "cobblestone": make_cobblestone_base,
     "deepslate": make_deepslate_side_base,
     "deepslate_top": make_deepslate_top_base,
     "cobbled_deepslate": make_cobbled_deepslate_base,
+    "ore_coal": lambda: make_ore_base("coal", seed=7103),
+    "ore_redstone": lambda: make_ore_base("redstone", seed=7211),
+    "ore_lapis": lambda: make_ore_base("lapis", seed=7331),
+    "ore_diamond": lambda: make_ore_base("diamond", seed=7457),
+    "block_coal": lambda: make_storage_block_base("coal"),
+    "block_redstone": lambda: make_storage_block_base("redstone"),
+    "block_lapis": lambda: make_storage_block_base("lapis"),
+    "block_diamond": lambda: make_storage_block_base("diamond"),
+    "item_coal": make_item_coal_base,
+    "item_redstone": make_item_redstone_base,
+    "item_lapis": make_item_lapis_base,
+    "item_diamond": make_item_diamond_base,
 }
 
 
@@ -1135,10 +1447,14 @@ class VeinConfig:
     speed: int = 1
     alpha_threshold: int = 1
     min_component: int = 4
+    component_connectivity: int = 4
     rim_dark: float = 0.46
+    heat_floor: float = 0.0
     protect_border: int = 0
     protect_rects: tuple[tuple[int, int, int, int], ...] = ()
     protect_diamond_radius: float = 0.0
+    # Keeps veins this many pixels inside alpha-masked silhouettes (item icons).
+    silhouette_inset: int = 0
     sparkle_rgb: tuple[int, int, int] = (255, 246, 184)
     halo_scale: float = 1.0
 
@@ -1153,10 +1469,16 @@ class VeinConfig:
             raise ValueError("alpha_threshold must be 0..255")
         if self.min_component < 1:
             raise ValueError("min_component must be >= 1")
+        if self.component_connectivity not in (4, 8):
+            raise ValueError("component_connectivity must be 4 or 8")
         if not (0 <= self.rim_dark <= 1):
             raise ValueError("rim_dark must be 0..1")
+        if not (0 <= self.heat_floor <= 1):
+            raise ValueError("heat_floor must be 0..1")
         if self.protect_border < 0:
             raise ValueError("protect_border must be >= 0")
+        if self.silhouette_inset < 0:
+            raise ValueError("silhouette_inset must be >= 0")
         if self.halo_scale < 0:
             raise ValueError("halo_scale must be >= 0")
 
@@ -1348,11 +1670,27 @@ def _hot_color(heat: float) -> tuple[int, int, int]:
 
 
 def _filter_vein_components(
-    mask: Sequence[Sequence[bool]], size: int, min_component: int
+    mask: Sequence[Sequence[bool]],
+    size: int,
+    min_component: int,
+    connectivity: int = 4,
 ) -> list[list[bool]]:
     """Remove tiny isolated lava islands while preserving torus-connected veins."""
     if min_component <= 1:
         return [list(row) for row in mask]
+    if connectivity == 8:
+        offsets = (
+            (1, 0),
+            (-1, 0),
+            (0, 1),
+            (0, -1),
+            (1, 1),
+            (1, -1),
+            (-1, 1),
+            (-1, -1),
+        )
+    else:
+        offsets = ((1, 0), (-1, 0), (0, 1), (0, -1))
     keep = [[False] * size for _ in range(size)]
     visited = [[False] * size for _ in range(size)]
     for start_y in range(size):
@@ -1365,7 +1703,7 @@ def _filter_vein_components(
             while stack:
                 cx, cy = stack.pop()
                 component.append((cx, cy))
-                for ox, oy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                for ox, oy in offsets:
                     nx = (cx + ox) % size
                     ny = (cy + oy) % size
                     if mask[ny][nx] and not visited[ny][nx]:
@@ -1431,6 +1769,29 @@ def generate_frames(
             for x in range(size):
                 if abs(x - cx) + abs(y - cy) <= config.protect_diamond_radius:
                     protected[y][x] = True
+    if config.silhouette_inset > 0:
+        # Erode the visible mask so item icons keep a clean, vein-free outline.
+        eroded = [row[:] for row in visible]
+        for _ in range(config.silhouette_inset):
+            next_eroded = [[False] * size for _ in range(size)]
+            for y in range(size):
+                for x in range(size):
+                    if not eroded[y][x]:
+                        continue
+                    touches_clear = any(
+                        nx < 0
+                        or ny < 0
+                        or nx >= size
+                        or ny >= size
+                        or not eroded[ny][nx]
+                        for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))
+                    )
+                    next_eroded[y][x] = not touches_clear
+            eroded = next_eroded
+        for y in range(size):
+            for x in range(size):
+                if visible[y][x] and not eroded[y][x]:
+                    protected[y][x] = True
 
     contour_modes, warp_modes, flow_modes, width_modes, drift = _make_modes(
         config.seed, size, config.speed
@@ -1487,7 +1848,9 @@ def generate_frames(
                 widths[y][x] = width_norm
                 mask[y][x] = dist <= outer_eff
 
-        mask = _filter_vein_components(mask, size, config.min_component)
+        mask = _filter_vein_components(
+            mask, size, config.min_component, config.component_connectivity
+        )
 
         frame: list[list[RGBA]] = []
         for y in range(size):
@@ -1526,6 +1889,8 @@ def generate_frames(
                         + 0.16 * hotspot
                         + 0.05 * pulse
                     )
+                    if config.heat_floor > 0.0:
+                        heat = max(heat, config.heat_floor)
                     cr, cg, cb = _hot_color(clamp01(heat))
                     # Cooled crust islands only in wide, slow pockets so thin
                     # trickles stay bright and readable.
@@ -1659,6 +2024,8 @@ class AssetSpec:
     overrides: dict[str, object]
     # Optional per-frame base images for animated hardware (e.g. crusher tops).
     animated_base: Callable[[], list[list[list[RGBA]]]] | None = None
+    # "block" writes to textures/block; "item" writes to textures/item.
+    output: str = "block"
 
 
 _FRONT_OVERRIDES: dict[str, object] = {
@@ -1768,6 +2135,88 @@ _GOLD_CRUSHER_TOP_OVERRIDES: dict[str, object] = {
 def _crusher_top_frames_for(tier: str) -> Callable[[], list[list[list[RGBA]]]]:
     return lambda: make_crusher_top_frames(tier)
 
+
+# Lava-Infused ores and storage blocks. Ores get thinner veins with a moderate
+# halo so the material flecks stay readable; saturated storage materials get
+# tighter, darker-crusted veins (like gold tier) so lava stays legible against
+# the base, and their forged bevel border stays vein-free.
+_ORE_OVERRIDES: dict[str, object] = {"outer_width": 0.62, "halo_width": 0.90}
+_ORE_COAL_OVERRIDES: dict[str, object] = {
+    **_ORE_OVERRIDES,
+    "outer_width": 0.45,
+    "rim_width": 0.40,
+    "halo_width": 0.60,
+}
+_ORE_REDSTONE_OVERRIDES: dict[str, object] = {
+    **_ORE_OVERRIDES,
+    "outer_width": 0.60,
+    "rim_dark": 0.60,
+    "halo_width": 0.60,
+}
+_ORE_LAPIS_OVERRIDES: dict[str, object] = {
+    **_ORE_OVERRIDES,
+    "outer_width": 0.58,
+    "rim_width": 0.58,
+    "rim_dark": 0.42,
+    "halo_width": 0.70,
+}
+_ORE_DIAMOND_OVERRIDES: dict[str, object] = {
+    **_ORE_OVERRIDES,
+    "outer_width": 0.56,
+    "halo_width": 0.85,
+    "warp_strength": 2.00,
+}
+_STORAGE_COAL_OVERRIDES: dict[str, object] = {"outer_width": 0.72, "protect_border": 1}
+_STORAGE_REDSTONE_OVERRIDES: dict[str, object] = {
+    "outer_width": 0.48,
+    "rim_width": 0.62,
+    "halo_width": 0.55,
+    "rim_dark": 0.55,
+    "warp_strength": 1.25,
+    "protect_border": 1,
+    "sparkle_rgb": (255, 252, 216),
+}
+_STORAGE_LAPIS_OVERRIDES: dict[str, object] = {
+    "outer_width": 0.58,
+    "rim_width": 0.58,
+    "rim_dark": 0.42,
+    "halo_width": 0.45,
+    "min_component": 6,
+    "component_connectivity": 8,
+    "protect_border": 1,
+}
+_STORAGE_DIAMOND_OVERRIDES: dict[str, object] = {
+    "outer_width": 0.58,
+    "rim_width": 0.58,
+    "rim_dark": 0.40,
+    "halo_width": 0.70,
+    "warp_strength": 1.45,
+    "protect_border": 1,
+}
+# Item icons are small alpha-masked silhouettes, so veins use thinner, tighter
+# lines inset one pixel from the silhouette edge to keep a crisp outline.
+_ITEM_OVERRIDES: dict[str, object] = {
+    "outer_width": 0.54,
+    "rim_width": 0.44,
+    "halo_width": 0.65,
+    "rim_dark": 0.42,
+    "warp_strength": 0.95,
+    "min_component": 3,
+    "silhouette_inset": 1,
+    # Keep even the coolest trough of the ember field visibly glowing so every
+    # animation frame reads as lava-infused on the small item silhouette.
+    "heat_floor": 0.25,
+}
+_ITEM_COAL_OVERRIDES: dict[str, object] = {**_ITEM_OVERRIDES, "outer_width": 0.70}
+_ITEM_REDSTONE_OVERRIDES: dict[str, object] = {
+    **_ITEM_OVERRIDES,
+    "outer_width": 0.50,
+    "rim_width": 0.52,
+    "rim_dark": 0.55,
+    "halo_width": 0.50,
+}
+_ITEM_DIAMOND_OVERRIDES: dict[str, object] = {**_ITEM_OVERRIDES, "outer_width": 0.56}
+
 ASSET_SPECS: tuple[AssetSpec, ...] = (
     AssetSpec("stone", "lava_infused_stone", 101, {"outer_width": 0.68}),
     AssetSpec("cobblestone", "lava_infused_cobblestone", 211, {"outer_width": 0.72}),
@@ -1838,17 +2287,33 @@ ASSET_SPECS: tuple[AssetSpec, ...] = (
         _CRUSHER_TOP_OVERRIDES,
         _crusher_top_frames_for("diamond"),
     ),
+    # Lava-Infused ores, storage blocks, and raw item icons.
+    AssetSpec("ore_coal", "lava_infused_coal_ore", 5121, _ORE_COAL_OVERRIDES),
+    AssetSpec("ore_redstone", "lava_infused_redstone_ore", 5133, _ORE_REDSTONE_OVERRIDES),
+    AssetSpec("ore_lapis", "lava_infused_lapis_ore", 5147, _ORE_LAPIS_OVERRIDES),
+    AssetSpec("ore_diamond", "lava_infused_diamond_ore", 5197, _ORE_DIAMOND_OVERRIDES),
+    AssetSpec("block_coal", "lava_infused_coal_block", 5211, _STORAGE_COAL_OVERRIDES),
+    AssetSpec("block_redstone", "lava_infused_redstone_block", 5227, _STORAGE_REDSTONE_OVERRIDES),
+    AssetSpec("block_lapis", "lava_infused_lapis_block", 5233, _STORAGE_LAPIS_OVERRIDES),
+    AssetSpec("block_diamond", "lava_infused_diamond_block", 5249, _STORAGE_DIAMOND_OVERRIDES),
+    AssetSpec("item_coal", "lava_infused_coal", 5317, _ITEM_COAL_OVERRIDES, output="item"),
+    AssetSpec("item_redstone", "lava_infused_redstone", 5323, _ITEM_REDSTONE_OVERRIDES, output="item"),
+    AssetSpec("item_lapis", "lava_infused_lapis_lazuli", 5337, _ITEM_OVERRIDES, output="item"),
+    AssetSpec("item_diamond", "lava_infused_diamond", 5333, _ITEM_DIAMOND_OVERRIDES, output="item"),
 )
 
 
 def build_all(base_dir: Path, out_dir: Path, preview_dir: Path | None = None) -> list[Path]:
     base_dir.mkdir(parents=True, exist_ok=True)
+    item_dir = out_dir.parent / "item"
+    item_dir.mkdir(parents=True, exist_ok=True)
     for name, maker in BASE_GENERATORS.items():
         write_png(base_dir / f"{name}.png", maker())
     outputs: list[Path] = []
     for spec in ASSET_SPECS:
         config = VeinConfig(seed=spec.seed, **spec.overrides)  # type: ignore[arg-type]
-        out_path = out_dir / f"{spec.out_name}.png"
+        target_dir = item_dir if spec.output == "item" else out_dir
+        out_path = target_dir / f"{spec.out_name}.png"
         if spec.animated_base is not None:
             base_frames = spec.animated_base()
             frames = generate_frames(base_frames[0], config, frame_bases=base_frames)
@@ -1862,8 +2327,6 @@ def build_all(base_dir: Path, out_dir: Path, preview_dir: Path | None = None) ->
         if preview_dir is not None:
             write_preview(out_path, preview_dir / f"{spec.out_name}_preview.png", scale=4)
     # Tintable generic dust icon lives beside the block textures.
-    item_dir = out_dir.parent / "item"
-    item_dir.mkdir(parents=True, exist_ok=True)
     dust_path = item_dir / "generic_dust.png"
     write_png(dust_path, make_generic_dust_icon())
     outputs.append(dust_path)
@@ -1964,6 +2427,59 @@ def self_test() -> None:
     for spec in ASSET_SPECS:
         base = BASE_GENERATORS[spec.key]()
         assert len(base) == 16 and all(len(row) == 16 for row in base)
+        if spec.output == "item":
+            # Item icons are alpha-masked silhouettes: corners stay transparent,
+            # alpha is preserved exactly, and veins never leak outside the shape.
+            assert base[0][0][3] == 0 and base[0][15][3] == 0, (
+                f"{spec.out_name}: item corners must be transparent"
+            )
+            assert base[15][0][3] == 0 and base[15][15][3] == 0, (
+                f"{spec.out_name}: item corners must be transparent"
+            )
+            opaque = [(x, y) for y in range(16) for x in range(16) if base[y][x][3] == 255]
+            assert len(opaque) >= 60, f"{spec.out_name}: item silhouette too small"
+            frames = generate_frames(
+                base,
+                VeinConfig(frames=4, seed=spec.seed, **spec.overrides),  # type: ignore[arg-type]
+            )
+            frame = frames[0]
+            for y in range(16):
+                for x in range(16):
+                    out = frame[y][x]
+                    assert out[3] == base[y][x][3], f"{spec.out_name}: alpha channel changed"
+                    if base[y][x][3] == 0:
+                        assert out[:3] == (0, 0, 0), (
+                            f"{spec.out_name}: lava leaked outside item silhouette"
+                        )
+            if spec.overrides.get("silhouette_inset"):
+                for y in range(16):
+                    for x in range(16):
+                        if base[y][x][3] == 0:
+                            continue
+                        boundary = any(
+                            nx < 0
+                            or ny < 0
+                            or nx >= 16
+                            or ny >= 16
+                            or base[ny][nx][3] == 0
+                            for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))
+                        )
+                        if boundary:
+                            assert frame[y][x] == base[y][x], (
+                                f"{spec.out_name}: vein overwrote silhouette outline"
+                            )
+            vein_pixels = sum(
+                1 for x, y in opaque if _mean_abs_diff(frame[y][x], base[y][x]) > 12.0
+            )
+            coverage = vein_pixels / len(opaque)
+            assert 0.08 <= coverage <= 0.70, (
+                f"{spec.out_name}: unexpected item vein coverage {coverage:.2f}"
+            )
+            bright = sum(
+                1 for x, y in opaque if frame[y][x][0] >= 220 and frame[y][x][1] >= 70
+            )
+            assert bright >= 4, f"{spec.out_name}: no bright lava pixels on item"
+            continue
         assert all(pixel[3] == 255 for row in base for pixel in row)
         # Measure the vein overlay against a neutral mid-gray base so bright
         # material palettes (gold, diamond) do not skew coverage thresholds.

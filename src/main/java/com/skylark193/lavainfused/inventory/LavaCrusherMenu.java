@@ -1,8 +1,8 @@
 package com.skylark193.lavainfused.inventory;
 
+import com.skylark193.lavainfused.crusher.CrusherRecipes;
 import com.skylark193.lavainfused.crusher.LavaCrusherMath;
 import com.skylark193.lavainfused.crusher.LavaCrusherTier;
-import com.skylark193.lavainfused.dust.DustCatalog;
 
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -20,16 +20,23 @@ import net.minecraft.world.level.Level;
 /**
  * Menu shared by all four Lava-Infused crusher tiers.
  *
- * <p>Mirrors the vanilla furnace layout: raw ore input at (56, 17), fuel at
- * (56, 53), and crushed dust output at (116, 35). Data slots 0-3 mirror the
- * furnace-style progress fields, while 4-10 expose tier, configured speed,
- * fuel adjustment, and live fuel information for the GUI.</p>
+ * <p>Mirrors the vanilla furnace layout: ore input at (56, 17), fuel at
+ * (56, 53), crushed output at (116, 35), and a bonus output slot at (134, 35)
+ * for extra outputs from the Lava-Infused Coal bonus. Menu slot indices are:
+ * 0 input, 1 fuel, 2 result, 3-38 player inventory, 39 bonus output
+ * (container slot 3). Data slots 0-3 mirror the furnace-style progress
+ * fields, while 4-11 expose tier, current speed, fuel adjustment, live fuel
+ * information, and Lava-Infused Coal bonus state for the GUI.</p>
  */
 public class LavaCrusherMenu extends AbstractContainerMenu {
     public static final int INGREDIENT_SLOT = 0;
     public static final int FUEL_SLOT = 1;
     public static final int RESULT_SLOT = 2;
-    public static final int SLOT_COUNT = 3;
+    public static final int BONUS_RESULT_SLOT = 3;
+    public static final int SLOT_COUNT = 4;
+    public static final int BONUS_RESULT_MENU_SLOT = 39;
+    public static final int BONUS_SLOT_X = 134;
+    public static final int BONUS_SLOT_Y = 35;
 
     public static final int DATA_LIT_PROGRESS = 0;
     public static final int DATA_LIT_TOTAL = 1;
@@ -42,7 +49,8 @@ public class LavaCrusherMenu extends AbstractContainerMenu {
     public static final int DATA_FUEL_TOTAL_TENTHS = 8;
     public static final int DATA_ACTIVE = 9;
     public static final int DATA_TIER = 10;
-    public static final int DATA_COUNT = 11;
+    public static final int DATA_LAVA_COAL_BONUS = 11;
+    public static final int DATA_COUNT = 12;
 
     private static final int INV_SLOT_START = 3;
     private static final int INV_SLOT_END = 30;
@@ -70,7 +78,7 @@ public class LavaCrusherMenu extends AbstractContainerMenu {
         this.addSlot(new Slot(container, INGREDIENT_SLOT, 56, 17) {
             @Override
             public boolean mayPlace(ItemStack itemStack) {
-                return DustCatalog.entryForRawOre(itemStack.getItem()) != null;
+                return CrusherRecipes.isCrushable(itemStack.getItem());
             }
         });
         this.addSlot(new Slot(container, FUEL_SLOT, 56, 53) {
@@ -81,6 +89,7 @@ public class LavaCrusherMenu extends AbstractContainerMenu {
         });
         this.addSlot(new FurnaceResultSlot(inventory.player, container, RESULT_SLOT, 116, 35));
         this.addStandardInventorySlots(inventory, 8, 84);
+        this.addSlot(new FurnaceResultSlot(inventory.player, container, BONUS_RESULT_SLOT, BONUS_SLOT_X, BONUS_SLOT_Y));
         this.addDataSlots(data);
     }
 
@@ -89,9 +98,9 @@ public class LavaCrusherMenu extends AbstractContainerMenu {
         return this.container.stillValid(player);
     }
 
-    /** Whether the stack is a raw ore this crusher can process. */
+    /** Whether the stack has a crusher result. */
     public boolean canCrush(ItemStack itemStack) {
-        return DustCatalog.entryForRawOre(itemStack.getItem()) != null;
+        return CrusherRecipes.isCrushable(itemStack.getItem());
     }
 
     /** Whether the stack is valid crusher fuel. */
@@ -106,7 +115,7 @@ public class LavaCrusherMenu extends AbstractContainerMenu {
         if (slot != null && slot.hasItem()) {
             ItemStack stack = slot.getItem();
             clicked = stack.copy();
-            if (slotIndex == RESULT_SLOT) {
+            if (slotIndex == RESULT_SLOT || slotIndex == BONUS_RESULT_MENU_SLOT) {
                 if (!this.moveItemStackTo(stack, INV_SLOT_START, HOTBAR_SLOT_END, true)) {
                     return ItemStack.EMPTY;
                 }
@@ -172,9 +181,14 @@ public class LavaCrusherMenu extends AbstractContainerMenu {
         return Math.clamp(value, 0.0F, 1.0F);
     }
 
-    /** Configured crushing speed percentage for this crusher tier. */
+    /** Current crushing speed percentage, including the Lava-Infused Coal bonus while it burns. */
     public int getSpeedPercent() {
         return crusherData.get(DATA_SPEED_PERCENT);
+    }
+
+    /** Whether the current fuel charge is burning Lava-Infused Coal. */
+    public boolean isLavaCoalBonusActive() {
+        return crusherData.get(DATA_LAVA_COAL_BONUS) != 0;
     }
 
     /** Whether fuel burn time is adjusted for crusher speed. */

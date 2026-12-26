@@ -2,13 +2,15 @@ package com.skylark193.lavainfused.block.entity;
 
 import com.skylark193.lavainfused.block.LavaFurnaceBlock;
 import com.skylark193.lavainfused.config.LavaInfusedConfig;
+import com.skylark193.lavainfused.fuel.LavaCoalBonus;
 import com.skylark193.lavainfused.furnace.LavaFurnaceMath;
 import com.skylark193.lavainfused.furnace.LavaFurnaceTier;
 import com.skylark193.lavainfused.inventory.LavaFurnaceMenu;
+import com.skylark193.lavainfused.item.ModItems;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Inventory;
@@ -29,7 +31,6 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Block entity for all tiered Lava-Infused furnaces.
@@ -42,11 +43,19 @@ import org.jspecify.annotations.Nullable;
  * row.</p>
  */
 public class LavaFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
+    /** Container slot holding extra outputs produced by the Lava-Infused Coal bonus. */
+    public static final int SLOT_BONUS_RESULT = 3;
+
+    private static final int[] SLOTS_FOR_UP = {SLOT_INPUT};
+    private static final int[] SLOTS_FOR_DOWN = {SLOT_RESULT, SLOT_BONUS_RESULT, SLOT_FUEL};
+    private static final int[] SLOTS_FOR_SIDES = {SLOT_FUEL};
+
     private static final String TAG_COOKING_PROGRESS_UNITS = "lava_cooking_progress_units";
     private static final String TAG_COOKING_TOTAL_TICKS = "lava_cooking_total_ticks";
     private static final String TAG_LAST_COOKING_TOTAL_TICKS = "lava_last_cooking_total_ticks";
     private static final String TAG_FUEL_REMAINING_UNITS = "lava_fuel_remaining_units";
     private static final String TAG_FUEL_TOTAL_UNITS = "lava_fuel_total_units";
+    private static final String TAG_LAVA_COAL_FUEL = "lava_coal_fuel";
 
     private final RecipeManager.CachedCheck<SingleRecipeInput, ? extends AbstractCookingRecipe> lavaQuickCheck =
             RecipeManager.createCheck(RecipeType.SMELTING);
@@ -57,6 +66,8 @@ public class LavaFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
     private int lastCookingTotalTimeTicks;
     private long fuelRemainingUnits;
     private long fuelTotalUnits;
+    /** Whether the current fuel charge came from Lava-Infused Coal. */
+    private boolean lavaCoalFuel;
     private boolean active;
 
     /** Set when the input changes inside a transfer transaction; flushed on root commit. */
@@ -96,13 +107,14 @@ public class LavaFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
                         Math.min(Math.min(cookingProgressUnits / LavaFurnaceMath.UNITS_PER_TICK,
                                 Math.max(0, cookingTotalTimeTicks)), Short.MAX_VALUE));
                 case LavaFurnaceMenu.DATA_COOKING_TOTAL -> clampShort(cookingTotalTimeTicks);
-                case LavaFurnaceMenu.DATA_SPEED_PERCENT -> getConfiguredSpeedPercent();
+                case LavaFurnaceMenu.DATA_SPEED_PERCENT -> getCurrentSpeedPercent();
                 case LavaFurnaceMenu.DATA_FUEL_ADJUSTMENT -> isFuelAdjustmentEnabled() ? 1 : 0;
                 case LavaFurnaceMenu.DATA_ITEMS_LEFT_TENTHS -> clampShort(getItemsLeftTenths());
                 case LavaFurnaceMenu.DATA_FUEL_REMAINING_TENTHS -> clampShort(getFuelRemainingTenthsSeconds());
                 case LavaFurnaceMenu.DATA_FUEL_TOTAL_TENTHS -> clampShort(getFuelTotalTenthsSeconds());
                 case LavaFurnaceMenu.DATA_ACTIVE -> active ? 1 : 0;
                 case LavaFurnaceMenu.DATA_TIER -> tier().ordinal();
+                case LavaFurnaceMenu.DATA_LAVA_COAL_BONUS -> isLavaCoalBonusActive() ? 1 : 0;
                 default -> 0;
             };
         }
@@ -120,6 +132,7 @@ public class LavaFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
 
     public LavaFurnaceBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.LAVA_FURNACE.get(), pos, state, RecipeType.SMELTING);
+        this.items = NonNullList.withSize(SLOT_BONUS_RESULT + 1, ItemStack.EMPTY);
     }
 
     /** Tier of this furnace, derived from the block instance. */
@@ -132,6 +145,16 @@ public class LavaFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
     /** Live configured speed percentage for this tier. */
     public int getConfiguredSpeedPercent() {
         return LavaInfusedConfig.getFurnaceSpeedPercent(tier());
+    }
+
+    /** Whether the current fuel charge is Lava-Infused Coal and still burning. */
+    public boolean isLavaCoalBonusActive() {
+        return lavaCoalFuel && fuelRemainingUnits > 0L;
+    }
+
+    /** Effective speed percentage including the Lava-Infused Coal bonus while it burns. */
+    public int getCurrentSpeedPercent() {
+        return LavaCoalBonus.effectiveSpeedPercent(getConfiguredSpeedPercent(), isLavaCoalBonusActive());
     }
 
     /** Whether fuel burn time is currently adjusted for speed. */
@@ -159,12 +182,12 @@ public class LavaFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
 
     /** Remaining fuel duration in tenths of a second at current speed. */
     public long getFuelRemainingTenthsSeconds() {
-        return LavaFurnaceMath.fuelDurationTenthsSeconds(fuelRemainingUnits, getConfiguredSpeedPercent());
+        return LavaFurnaceMath.fuelDurationTenthsSeconds(fuelRemainingUnits, getCurrentSpeedPercent());
     }
 
     /** Total duration of the current fuel charge in tenths of a second at current speed. */
     public long getFuelTotalTenthsSeconds() {
-        return LavaFurnaceMath.fuelDurationTenthsSeconds(fuelTotalUnits, getConfiguredSpeedPercent());
+        return LavaFurnaceMath.fuelDurationTenthsSeconds(fuelTotalUnits, getCurrentSpeedPercent());
     }
 
     /** Cooking progress in permille (0..1000). */
@@ -205,6 +228,7 @@ public class LavaFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
                 input.getIntOr(TAG_LAST_COOKING_TOTAL_TICKS, 0));
         this.fuelRemainingUnits = Math.max(0L, input.getLongOr(TAG_FUEL_REMAINING_UNITS, 0L));
         this.fuelTotalUnits = Math.max(this.fuelRemainingUnits, input.getLongOr(TAG_FUEL_TOTAL_UNITS, 0L));
+        this.lavaCoalFuel = input.getBooleanOr(TAG_LAVA_COAL_FUEL, false) && this.fuelRemainingUnits > 0L;
         this.active = false;
         this.syncProgressMirror();
     }
@@ -217,6 +241,30 @@ public class LavaFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
         output.putInt(TAG_LAST_COOKING_TOTAL_TICKS, this.lastCookingTotalTimeTicks);
         output.putLong(TAG_FUEL_REMAINING_UNITS, this.fuelRemainingUnits);
         output.putLong(TAG_FUEL_TOTAL_UNITS, this.fuelTotalUnits);
+        output.putBoolean(TAG_LAVA_COAL_FUEL, this.lavaCoalFuel);
+    }
+
+    @Override
+    public int[] getSlotsForFace(Direction direction) {
+        if (direction == Direction.DOWN) {
+            return SLOTS_FOR_DOWN;
+        }
+        return direction == Direction.UP ? SLOTS_FOR_UP : SLOTS_FOR_SIDES;
+    }
+
+    @Override
+    public boolean canPlaceItem(int slot, ItemStack itemStack) {
+        if (slot == SLOT_RESULT || slot == SLOT_BONUS_RESULT) {
+            return false;
+        }
+        if (slot == SLOT_FUEL) {
+            if (this.level == null) {
+                return false;
+            }
+            return itemStack.getBurnTime(RecipeType.SMELTING, this.level.fuelValues()) > 0
+                    || itemStack.is(Items.BUCKET) && !this.items.get(SLOT_FUEL).is(Items.BUCKET);
+        }
+        return slot == SLOT_INPUT;
     }
 
     @Override
@@ -267,13 +315,15 @@ public class LavaFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
     /**
      * Server tick for a Lava-Infused furnace.
      *
-     * <p>Fuel is only charged when a valid recipe and output space exist, and
-     * stored fuel pauses when the furnace is idle or blocked so no fuel is
-     * wasted.</p>
+     * <p>Fuel is only charged when a valid recipe and room in both the normal
+     * and bonus output slots exist, and stored fuel pauses when the furnace is
+     * idle or blocked so no fuel is wasted. While a Lava-Infused Coal charge
+     * burns, speed is boosted and finished items roll for an extra bonus
+     * output.</p>
      */
     public static void serverTick(ServerLevel level, BlockPos pos, BlockState state, LavaFurnaceBlockEntity entity) {
         boolean changed = false;
-        int speed = entity.getConfiguredSpeedPercent();
+        int configuredSpeed = entity.getConfiguredSpeedPercent();
         boolean adjustFuel = entity.isFuelAdjustmentEnabled();
 
         ItemStack input = entity.items.get(SLOT_INPUT);
@@ -314,23 +364,28 @@ public class LavaFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
             }
             long targetUnits = LavaFurnaceMath.targetUnits(recipeCookTicks);
 
-            // Only actively process when the output can accept at least one result.
+            // Both output slots must have room for a result before processing starts.
             if (!entity.canAcceptResult(burnResult)) {
                 entity.active = false;
             } else {
                 if (entity.fuelRemainingUnits <= 0L && !fuel.isEmpty()) {
-                    int burnTicks = entity.getBurnDuration(level.fuelValues(), fuel);
-                    long newFuelUnits = LavaFurnaceMath.fuelUnits(burnTicks, speed, adjustFuel);
+                    boolean lavaCoal = fuel.is(ModItems.LAVA_INFUSED_COAL.get());
+                    int burnTicks = LavaCoalBonus.machineBurnTicks(
+                            entity.getBurnDuration(level.fuelValues(), fuel), lavaCoal);
+                    long newFuelUnits = LavaFurnaceMath.fuelUnits(burnTicks, configuredSpeed, adjustFuel);
                     if (newFuelUnits > 0L) {
                         consumeFuel(entity.items, fuel);
                         entity.fuelRemainingUnits = newFuelUnits;
                         entity.fuelTotalUnits = newFuelUnits;
+                        entity.lavaCoalFuel = lavaCoal;
                         changed = true;
                     }
                 }
 
                 if (entity.fuelRemainingUnits > 0L) {
-                    long step = Math.min((long) speed, entity.fuelRemainingUnits);
+                    boolean lavaCoalBonus = entity.lavaCoalFuel;
+                    int activeSpeed = LavaCoalBonus.effectiveSpeedPercent(configuredSpeed, lavaCoalBonus);
+                    long step = Math.min((long) activeSpeed, entity.fuelRemainingUnits);
                     entity.fuelRemainingUnits -= step;
                     entity.cookingProgressUnits += step;
                     entity.active = true;
@@ -345,7 +400,9 @@ public class LavaFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
                         if (!entity.canAcceptResult(burnResult)) {
                             break;
                         }
-                        burn(entity.items, input, burnResult);
+                        boolean doubleOutput = lavaCoalBonus
+                                && LavaCoalBonus.shouldDoubleOutput(level.getRandom().nextFloat());
+                        burn(entity.items, input, burnResult, doubleOutput);
                         entity.setRecipeUsed(recipe);
                         entity.cookingProgressUnits -= targetUnits;
                         changed = true;
@@ -358,6 +415,10 @@ public class LavaFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
 
                     if (entity.fuelRemainingUnits <= 0L) {
                         entity.fuelTotalUnits = 0L;
+                        if (entity.lavaCoalFuel) {
+                            entity.lavaCoalFuel = false;
+                            changed = true;
+                        }
                     }
                 } else {
                     entity.active = false;
@@ -381,12 +442,20 @@ public class LavaFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
     }
 
     private boolean isOutputCompatible(ItemStack burnResult) {
-        ItemStack resultStack = this.items.get(SLOT_RESULT);
+        return isSlotCompatible(SLOT_RESULT, burnResult) && isSlotCompatible(SLOT_BONUS_RESULT, burnResult);
+    }
+
+    private boolean isSlotCompatible(int slot, ItemStack burnResult) {
+        ItemStack resultStack = this.items.get(slot);
         return resultStack.isEmpty() || ItemStack.isSameItemSameComponents(resultStack, burnResult);
     }
 
     private boolean canAcceptResult(ItemStack burnResult) {
-        ItemStack resultStack = this.items.get(SLOT_RESULT);
+        return canAcceptInSlot(SLOT_RESULT, burnResult) && canAcceptInSlot(SLOT_BONUS_RESULT, burnResult);
+    }
+
+    private boolean canAcceptInSlot(int slot, ItemStack burnResult) {
+        ItemStack resultStack = this.items.get(slot);
         if (resultStack.isEmpty()) {
             return true;
         }
@@ -406,12 +475,22 @@ public class LavaFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
         }
     }
 
-    private static void burn(NonNullList<ItemStack> items, ItemStack inputItemStack, ItemStack result) {
+    private static void burn(NonNullList<ItemStack> items, ItemStack inputItemStack, ItemStack result,
+            boolean doubleOutput) {
         ItemStack resultItemStack = items.get(SLOT_RESULT);
         if (resultItemStack.isEmpty()) {
             items.set(SLOT_RESULT, result.copy());
         } else {
             resultItemStack.grow(result.getCount());
+        }
+
+        if (doubleOutput) {
+            ItemStack bonusStack = items.get(SLOT_BONUS_RESULT);
+            if (bonusStack.isEmpty()) {
+                items.set(SLOT_BONUS_RESULT, result.copy());
+            } else {
+                bonusStack.grow(result.getCount());
+            }
         }
 
         if (inputItemStack.is(Items.WET_SPONGE) && !items.get(SLOT_FUEL).isEmpty() && items.get(SLOT_FUEL).is(Items.BUCKET)) {

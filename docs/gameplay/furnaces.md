@@ -11,6 +11,11 @@ The matching crushing machines are documented in
 [Lava-Infused Crushers](crushers.md); they use the same tier step and fuel
 semantics with their own separate configuration options.
 
+Each furnace also gained a **bonus output slot** next to its result slot and a
+special interaction with **Lava-Infused Coal** fuel — a longer-burning fuel that
+adds 25 percentage points of speed and can duplicate output. Both are documented
+in [Ores and Lava-Infused Coal](ores.md#lava-infused-coal-fuel).
+
 | Tier | Block and item id | Block class | Default speed |
 | --- | --- | --- | --- |
 | Lava-Infused Furnace | `lavainfused:lava_infused_furnace` | `LavaFurnaceBlock` | 150% |
@@ -116,8 +121,8 @@ pure logic, so it is covered by unit tests without bootstrapping Minecraft:
 Fuel is charged only when all of the following hold:
 
 1. The input slot holds an item that a smelting recipe accepts.
-2. The result slot can accept the output (empty, matching item, and room in the
-   stack).
+2. **Both** the result slot and the bonus output slot can accept the output
+   (each either empty, holding a matching item, and with room in the stack).
 
 Otherwise the furnace pauses. When the output is blocked, **stored fuel and
 partial progress are preserved**; when the input is missing or changed, stored
@@ -125,10 +130,13 @@ fuel is preserved while partial progress is reset.
 
 | Situation | Fuel and progress behaviour |
 | --- | --- |
-| Valid recipe, output has room | Fuel is consumed and progress advances by the speed percentage |
+| Valid recipe, both output slots have room | Fuel is consumed and progress advances by the speed percentage |
 | No smelting recipe for the input | Fuel stops; partial progress is cleared, stored fuel is kept |
-| Output slot is full or blocked | Fuel stops; progress and fuel are preserved |
+| Either output slot is full or blocked | Fuel stops; progress and fuel are preserved |
 | Input runs out mid-recipe | Fuel stops; partial progress is cleared, stored fuel is kept |
+
+A full or incompatible **bonus output slot** therefore pauses the furnace exactly
+like a full result slot, so bonus output is never lost and no fuel is wasted.
 
 Changing or removing the input slot resets partial progress while keeping any
 stored fuel. Progress and fuel are saved in the block entity NBT, so an unloaded
@@ -186,11 +194,37 @@ vanilla furnace, so faster tiers smelt more items from the same fuel:
 The in-game numbers depend on the recipe's cook time; the table above uses the
 vanilla 200-tick (10 s) furnace recipe.
 
+### Lava-Infused Coal bonus
+
+Lava-Infused Coal burns for 2400 ticks in a vanilla furnace and for 3200 ticks in
+a Lava-Infused furnace. While that charge burns, the furnace adds **25 percentage
+points** to its configured speed (clamped at 400%) and rolls a **10% chance per
+finished item** to place an extra copy of the result into the bonus output slot.
+
+| Tier | Configured speed | Speed with a Lava-Infused Coal charge burning |
+| --- | --- | --- |
+| Lava-Infused Furnace | 150% | 175% |
+| Iron Lava-Infused Furnace | 175% | 200% |
+| Gold Lava-Infused Furnace | 200% | 225% |
+| Diamond Lava-Infused Furnace | 225% | 250% |
+
+With fuel adjustment on, the 3200 burn ticks are worth 16 smelted items at any
+tier. The pure arithmetic lives in `com.skylark193.lavainfused.fuel.LavaCoalBonus`
+and the charge state is saved in the block entity NBT (`lava_coal_fuel`), so a
+reloaded furnace keeps the bonus for the remainder of the charge. See
+[Lava-Infused Coal fuel](ores.md#lava-infused-coal-fuel) for the full fuel rules.
+
 ## Furnace GUI
 
 `com.skylark193.lavainfused.client.screen.LavaFurnaceScreen` extends the vanilla
 furnace screen and reuses the vanilla furnace texture, slot layout, and recipe
-book. The only addition is an info button and fly-out panel.
+book. On top of the vanilla layout the screen adds a bonus output slot and an info
+button with a fly-out panel.
+
+The **bonus output slot** is drawn at (134, 35) — directly to the right of the
+result slot at (116, 35) — with the vanilla `container/slot` sprite. It is
+registered by `LavaFurnaceMenu` as a `FurnaceResultSlot` and only ever receives
+items from the Lava-Infused Coal bonus.
 
 - An **`i` button** sits in the top-right corner of the GUI. Its label comes
   from the translation key `gui.lavainfused.furnace.info_button`, and its
@@ -207,15 +241,18 @@ The panel shows, updated live:
 | --- | --- |
 | Tier name | For example *Diamond Lava-Infused Furnace* |
 | Status | `Smelting`, `Paused (fuel stored)`, or `Idle` |
-| Speed | The tier's configured speed percentage |
+| Speed | The tier's effective speed percentage, including the Lava-Infused Coal bonus |
+| Lava-Infused Coal bonus | `On` while a Lava-Infused Coal charge burns, `Off` otherwise |
 | Fuel adjustment | `On` or `Off` |
 | Progress | Current smelt progress as a whole percentage |
 | Time per item | Real time to smelt one item at the current speed |
 | Items left in fuel | How many more items the stored fuel can smelt |
 | Fuel | Remaining / total fuel duration in seconds |
 
-"Paused (fuel stored)" means the furnace still has fuel burnt into it but is not
-consuming it — the input slot is empty or the output slot is blocked.
+The speed line and the time-per-item line both reflect the boosted speed, so they
+change the moment a Lava-Infused Coal charge starts burning. "Paused (fuel
+stored)" means the furnace still has fuel burnt into it but is not consuming it —
+the input slot is empty or one of the output slots is blocked.
 
 ## JEI integration
 
@@ -230,6 +267,10 @@ works fine without JEI installed.
   listing every smelting fuel sorted by burn time. Each entry shows the live
   burn duration and the number of items it smelts at that tier's current speed
   and fuel-adjustment setting, so the numbers update when you edit the config.
+- **Lava-Infused Coal entries.** Lava-Infused Coal appears in every tier's fuel
+  category with the boosted numbers it gets in a modded machine — 3200 burn ticks
+  and the +25 percentage point speed — and its tooltip adds the bonus line
+  *Lava-Infused Coal bonus: +25% speed, 10% double output*.
 - **Clickable furnace icons.** In the furnace GUI, two GUI-relative rectangles
   are registered as clickable areas: the progress arrow (78,32 28x23) opens all
   smelting recipes, and the flame icon (56,36 14x14) opens that tier's fuel
@@ -248,7 +289,9 @@ receive them (in singleplayer the integrated server already provides them).
 Looking at any of the four furnaces adds these lines to the Jade overlay:
 
 - Status (`Smelting`, `Paused (fuel stored)`, or `Idle`)
-- Configured speed percentage
+- Effective speed percentage (boosted while a Lava-Infused Coal charge burns)
+- Lava-Infused Coal bonus line — *Lava-Infused Coal bonus: +25% speed, 10% double
+  output* — shown only while the bonus is active
 - Fuel adjustment `On` / `Off`
 - Smelting progress percentage
 - Items left in fuel
@@ -283,6 +326,8 @@ for how the assets are produced and regenerated.
 
 - [Lava-Infused Crushers](crushers.md) — the four matching crushing tiers, with
   the same tier step, fuel semantics, and GUI info panel.
+- [Ores and Lava-Infused Coal](ores.md) — the ores these furnaces smelt and the
+  Lava-Infused Coal fuel that boosts speed and duplicates output.
 - [Raw-Ore Dusts](dusts.md) — the dust-to-ingot smelting recipes these furnaces
   run for dusts produced by the crushers.
 - [Blocks and Items](blocks.md) — the four Lava-Infused stone-type blocks and

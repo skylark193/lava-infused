@@ -33,6 +33,7 @@ public final class LavaFurnaceJadeClientProvider implements IBlockComponentProvi
         int fuelRemainingTenths = data.getIntOr(LavaFurnaceJadeServerData.KEY_FUEL_REMAINING_TENTHS, 0);
         int fuelTotalTenths = data.getIntOr(LavaFurnaceJadeServerData.KEY_FUEL_TOTAL_TENTHS, 0);
         int progressPermille = data.getIntOr(LavaFurnaceJadeServerData.KEY_PROGRESS_PERMILLE, 0);
+        boolean lavaCoalBonus = data.getBooleanOr(LavaFurnaceJadeServerData.KEY_LAVA_COAL_BONUS, false);
 
         Component status = Component.translatable(active
                 ? "tooltip.lavainfused.jade.status.smelting"
@@ -42,6 +43,9 @@ public final class LavaFurnaceJadeClientProvider implements IBlockComponentProvi
 
         tooltip.add(Component.translatable("tooltip.lavainfused.jade.status", status));
         tooltip.add(Component.translatable("tooltip.lavainfused.jade.speed", speedPercent));
+        if (lavaCoalBonus) {
+            tooltip.add(Component.translatable("tooltip.lavainfused.jade.lava_coal_bonus"));
+        }
         tooltip.add(Component.translatable("tooltip.lavainfused.jade.fuel_adjustment",
                 Component.translatable(fuelAdjustment
                         ? "tooltip.lavainfused.jade.on"

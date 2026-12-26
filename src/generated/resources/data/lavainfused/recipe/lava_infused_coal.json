@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "ingredient": "lavainfused:lava_infused_coal_ore",
+  "result": {
+    "id": "lavainfused:lava_infused_coal"
+  }
+}
