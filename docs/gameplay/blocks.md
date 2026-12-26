@@ -3,9 +3,11 @@
 Lava-Infused adds four glowing stone-type blocks, each with a matching block
 item. All ids live in the `lavainfused` namespace.
 
-The mod also adds four tiered furnaces crafted from the cobbled blocks below.
-See [Lava-Infused Furnaces](furnaces.md) for their tiers, recipes, speed and
-fuel configuration, GUI info panel, and JEI/Jade integration.
+The mod also adds four tiered **furnaces** crafted from the cobbled blocks below
+and four tiered **crushers** crafted from the smooth blocks. See
+[Lava-Infused Furnaces](furnaces.md) and
+[Lava-Infused Crushers](crushers.md) for their tiers, recipes, speed and fuel
+configuration, and GUI info panels.
 
 | Block | Block and item id | Block class | Shape |
 | --- | --- | --- | --- |
@@ -15,8 +17,11 @@ fuel configuration, GUI info panel, and JEI/Jade integration.
 | Lava-Infused Cobbled Deepslate | `lavainfused:lava_infused_cobbled_deepslate` | `Block` | Cube |
 
 The four furnace blocks (`lavainfused:lava_infused_furnace` and its iron, gold,
-and diamond upgrades) use `LavaFurnaceBlock` and are documented separately in
-[Lava-Infused Furnaces](furnaces.md).
+and diamond upgrades) use `LavaFurnaceBlock`, and the four crusher blocks
+(`lavainfused:lava_infused_crusher` and its upgrades) use `LavaCrusherBlock`.
+Both are documented separately in
+[Lava-Infused Furnaces](furnaces.md) and
+[Lava-Infused Crushers](crushers.md).
 
 ## Shared properties
 
@@ -63,6 +68,10 @@ the `blocks` recipe-book category, and are unlocked by having the cobbled input.
 Any of these furnaces smelts them faster than a vanilla furnace — see
 [Lava-Infused Furnaces](furnaces.md).
 
+Lava-Infused also injects `minecraft:smelting` recipes turning detected raw-ore
+dusts into ingots at datapack load; those are added at runtime, not by datagen,
+and are described in [Raw-Ore Dusts](dusts.md).
+
 ## Deepslate orientation
 
 `lavainfused:lava_infused_deepslate` is a `RotatedPillarBlock` with the
@@ -75,7 +84,9 @@ other three blocks are plain cubes.
 
 All four items appear in the **Lava-Infused** creative tab, defined in
 `com.skylark193.lavainfused.creative.ModCreativeTabs` (`lavainfused:lava_infused`).
-The tab icon is Lava-Infused Stone.
+The tab icon is Lava-Infused Stone. The tab also holds the furnace and crusher
+blocks and their items, plus any raw-ore dust items generated at runtime by
+`DustCatalog` (see [Raw-Ore Dusts](dusts.md)).
 
 ## Animated textures
 
@@ -94,5 +105,9 @@ how the assets are produced and regenerated.
 
 ## Next steps
 
+- [Lava-Infused Furnaces](furnaces.md) covers the smelting tiers crafted from
+  the cobbled blocks.
+- [Lava-Infused Crushers](crushers.md) covers the crushing tiers crafted from
+  the smooth blocks.
 - [World Generation](world-generation.md) covers how these blocks generate in
   existing and new chunks.

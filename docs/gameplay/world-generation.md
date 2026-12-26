@@ -118,3 +118,10 @@ To generate Lava-Infused blocks in an existing world:
 
 Newly created chunks receive their veins from worldgen regardless of these
 settings.
+
+## See also
+
+- [Blocks and Items](blocks.md) — the four blocks generated here and what they
+  craft into.
+- [Lava-Infused Crushers](crushers.md) — how the stone and deepslate forms craft
+  into the crushing tiers.

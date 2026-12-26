@@ -16,7 +16,7 @@ as optional dependencies in the mod metadata:
 
 | Mod | Mod id | Version range | Side | What it adds |
 | --- | --- | --- | --- | --- |
-| [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) | `jei` | 29.0.0 or newer | Client | Crafting-station catalysts for the vanilla smelting category, plus a per-tier fuel category showing live burn duration and smelted item counts |
+| [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) | `jei` | 29.0.0 or newer | Client | Crafting-station catalysts for the vanilla smelting category, plus a per-furnace-tier fuel category showing live burn duration and smelted item counts |
 | [Jade](https://www.curseforge.com/minecraft/mc-mods/jade) | `jade` | 26.0.0 or newer | Client | Live furnace status, speed, fuel-adjustment, progress, and fuel read-outs in the Jade overlay |
 
 Both are optional dependencies declared client-side, so a dedicated server can
@@ -24,7 +24,17 @@ run Lava-Infused without either mod installed. JEI is purely client-side. Jade's
 overlay is client-side, but its live furnace read-outs use Jade's server data
 channel; installing Jade on a dedicated server enables those extra stats for
 connected players. Installing Lava-Infused without either mod is fully
-supported; only the extra read-outs are missing.
+supported; only the extra read-outs are missing. Both integrations cover the
+[Lava-Infused Furnaces](../gameplay/furnaces.md); the crushers work without
+either mod.
+
+## Other mods
+
+No other mod is required, but Lava-Infused plays well with ore mods. At startup
+it scans the item registry for raw ores with a matching ingot, reuses another
+mod's dust when one exists, and otherwise generates a tinted dust item plus a
+dust-to-ingot smelting recipe, so modded raw ores become crushable and
+smeltable automatically. See [Raw-Ore Dusts](../gameplay/dusts.md).
 
 ## Install the mod
 

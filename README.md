@@ -23,11 +23,21 @@ iron, gold, and diamond — that smelt faster than a vanilla furnace (150%, 175%
 live, every furnace shows a live info panel in its GUI, and optional JEI and Jade
 integrations surface fuel and status details.
 
+Crafted from the smooth blocks are four matching tiered **Lava-Infused
+Crushers** with the same tier step and their own configuration options. They turn
+raw ores into two raw-ore dusts per ore. Lava-Infused also detects every raw ore
+with a matching ingot — including raw ores added by other mods — reuses an
+existing mod's dust when one exists, and otherwise generates a tinted dust item
+with `c:dusts` tags plus a dust-to-ingot smelting recipe, so crushed ores are
+always worth smelting.
+
 ## Quick links
 
 - **Documentation:** <https://skylark193.github.io/lava-infused/>
 - **Blocks and items:** <https://skylark193.github.io/lava-infused/gameplay/blocks/>
 - **Lava-Infused furnaces:** <https://skylark193.github.io/lava-infused/gameplay/furnaces/>
+- **Lava-Infused crushers:** <https://skylark193.github.io/lava-infused/gameplay/crushers/>
+- **Raw-ore dusts:** <https://skylark193.github.io/lava-infused/gameplay/dusts/>
 - **World generation:** <https://skylark193.github.io/lava-infused/gameplay/world-generation/>
 - **Releases (download the mod JAR):** <https://github.com/skylark193/lava-infused/releases/latest>
 - **Issue tracker:** <https://github.com/skylark193/lava-infused/issues>
@@ -52,8 +62,10 @@ installed to send those stats to players.
 
 | Mod | Mod id | Version range | Side | Adds |
 | --- | --- | --- | --- | --- |
-| JEI | `jei` | 29.0.0 or newer | Client | Smelting catalysts plus per-tier fuel categories with live burn duration and smelt counts |
+| JEI | `jei` | 29.0.0 or newer | Client | Smelting catalysts plus per-tier furnace fuel categories with live burn duration and smelt counts |
 | Jade | `jade` | 26.0.0 or newer | Client | Live furnace status, speed, fuel adjustment, progress, and fuel read-outs |
+
+Both integrations cover the furnaces; the crushers need neither.
 
 ## Installation
 
@@ -85,18 +97,20 @@ Build outputs land in `build/libs/`:
 
 `./gradlew runData` writes blockstates, models, tags, loot tables, recipes,
 worldgen JSON, and translations into `src/generated/resources/`, which is on the
-main resource path and committed. Never hand-edit those files.
+main resource path and committed. Never hand-edit those files. Raw-ore dust
+items, their item definitions and tags, and their smelting recipes are generated
+at runtime instead and never appear there.
 
 ### Textures
 
-`tools/lava_vein_textures.py` (Python standard library only) generates 21
-animated lava-vein textures from the base textures in `tools/textures/base/`:
-five Lava-Infused block textures and 16 furnace textures (four tiers x front,
-lit front, side, and top).
+`tools/lava_vein_textures.py` (Python standard library only) generates 38
+textures from the base textures in `tools/textures/base/`: five Lava-Infused
+block textures, 16 furnace textures, 16 crusher textures (four tiers x front,
+lit front, side, and top), and the grayscale generic dust icon.
 
 ```bash
 python3 tools/lava_vein_textures.py --help      # subcommand reference
-python3 tools/lava_vein_textures.py build       # regenerate all block textures
+python3 tools/lava_vein_textures.py build       # regenerate every committed texture
 python3 tools/lava_vein_textures.py self-test   # tiling, loop, and coverage checks
 ```
 

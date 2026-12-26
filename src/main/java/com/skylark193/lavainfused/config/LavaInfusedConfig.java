@@ -1,5 +1,7 @@
 package com.skylark193.lavainfused.config;
 
+import com.skylark193.lavainfused.crusher.LavaCrusherMath;
+import com.skylark193.lavainfused.crusher.LavaCrusherTier;
 import com.skylark193.lavainfused.furnace.LavaFurnaceMath;
 import com.skylark193.lavainfused.furnace.LavaFurnaceTier;
 
@@ -10,8 +12,9 @@ import net.neoforged.neoforge.common.ModConfigSpec;
  *
  * <p>All retroactive generation options default to {@code false}. A type of
  * retroactive generation only runs when both the master toggle and that
- * type's toggle are enabled. Furnace speeds default to 150/175/200/225% and
- * are read live every tick, in the GUI, and by JEI/Jade integrations.</p>
+ * type's toggle are enabled. Furnace and crusher speeds default to
+ * 150/175/200/225% and are read live every tick, in the GUI, and by optional
+ * compat integrations.</p>
  */
 public final class LavaInfusedConfig {
     /** Prefix for configuration translation keys. */
@@ -45,6 +48,24 @@ public final class LavaInfusedConfig {
      * number of items per fuel as a vanilla furnace.
      */
     public static final ModConfigSpec.BooleanValue FURNACE_FUEL_ADJUSTMENT;
+
+    /** Base Lava-Infused Crusher crushing speed percentage. */
+    public static final ModConfigSpec.IntValue CRUSHER_BASE_SPEED;
+
+    /** Iron Lava-Infused Crusher crushing speed percentage. */
+    public static final ModConfigSpec.IntValue CRUSHER_IRON_SPEED;
+
+    /** Gold Lava-Infused Crusher crushing speed percentage. */
+    public static final ModConfigSpec.IntValue CRUSHER_GOLD_SPEED;
+
+    /** Diamond Lava-Infused Crusher crushing speed percentage. */
+    public static final ModConfigSpec.IntValue CRUSHER_DIAMOND_SPEED;
+
+    /**
+     * When enabled, fuel burn time is adjusted so every crusher tier crushes
+     * the same number of raw ores per fuel as a baseline crusher.
+     */
+    public static final ModConfigSpec.BooleanValue CRUSHER_FUEL_ADJUSTMENT;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -97,6 +118,36 @@ public final class LavaInfusedConfig {
                 .translation(TRANSLATION_PREFIX + "furnace_fuel_adjustment")
                 .define("furnaceFuelAdjustment", true);
 
+        CRUSHER_BASE_SPEED = builder
+                .comment("Crushing speed of the Lava-Infused Crusher as a percentage of the baseline crushing cycle.",
+                        "Range: 100-400. Default: 150.")
+                .translation(LavaCrusherTier.BASE.configTranslationKey())
+                .defineInRange(LavaCrusherTier.BASE.configPath(), LavaCrusherTier.BASE.defaultSpeedPercent(), 100, 400);
+
+        CRUSHER_IRON_SPEED = builder
+                .comment("Crushing speed of the Iron Lava-Infused Crusher as a percentage of the baseline crushing cycle.",
+                        "Range: 100-400. Default: 175.")
+                .translation(LavaCrusherTier.IRON.configTranslationKey())
+                .defineInRange(LavaCrusherTier.IRON.configPath(), LavaCrusherTier.IRON.defaultSpeedPercent(), 100, 400);
+
+        CRUSHER_GOLD_SPEED = builder
+                .comment("Crushing speed of the Gold Lava-Infused Crusher as a percentage of the baseline crushing cycle.",
+                        "Range: 100-400. Default: 200.")
+                .translation(LavaCrusherTier.GOLD.configTranslationKey())
+                .defineInRange(LavaCrusherTier.GOLD.configPath(), LavaCrusherTier.GOLD.defaultSpeedPercent(), 100, 400);
+
+        CRUSHER_DIAMOND_SPEED = builder
+                .comment("Crushing speed of the Diamond Lava-Infused Crusher as a percentage of the baseline crushing cycle.",
+                        "Range: 100-400. Default: 225.")
+                .translation(LavaCrusherTier.DIAMOND.configTranslationKey())
+                .defineInRange(LavaCrusherTier.DIAMOND.configPath(), LavaCrusherTier.DIAMOND.defaultSpeedPercent(), 100, 400);
+
+        CRUSHER_FUEL_ADJUSTMENT = builder
+                .comment("Adjusts fuel burn time for crusher speed so every tier crushes the same number of raw ores per fuel.",
+                        "When disabled, faster tiers crush more raw ores from the same fuel.")
+                .translation(TRANSLATION_PREFIX + "crusher_fuel_adjustment")
+                .define("crusherFuelAdjustment", true);
+
         SPEC = builder.build();
     }
 
@@ -138,5 +189,21 @@ public final class LavaInfusedConfig {
     /** Returns whether fuel burn time is currently adjusted for furnace speed. */
     public static boolean isFurnaceFuelAdjustmentEnabled() {
         return FURNACE_FUEL_ADJUSTMENT.get();
+    }
+
+    /** Returns this crusher tier's configured crushing speed as a clamped percentage. */
+    public static int getCrusherSpeedPercent(LavaCrusherTier tier) {
+        int configured = switch (tier) {
+            case BASE -> CRUSHER_BASE_SPEED.get();
+            case IRON -> CRUSHER_IRON_SPEED.get();
+            case GOLD -> CRUSHER_GOLD_SPEED.get();
+            case DIAMOND -> CRUSHER_DIAMOND_SPEED.get();
+        };
+        return LavaCrusherMath.clampSpeedPercent(configured);
+    }
+
+    /** Returns whether fuel burn time is currently adjusted for crusher speed. */
+    public static boolean isCrusherFuelAdjustmentEnabled() {
+        return CRUSHER_FUEL_ADJUSTMENT.get();
     }
 }

@@ -1,6 +1,7 @@
 package com.skylark193.lavainfused.creative;
 
 import com.skylark193.lavainfused.LavaInfused;
+import com.skylark193.lavainfused.dust.DustCatalog;
 import com.skylark193.lavainfused.item.ModItems;
 
 import net.minecraft.core.registries.Registries;
@@ -34,6 +35,13 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.IRON_LAVA_INFUSED_FURNACE.get());
                         output.accept(ModItems.GOLD_LAVA_INFUSED_FURNACE.get());
                         output.accept(ModItems.DIAMOND_LAVA_INFUSED_FURNACE.get());
+                        output.accept(ModItems.LAVA_INFUSED_CRUSHER.get());
+                        output.accept(ModItems.IRON_LAVA_INFUSED_CRUSHER.get());
+                        output.accept(ModItems.GOLD_LAVA_INFUSED_CRUSHER.get());
+                        output.accept(ModItems.DIAMOND_LAVA_INFUSED_CRUSHER.get());
+                        for (DustCatalog.DustEntry entry : DustCatalog.generatedEntries()) {
+                            output.accept(entry.dustItem());
+                        }
                     })
                     .build());
 

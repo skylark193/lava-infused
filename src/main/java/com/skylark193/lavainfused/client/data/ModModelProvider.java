@@ -1,13 +1,22 @@
 package com.skylark193.lavainfused.client.data;
 
+import java.util.stream.Stream;
+
 import com.skylark193.lavainfused.LavaInfused;
 import com.skylark193.lavainfused.block.ModBlocks;
+import com.skylark193.lavainfused.dust.DustCatalog;
 
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.ModelProvider;
+import net.minecraft.client.data.models.model.ModelTemplates;
+import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.data.models.model.TexturedModel;
+import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.core.Holder;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
 
 /**
  * Blockstate and model generation for Lava-Infused blocks.
@@ -36,5 +45,31 @@ public final class ModModelProvider extends ModelProvider {
                 ModBlocks.GOLD_LAVA_INFUSED_FURNACE.get(), TexturedModel.ORIENTABLE_ONLY_TOP);
         blockModels.createFurnace(
                 ModBlocks.DIAMOND_LAVA_INFUSED_FURNACE.get(), TexturedModel.ORIENTABLE_ONLY_TOP);
+        blockModels.createFurnace(
+                ModBlocks.LAVA_INFUSED_CRUSHER.get(), TexturedModel.ORIENTABLE_ONLY_TOP);
+        blockModels.createFurnace(
+                ModBlocks.IRON_LAVA_INFUSED_CRUSHER.get(), TexturedModel.ORIENTABLE_ONLY_TOP);
+        blockModels.createFurnace(
+                ModBlocks.GOLD_LAVA_INFUSED_CRUSHER.get(), TexturedModel.ORIENTABLE_ONLY_TOP);
+        blockModels.createFurnace(
+                ModBlocks.DIAMOND_LAVA_INFUSED_CRUSHER.get(), TexturedModel.ORIENTABLE_ONLY_TOP);
+
+        // Shared base model for dust items generated at runtime by DustCatalog.
+        ModelTemplates.FLAT_ITEM.create(
+                Identifier.fromNamespaceAndPath(LavaInfused.MODID, "item/generic_dust"),
+                TextureMapping.layer0(new Material(
+                        Identifier.fromNamespaceAndPath(LavaInfused.MODID, "item/generic_dust"))),
+                itemModels.modelOutput);
+    }
+
+    /**
+     * Excludes runtime-generated dust items so item definition validation does
+     * not require hand-written item definitions for them; DynamicDustPack emits
+     * their definitions instead.
+     */
+    @Override
+    protected Stream<? extends Holder<Item>> getKnownItems() {
+        return super.getKnownItems()
+                .filter(holder -> !DustCatalog.isGeneratedDust(holder.value()));
     }
 }
