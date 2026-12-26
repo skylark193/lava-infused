@@ -53,6 +53,8 @@ nav:
   - Gameplay:
       - Blocks and Items: gameplay/blocks.md
       - Lava-Infused Furnaces: gameplay/furnaces.md
+      - Lava-Infused Crushers: gameplay/crushers.md
+      - Raw-Ore Dusts: gameplay/dusts.md
       - World Generation: gameplay/world-generation.md
   - Project:
       - Architecture: project/architecture.md

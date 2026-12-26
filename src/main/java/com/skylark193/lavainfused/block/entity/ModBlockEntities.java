@@ -24,5 +24,13 @@ public final class ModBlockEntities {
                     ModBlocks.GOLD_LAVA_INFUSED_FURNACE.get(),
                     ModBlocks.DIAMOND_LAVA_INFUSED_FURNACE.get()));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LavaCrusherBlockEntity>> LAVA_CRUSHER =
+            BLOCK_ENTITIES.register("lava_crusher", () -> new BlockEntityType<>(
+                    LavaCrusherBlockEntity::new,
+                    ModBlocks.LAVA_INFUSED_CRUSHER.get(),
+                    ModBlocks.IRON_LAVA_INFUSED_CRUSHER.get(),
+                    ModBlocks.GOLD_LAVA_INFUSED_CRUSHER.get(),
+                    ModBlocks.DIAMOND_LAVA_INFUSED_CRUSHER.get()));
+
     private ModBlockEntities() {}
 }

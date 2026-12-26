@@ -1,6 +1,7 @@
 package com.skylark193.lavainfused.block;
 
 import com.skylark193.lavainfused.LavaInfused;
+import com.skylark193.lavainfused.crusher.LavaCrusherTier;
 import com.skylark193.lavainfused.furnace.LavaFurnaceTier;
 
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
@@ -55,6 +56,14 @@ public final class ModBlocks {
 
     public static final DeferredBlock<LavaFurnaceBlock> DIAMOND_LAVA_INFUSED_FURNACE = registerFurnace(LavaFurnaceTier.DIAMOND);
 
+    public static final DeferredBlock<LavaCrusherBlock> LAVA_INFUSED_CRUSHER = registerCrusher(LavaCrusherTier.BASE);
+
+    public static final DeferredBlock<LavaCrusherBlock> IRON_LAVA_INFUSED_CRUSHER = registerCrusher(LavaCrusherTier.IRON);
+
+    public static final DeferredBlock<LavaCrusherBlock> GOLD_LAVA_INFUSED_CRUSHER = registerCrusher(LavaCrusherTier.GOLD);
+
+    public static final DeferredBlock<LavaCrusherBlock> DIAMOND_LAVA_INFUSED_CRUSHER = registerCrusher(LavaCrusherTier.DIAMOND);
+
     private ModBlocks() {}
 
     /** Returns the registered furnace block for the given tier. */
@@ -71,6 +80,23 @@ public final class ModBlocks {
         return BLOCKS.registerBlock(
                 tier.id(),
                 properties -> new LavaFurnaceBlock(tier, properties),
+                ModBlocks::furnaceProperties);
+    }
+
+    /** Returns the registered crusher block for the given tier. */
+    public static DeferredBlock<LavaCrusherBlock> crusher(LavaCrusherTier tier) {
+        return switch (tier) {
+            case BASE -> LAVA_INFUSED_CRUSHER;
+            case IRON -> IRON_LAVA_INFUSED_CRUSHER;
+            case GOLD -> GOLD_LAVA_INFUSED_CRUSHER;
+            case DIAMOND -> DIAMOND_LAVA_INFUSED_CRUSHER;
+        };
+    }
+
+    private static DeferredBlock<LavaCrusherBlock> registerCrusher(LavaCrusherTier tier) {
+        return BLOCKS.registerBlock(
+                tier.id(),
+                properties -> new LavaCrusherBlock(tier, properties),
                 ModBlocks::furnaceProperties);
     }
 

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:diamond_block",
+    "C": "lavainfused:gold_lava_infused_crusher"
+  },
+  "pattern": [
+    "BBB",
+    "BCB",
+    "BBB"
+  ],
+  "result": {
+    "id": "lavainfused:diamond_lava_infused_crusher"
+  }
+}

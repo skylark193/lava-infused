@@ -8,10 +8,14 @@ import com.skylark193.lavainfused.block.entity.ModBlockEntities;
 import com.skylark193.lavainfused.config.LavaInfusedConfig;
 import com.skylark193.lavainfused.creative.ModCreativeTabs;
 import com.skylark193.lavainfused.data.DataGenerators;
+import com.skylark193.lavainfused.dust.DustRecipeInjector;
+import com.skylark193.lavainfused.dust.DustRegistry;
+import com.skylark193.lavainfused.dust.DynamicDustPack;
 import com.skylark193.lavainfused.inventory.ModMenus;
 import com.skylark193.lavainfused.item.ModItems;
 import com.skylark193.lavainfused.world.RetroactiveGeneration;
 
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -41,11 +45,16 @@ public final class LavaInfused {
         ModMenus.MENUS.register(modEventBus);
         ModCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
 
+        // Runs last so dusts from every other mod are already in the item registry.
+        modEventBus.addListener(EventPriority.LOWEST, DustRegistry::onRegister);
+        modEventBus.addListener(DynamicDustPack::onAddPackFinders);
+
         modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, LavaInfusedConfig.SPEC);
 
         modEventBus.addListener(DataGenerators::gatherClientData);
         modEventBus.addListener(DataGenerators::gatherServerData);
 
+        NeoForge.EVENT_BUS.addListener(DustRecipeInjector::onModifyRecipeJsons);
         NeoForge.EVENT_BUS.addListener(RetroactiveGeneration::onChunkLoad);
         NeoForge.EVENT_BUS.addListener(RetroactiveGeneration::onServerTick);
         NeoForge.EVENT_BUS.addListener(RetroactiveGeneration::onServerStopping);

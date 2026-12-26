@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "lavainfused:block/diamond_lava_infused_crusher_front",
+    "side": "lavainfused:block/diamond_lava_infused_crusher_side",
+    "top": "lavainfused:block/diamond_lava_infused_crusher_top"
+  }
+}

@@ -18,7 +18,7 @@ import struct
 import zlib
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable, Sequence
+from typing import Callable, Iterable, Sequence
 
 RGBA = tuple[int, int, int, int]
 Mask = tuple[bool, ...]  # row-major alpha mask for a square texture
@@ -734,6 +734,389 @@ for _tier in _FURNACE_PALETTES:
 
 
 # ---------------------------------------------------------------------------
+# Crusher tier bases: stone base for the base tier, block-like metal bases
+# for the upgrades, with a front crushing mouth, cog side, and animated
+# blender-style impeller top.
+# ---------------------------------------------------------------------------
+
+_CRUSHER_TIERS = ("base", "iron", "gold", "diamond")
+_CRUSHER_FACES = ("front", "front_on", "side", "top")
+
+
+def _block_texture_base(style: str, size: int = 16) -> list[list[RGBA]]:
+    """Procedural block-of-metal base (iron, gold, or diamond styling)."""
+    if style not in ("iron", "gold", "diamond"):
+        raise ValueError(f"unknown block texture style: {style}")
+    palette = _FURNACE_PALETTES[style]
+    shadow, dark, mid, light, highlight, trim = palette
+    seed = 8100 + ("iron", "gold", "diamond").index(style) * 37
+    rows: list[list[RGBA]] = []
+    for y in range(size):
+        row: list[RGBA] = []
+        for x in range(size):
+            edge = min(x, y, size - 1 - x, size - 1 - y)
+            fine = rand01(x, y, seed, 3)
+            macro = periodic_value_noise(x, y, size, 4, 4, seed)
+            if style == "iron":
+                # Brushed diagonal sheen.
+                diag = 0.5 + 0.5 * math.sin(TAU * ((x + 0.5 * y) / size) * 2.0)
+                t = 0.34 * macro + 0.36 * diag + 0.30 * fine
+            elif style == "gold":
+                # Warm diagonal shine bands.
+                diag = 0.5 + 0.5 * math.sin(TAU * ((x - y) / size) * 2.0)
+                band = periodic_value_noise(x, y, size, 8, 2, seed + 7)
+                t = 0.34 * macro + 0.30 * diag + 0.20 * band + 0.16 * fine
+            else:
+                # Faceted cyan panels with diagonal reflections.
+                facet = 1.0 if ((x // 4) + (y // 4)) % 2 == 0 else 0.0
+                diag = 0.5 + 0.5 * math.sin(TAU * ((x + y) / size) * 3.0)
+                t = 0.28 * macro + 0.24 * diag + 0.36 * facet + 0.12 * fine
+            if edge == 0:
+                if x == 0 or y == 0:
+                    c = mix3(light, highlight, 0.45)
+                else:
+                    c = mix3(shadow, dark, 0.60)
+            elif edge == 1:
+                if x == 1 or y == 1:
+                    t = 0.72 + 0.20 * t
+                else:
+                    t = 0.22 + 0.16 * t
+                c = _furnace_color(palette, t)
+            else:
+                c = _furnace_color(palette, 0.20 + 0.55 * t)
+            row.append((c[0], c[1], c[2], 255))
+        rows.append(row)
+    return rows
+
+
+def _stone_crusher_body(size: int = 16) -> list[list[RGBA]]:
+    """Stone base texture with a forged casing border for the base crusher."""
+    rows = make_stone_base(size=size, seed=7603)
+    shadow, dark, _mid, light, highlight, _trim = _FURNACE_PALETTES["base"]
+    for y in range(size):
+        for x in range(size):
+            edge = min(x, y, size - 1 - x, size - 1 - y)
+            if edge == 0:
+                c = (
+                    mix3(light, highlight, 0.35)
+                    if (x == 0 or y == 0)
+                    else mix3(shadow, dark, 0.60)
+                )
+                rows[y][x] = (c[0], c[1], c[2], 255)
+            elif edge == 1:
+                base = rows[y][x][:3]
+                c = mix3(base, shadow if (x == 1 or y == 1) else dark, 0.32)
+                rows[y][x] = (c[0], c[1], c[2], 255)
+    return rows
+
+
+def _crusher_body(tier: str, size: int = 16) -> list[list[RGBA]]:
+    if tier == "base":
+        return _stone_crusher_body(size)
+    return _block_texture_base(tier, size)
+
+
+def _draw_crusher_front(
+    rows: list[list[RGBA]],
+    palette: tuple[tuple[int, int, int], ...],
+    lit: bool,
+    seed: int,
+    tier: str,
+) -> None:
+    size = len(rows)
+    shadow, dark, mid, light, highlight, trim = palette
+    # Feed funnel rim and dark throat.
+    for x in range(4, size - 4):
+        if x in (4, size - 5):
+            c = mix3(dark, trim, 0.40)
+        else:
+            c = mix3(mid, light, 0.35)
+        rows[2][x] = (c[0], c[1], c[2], 255)
+    for x in range(4, size - 4):
+        if 6 <= x < size - 6:
+            t = 0.10 + 0.16 * rand01(x, 3, seed, 43)
+            c = mix3((10, 8, 7), (32, 25, 22), t)
+        else:
+            t = 0.16 + 0.18 * rand01(x, 3, seed, 41)
+            c = mix3(shadow, dark, t)
+        rows[3][x] = (c[0], c[1], c[2], 255)
+    # Lower funnel lip.
+    for x in range(3, size - 3):
+        if x in (3, size - 4):
+            c = mix3(dark, trim, 0.42)
+        else:
+            c = mix3(mid, light, 0.28)
+        rows[4][x] = (c[0], c[1], c[2], 255)
+    # Chamber frame.
+    frame = mix3(shadow, dark, 0.55)
+    for x in range(3, size - 3):
+        rows[5][x] = (*frame, 255)
+        rows[10][x] = (*frame, 255)
+    for y in range(5, 11):
+        rows[y][3] = (*frame, 255)
+        rows[y][size - 4] = (*frame, 255)
+    # Interlocking jaw teeth with contiguous molten pools between them.
+    top_teeth = (4, 5, size - 7, size - 6)
+    bottom_teeth = (6, 7, size - 6, size - 5)
+    for y in range(6, 10):
+        for x in range(4, size - 4):
+            if y <= 7:
+                tooth = x in top_teeth
+                root = y == 6
+            else:
+                tooth = x in bottom_teeth
+                root = y == 9
+            if tooth:
+                jitter = rand01(x, y, seed, 47)
+                if lit:
+                    c = mix3(mid, highlight, 0.46 + 0.30 * jitter)
+                    c = mix3(c, (255, 176, 70), 0.18)
+                    if not root:
+                        c = mix3(c, dark, 0.26)
+                else:
+                    c = mix3(dark, light, 0.44 + 0.32 * jitter)
+                    if root and x < size // 2:
+                        c = mix3(c, highlight, 0.38)
+                    elif not root:
+                        c = mix3(c, mid, 0.25)
+                rows[y][x] = (c[0], c[1], c[2], 255)
+            else:
+                if lit:
+                    heat = 0.50 + 0.34 * rand01(x, y, seed, 53)
+                    if y in (7, 8):
+                        heat += 0.10
+                    if x in (4, size - 5):
+                        heat -= 0.12
+                    heat = clamp01(heat)
+                    if heat > 0.72:
+                        c = mix3(
+                            (255, 200, 64),
+                            (255, 252, 214),
+                            (heat - 0.72) / 0.28,
+                        )
+                    else:
+                        c = mix3((136, 30, 8), (255, 140, 28), heat / 0.72)
+                else:
+                    t = 0.10 + 0.16 * rand01(x, y, seed, 59)
+                    c = mix3((12, 10, 9), (44, 36, 32), t)
+                rows[y][x] = (c[0], c[1], c[2], 255)
+    # Discharge slot with grate bars.
+    for y in (11, 12):
+        for x in range(5, size - 5):
+            if x in (6, size - 7) or y == 11:
+                c = mix3(shadow, dark, 0.55)
+            else:
+                c = mix3((10, 8, 7), (34, 27, 24), rand01(x, y, seed, 61))
+                if lit:
+                    c = mix3(c, (190, 74, 16), 0.45)
+            rows[y][x] = (c[0], c[1], c[2], 255)
+    for x in range(4, size - 4):
+        c = mix3(mid, light, 0.30)
+        rows[13][x] = (c[0], c[1], c[2], 255)
+    # Tier accent inlay on the brow above the funnel.
+    for x in range(5, size - 5):
+        c = mix3(trim, highlight, 0.45)
+        rows[1][x] = (c[0], c[1], c[2], 255)
+    if lit:
+        warm = mix3(mid, (255, 160, 52), 0.50)
+        for x in range(4, size - 4):
+            rows[5][x] = (warm[0], warm[1], warm[2], 255)
+        rows[11][4] = (warm[0], warm[1], warm[2], 255)
+        rows[11][size - 5] = (warm[0], warm[1], warm[2], 255)
+
+
+def _draw_crusher_side(
+    rows: list[list[RGBA]],
+    palette: tuple[tuple[int, int, int], ...],
+    seed: int,
+    tier: str,
+) -> None:
+    size = len(rows)
+    shadow, dark, mid, light, highlight, trim = palette
+    cx = cy = (size - 1) / 2.0
+    teeth = 8
+    for y in range(size):
+        for x in range(size):
+            dx, dy = x - cx, y - cy
+            r = math.hypot(dx, dy)
+            if r >= 5.5:
+                continue
+            tooth = math.cos(teeth * math.atan2(dy, dx)) > 0.05
+            outer = 5.0 if tooth else 4.1
+            if r > outer:
+                c = mix3(shadow, dark, 0.55)
+            elif r <= 1.0:
+                t = 0.35 + 0.20 * rand01(x, y, seed, 67)
+                c = mix3(shadow, dark, t)
+            elif r <= 1.9:
+                c = mix3(trim, highlight, 0.55)
+                if dx + dy > 0:
+                    c = mix3(c, shadow, 0.28)
+            else:
+                light_t = clamp01(0.55 - (dx + dy) / 14.0)
+                c = _furnace_color(palette, 0.35 + 0.55 * light_t)
+                if 2.7 <= r <= 3.3:
+                    c = mix3(c, shadow, 0.55)
+                if tier == "base" and r > 4.4:
+                    c = mix3(c, highlight, 0.25)
+            rows[y][x] = (c[0], c[1], c[2], 255)
+    for x, y in ((2, 2), (size - 3, 2), (2, size - 3), (size - 3, size - 3)):
+        rows[y][x] = (*highlight, 255)
+        rows[y + 1][x] = (*mix3(shadow, dark, 0.5), 255)
+
+
+def _crusher_top_body(tier: str, size: int = 16) -> list[list[RGBA]]:
+    rows = _crusher_body(tier, size)
+    shadow, dark, _mid, _light, highlight, _trim = _FURNACE_PALETTES[tier]
+    for x, y in ((2, 2), (size - 3, 2), (2, size - 3), (size - 3, size - 3)):
+        rows[y][x] = (*highlight, 255)
+        rows[y + 1][x] = (*mix3(shadow, dark, 0.5), 255)
+    return rows
+
+
+def _draw_crusher_top(
+    rows: list[list[RGBA]],
+    tier: str,
+    angle: float,
+    seed: int,
+) -> None:
+    size = len(rows)
+    palette = _FURNACE_PALETTES[tier]
+    shadow, dark, mid, light, highlight, trim = palette
+    cx = cy = (size - 1) / 2.0
+    for y in range(size):
+        for x in range(size):
+            dx, dy = x - cx, y - cy
+            r = math.hypot(dx, dy)
+            if r > 5.0:
+                continue
+            if r > 4.4:
+                c = (
+                    mix3(dark, trim, 0.55)
+                    if (dx + dy) < 0
+                    else mix3(shadow, dark, 0.55)
+                )
+            elif r > 3.8:
+                c = mix3(light, highlight, 0.45 if (dx + dy) < 0 else 0.15)
+                if r > 4.15:
+                    c = mix3(c, shadow, 0.35)
+            else:
+                floor_t = clamp01(
+                    0.30
+                    - 0.30 * (dx + dy) / 8.0
+                    + 0.12 * rand01(x, y, seed, 71)
+                )
+                c = mix3((14, 12, 12), mix3(shadow, dark, 0.65), floor_t)
+                theta = math.atan2(dy, dx)
+                u = ((theta - angle + 0.80 * (r / 4.0)) * 2.0 / TAU) % 1.0
+                blade_width = 0.23 + 0.08 * (r / 4.0)
+                if 0.95 < r <= 3.55 and u < blade_width:
+                    edge = u / max(blade_width, 1e-6)
+                    c = mix3(highlight, light, 0.15 + 0.75 * edge)
+                    if r > 3.2:
+                        c = mix3(c, mid, 0.30)
+                    if r < 1.35:
+                        c = mix3(c, mid, 0.35)
+                elif r <= 0.95:
+                    # Recessed dark hub with a bright center pin.
+                    if r <= 0.45:
+                        c = mix3(light, highlight, 0.55)
+                    else:
+                        c = mix3(
+                            trim,
+                            dark,
+                            0.45 + 0.15 * rand01(x, y, seed, 73),
+                        )
+                        if dx + dy > 0:
+                            c = mix3(c, shadow, 0.35)
+            rows[y][x] = (c[0], c[1], c[2], 255)
+
+
+def make_crusher_base(tier: str, face: str, size: int = 16) -> list[list[RGBA]]:
+    """Original procedural crusher texture for one tier and face."""
+    if tier not in _FURNACE_PALETTES:
+        raise ValueError(f"unknown crusher tier: {tier}")
+    if face not in _CRUSHER_FACES:
+        raise ValueError(f"unknown crusher face: {face}")
+    palette = _FURNACE_PALETTES[tier]
+    seed = (
+        7900
+        + _CRUSHER_TIERS.index(tier) * 47
+        + _CRUSHER_FACES.index(face) * 9
+    )
+    if face == "top":
+        rows = _crusher_top_body(tier, size)
+        _draw_crusher_top(rows, tier, 0.0, seed)
+        return rows
+    rows = _crusher_body(tier, size)
+    if face in ("front", "front_on"):
+        _draw_crusher_front(rows, palette, face == "front_on", seed, tier)
+    else:
+        _draw_crusher_side(rows, palette, seed, tier)
+    return rows
+
+
+def make_crusher_top_frames(
+    tier: str, size: int = 16, frames: int = 16
+) -> list[list[list[RGBA]]]:
+    """Seamlessly looping blender-impeller top frames (half turn per loop)."""
+    if tier not in _FURNACE_PALETTES:
+        raise ValueError(f"unknown crusher tier: {tier}")
+    if frames < 1:
+        raise ValueError("frames must be >= 1")
+    seed = 7900 + _CRUSHER_TIERS.index(tier) * 47 + _CRUSHER_FACES.index("top") * 9
+    result: list[list[list[RGBA]]] = []
+    for t in range(frames):
+        rows = _crusher_top_body(tier, size)
+        angle = TAU * t / (2.0 * frames)
+        _draw_crusher_top(rows, tier, angle, seed)
+        result.append(rows)
+    return result
+
+
+def make_generic_dust_icon(size: int = 16) -> list[list[RGBA]]:
+    """Neutral light-gray dust pile item icon meant to be tinted per material."""
+    seed = 9137
+    rows = [[(0, 0, 0, 0) for _ in range(size)] for _ in range(size)]
+    cx, cy = (size - 1) / 2.0, 9.7
+    for y in range(size):
+        for x in range(size):
+            dx, dy = x - cx, y - cy
+            inside = (dx / 5.6) ** 2 + (dy / 4.6) ** 2 <= 1.0
+            if 11 <= y <= 13:
+                wobble = 0.35 * math.sin(x * 0.9 + seed * 0.01)
+                if abs(dx) <= 5.0 + wobble and y <= 13 - (
+                    1 if abs(dx) > 4.0 else 0
+                ):
+                    inside = True
+            if inside:
+                lit = 0.74 - 0.38 * (dy / 4.6) - 0.16 * (dx / 5.6)
+                noise = (
+                    periodic_value_noise(x, y, size, 8, 8, seed) - 0.5
+                ) * 0.35
+                grain = (rand01(x, y, seed, 5) - 0.5) * 0.22
+                t = clamp01(lit + noise + grain)
+                v = int(round(98 + 130 * t))
+                if rand01(x, y, seed, 11) > 0.86:
+                    v = min(255, v + 26)
+                rows[y][x] = (v, v, v, 255)
+            else:
+                grain = rand01(x, y, seed, 23)
+                near = abs(dx) < 6.0 and 7 <= y <= 12
+                if near and grain > 0.975:
+                    v = 190 + (int(grain * 1000) % 30)
+                    rows[y][x] = (v, v, v, 255)
+    return rows
+
+
+for _tier in _CRUSHER_TIERS:
+    for _face in _CRUSHER_FACES:
+        BASE_GENERATORS[f"crusher_{_tier}_{_face}"] = (
+            lambda _tier=_tier, _face=_face: make_crusher_base(_tier, _face)
+        )
+
+
+# ---------------------------------------------------------------------------
 # Animated lava-vein field
 # ---------------------------------------------------------------------------
 
@@ -997,16 +1380,38 @@ def _filter_vein_components(
 def generate_frames(
     base_rows: Sequence[Sequence[RGBA]],
     config: VeinConfig,
+    frame_bases: Sequence[Sequence[Sequence[RGBA]]] | None = None,
 ) -> list[list[list[RGBA]]]:
-    """Generate animated frames from a square RGBA base texture."""
+    """Generate animated frames from a square RGBA base texture.
+
+    When ``frame_bases`` is provided it supplies one base image per animation
+    frame (for hardware that animates, such as crusher impellers); the lava
+    vein field stays on the same seamless loop across all frames.
+    """
     config.validate()
     size = len(base_rows)
     if size == 0 or any(len(row) != size for row in base_rows):
         raise ValueError("base texture must be a non-empty square")
+    if frame_bases is not None:
+        if len(frame_bases) != config.frames:
+            raise ValueError("frame_bases length must match config.frames")
+        for rows in frame_bases:
+            if len(rows) != size or any(len(row) != size for row in rows):
+                raise ValueError("all frame bases must match base texture size")
 
-    base_rgb = [[(r, g, b) for r, g, b, _a in row] for row in base_rows]
-    alpha = [[a for _r, _g, _b, a in row] for row in base_rows]
-    visible = [[a >= config.alpha_threshold for a in row] for row in alpha]
+    def _prepare(
+        rows: Sequence[Sequence[RGBA]],
+    ) -> tuple[
+        list[list[tuple[int, int, int]]],
+        list[list[int]],
+        list[list[bool]],
+    ]:
+        rgb = [[(r, g, b) for r, g, b, _a in row] for row in rows]
+        alpha = [[a for _r, _g, _b, a in row] for row in rows]
+        visible = [[a >= config.alpha_threshold for a in row] for row in alpha]
+        return rgb, alpha, visible
+
+    base_rgb, alpha, visible = _prepare(base_rows)
     # Hardware details listed in protect_rects and the border ring stay free of
     # veins so furnace faces keep their firebox, vent, medallion, and bezel.
     protected = [[False] * size for _ in range(size)]
@@ -1037,6 +1442,8 @@ def generate_frames(
 
     frames: list[list[list[RGBA]]] = []
     for t in range(config.frames):
+        if frame_bases is not None:
+            base_rgb, alpha, visible = _prepare(frame_bases[t])
         dists = [[1e6] * size for _ in range(size)]
         outers = [[config.outer_width] * size for _ in range(size)]
         flows = [[0.5] * size for _ in range(size)]
@@ -1250,6 +1657,8 @@ class AssetSpec:
     out_name: str
     seed: int
     overrides: dict[str, object]
+    # Optional per-frame base images for animated hardware (e.g. crusher tops).
+    animated_base: Callable[[], list[list[list[RGBA]]]] | None = None
 
 
 _FRONT_OVERRIDES: dict[str, object] = {
@@ -1296,6 +1705,69 @@ _TOP_OVERRIDES: dict[str, object] = {
     "sparkle_rgb": (255, 252, 216),
 }
 
+_CRUSHER_FRONT_OVERRIDES: dict[str, object] = {
+    "outer_width": 0.68,
+    "rim_width": 0.50,
+    "halo_width": 0.80,
+    "rim_dark": 0.28,
+    "protect_border": 1,
+    # Funnel and crushing chamber stay clear of veins; the discharge grate may
+    # be crossed by lava flows so front-face veins remain clearly visible.
+    "protect_rects": ((4, 2, 11, 3), (3, 5, 12, 10)),
+    "warp_strength": 1.35,
+    "speed": 2,
+    "sparkle_rgb": (255, 252, 216),
+}
+_CRUSHER_SIDE_OVERRIDES: dict[str, object] = {
+    "outer_width": 0.56,
+    "rim_width": 0.50,
+    "halo_width": 0.80,
+    "rim_dark": 0.28,
+    "protect_border": 1,
+    "protect_rects": ((3, 3, 12, 12),),
+    "warp_strength": 1.35,
+    "sparkle_rgb": (255, 252, 216),
+}
+_CRUSHER_TOP_OVERRIDES: dict[str, object] = {
+    "outer_width": 0.62,
+    "rim_width": 0.50,
+    "halo_width": 0.78,
+    "rim_dark": 0.28,
+    "protect_border": 1,
+    "protect_rects": ((3, 3, 12, 12),),
+    "min_component": 3,
+    "warp_strength": 1.30,
+    "speed": 2,
+    "sparkle_rgb": (255, 252, 216),
+}
+# Gold's warm yellow base sits close to the orange lava palette, so gold-tier
+# crushers get a wider, darker vein crust and a tighter halo to keep veins
+# readable against the metal.
+_GOLD_CRUSHER_FRONT_OVERRIDES: dict[str, object] = {
+    **_CRUSHER_FRONT_OVERRIDES,
+    "rim_width": 0.62,
+    "halo_width": 0.55,
+    "rim_dark": 0.55,
+}
+_GOLD_CRUSHER_SIDE_OVERRIDES: dict[str, object] = {
+    **_CRUSHER_SIDE_OVERRIDES,
+    "outer_width": 0.50,
+    "rim_width": 0.62,
+    "halo_width": 0.55,
+    "rim_dark": 0.55,
+    "warp_strength": 1.20,
+}
+_GOLD_CRUSHER_TOP_OVERRIDES: dict[str, object] = {
+    **_CRUSHER_TOP_OVERRIDES,
+    "rim_width": 0.62,
+    "halo_width": 0.55,
+    "rim_dark": 0.55,
+}
+
+
+def _crusher_top_frames_for(tier: str) -> Callable[[], list[list[list[RGBA]]]]:
+    return lambda: make_crusher_top_frames(tier)
+
 ASSET_SPECS: tuple[AssetSpec, ...] = (
     AssetSpec("stone", "lava_infused_stone", 101, {"outer_width": 0.68}),
     AssetSpec("cobblestone", "lava_infused_cobblestone", 211, {"outer_width": 0.72}),
@@ -1323,6 +1795,49 @@ ASSET_SPECS: tuple[AssetSpec, ...] = (
     AssetSpec("furnace_diamond_front_on", "diamond_lava_infused_furnace_front_on", 681, _FRONT_OVERRIDES),
     AssetSpec("furnace_diamond_side", "diamond_lava_infused_furnace_side", 642, _SIDE_OVERRIDES),
     AssetSpec("furnace_diamond_top", "diamond_lava_infused_furnace_top", 636, _TOP_OVERRIDES),
+    # Crusher tiers: 16 faces (front, active front, cog side, animated
+    # blender-style impeller top). Hardware stays free of veins so the
+    # crushing mouth, cog, and impeller remain readable.
+    AssetSpec("crusher_base_front", "lava_infused_crusher_front", 911, _CRUSHER_FRONT_OVERRIDES),
+    AssetSpec("crusher_base_front_on", "lava_infused_crusher_front_on", 911, _CRUSHER_FRONT_OVERRIDES),
+    AssetSpec("crusher_base_side", "lava_infused_crusher_side", 917, _CRUSHER_SIDE_OVERRIDES),
+    AssetSpec(
+        "crusher_base_top",
+        "lava_infused_crusher_top",
+        910,
+        _CRUSHER_TOP_OVERRIDES,
+        _crusher_top_frames_for("base"),
+    ),
+    AssetSpec("crusher_iron_front", "iron_lava_infused_crusher_front", 931, _CRUSHER_FRONT_OVERRIDES),
+    AssetSpec("crusher_iron_front_on", "iron_lava_infused_crusher_front_on", 931, _CRUSHER_FRONT_OVERRIDES),
+    AssetSpec("crusher_iron_side", "iron_lava_infused_crusher_side", 940, _CRUSHER_SIDE_OVERRIDES),
+    AssetSpec(
+        "crusher_iron_top",
+        "iron_lava_infused_crusher_top",
+        929,
+        _CRUSHER_TOP_OVERRIDES,
+        _crusher_top_frames_for("iron"),
+    ),
+    AssetSpec("crusher_gold_front", "gold_lava_infused_crusher_front", 951, _GOLD_CRUSHER_FRONT_OVERRIDES),
+    AssetSpec("crusher_gold_front_on", "gold_lava_infused_crusher_front_on", 951, _GOLD_CRUSHER_FRONT_OVERRIDES),
+    AssetSpec("crusher_gold_side", "gold_lava_infused_crusher_side", 955, _GOLD_CRUSHER_SIDE_OVERRIDES),
+    AssetSpec(
+        "crusher_gold_top",
+        "gold_lava_infused_crusher_top",
+        949,
+        _GOLD_CRUSHER_TOP_OVERRIDES,
+        _crusher_top_frames_for("gold"),
+    ),
+    AssetSpec("crusher_diamond_front", "diamond_lava_infused_crusher_front", 971, _CRUSHER_FRONT_OVERRIDES),
+    AssetSpec("crusher_diamond_front_on", "diamond_lava_infused_crusher_front_on", 971, _CRUSHER_FRONT_OVERRIDES),
+    AssetSpec("crusher_diamond_side", "diamond_lava_infused_crusher_side", 986, _CRUSHER_SIDE_OVERRIDES),
+    AssetSpec(
+        "crusher_diamond_top",
+        "diamond_lava_infused_crusher_top",
+        969,
+        _CRUSHER_TOP_OVERRIDES,
+        _crusher_top_frames_for("diamond"),
+    ),
 )
 
 
@@ -1334,10 +1849,24 @@ def build_all(base_dir: Path, out_dir: Path, preview_dir: Path | None = None) ->
     for spec in ASSET_SPECS:
         config = VeinConfig(seed=spec.seed, **spec.overrides)  # type: ignore[arg-type]
         out_path = out_dir / f"{spec.out_name}.png"
-        generate_texture_file(base_dir / f"{spec.key}.png", out_path, config)
+        if spec.animated_base is not None:
+            base_frames = spec.animated_base()
+            frames = generate_frames(base_frames[0], config, frame_bases=base_frames)
+            write_png(out_path, strip_frames(frames))
+            out_path.with_name(out_path.name + ".mcmeta").write_text(
+                mcmeta_json(config), encoding="utf-8"
+            )
+        else:
+            generate_texture_file(base_dir / f"{spec.key}.png", out_path, config)
         outputs.append(out_path)
         if preview_dir is not None:
             write_preview(out_path, preview_dir / f"{spec.out_name}_preview.png", scale=4)
+    # Tintable generic dust icon lives beside the block textures.
+    item_dir = out_dir.parent / "item"
+    item_dir.mkdir(parents=True, exist_ok=True)
+    dust_path = item_dir / "generic_dust.png"
+    write_png(dust_path, make_generic_dust_icon())
+    outputs.append(dust_path)
     return outputs
 
 
@@ -1468,6 +1997,51 @@ def self_test() -> None:
             if r >= 220 and g >= 70
         )
         assert bright >= 6, f"{spec.out_name}: no bright lava pixels"
+
+    # Animated crusher tops: one base per frame, blades actually move, and
+    # the strip loops seamlessly back to frame 0.
+    for tier in _CRUSHER_TIERS:
+        top_frames = make_crusher_top_frames(tier)
+        assert len(top_frames) == 16
+        assert all(
+            len(frame) == 16 and all(len(row) == 16 for row in frame)
+            for frame in top_frames
+        )
+        assert top_frames[0] != top_frames[4], f"crusher {tier} top impeller is static"
+        assert top_frames[0] == make_crusher_base(tier, "top"), (
+            f"crusher {tier} top base frame mismatch"
+        )
+    animated_specs = [spec for spec in ASSET_SPECS if spec.animated_base is not None]
+    assert len(animated_specs) == 4, "expected animated tops for all crusher tiers"
+    for spec in animated_specs:
+        frames_for_spec = spec.animated_base()  # type: ignore[misc]
+        cfg = VeinConfig(frames=16, seed=spec.seed, **spec.overrides)  # type: ignore[arg-type]
+        generated = generate_frames(frames_for_spec[0], cfg, frame_bases=frames_for_spec)
+        assert len(generated) == 16
+        loop_seam = sum(
+            _mean_abs_diff(generated[0][y][x], generated[-1][y][x])
+            for y in range(16)
+            for x in range(16)
+        ) / 256.0
+        mid_diff = sum(
+            _mean_abs_diff(generated[0][y][x], generated[8][y][x])
+            for y in range(16)
+            for x in range(16)
+        ) / 256.0
+        assert mid_diff > 0.0, f"{spec.out_name}: animation frames identical"
+        assert loop_seam < 30.0, f"{spec.out_name}: animation loop discontinuity"
+
+    # Generic dust icon: transparent background, neutral bright grayscale pile.
+    dust = make_generic_dust_icon()
+    assert len(dust) == 16 and all(len(row) == 16 for row in dust)
+    assert dust[0][0][3] == 0 and dust[0][15][3] == 0, "dust icon corners must be transparent"
+    opaque_dust = [p for row in dust for p in row if p[3] == 255]
+    assert len(opaque_dust) >= 60, "dust icon silhouette too small"
+    assert all(r == g == b for r, g, b, a in opaque_dust if a == 255), (
+        "dust icon must be neutral grayscale for tinting"
+    )
+    bright_dust = sum(1 for r, _g, _b, a in opaque_dust if r >= 200)
+    assert bright_dust >= 12, "dust icon has too few bright tintable pixels"
     print("self-test: PASS")
 
 

@@ -60,26 +60,26 @@ public class LavaFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
     private boolean active;
 
     /** Set when the input changes inside a transfer transaction; flushed on root commit. */
-    private boolean needsCookingReset;
-    private final SnapshotJournal<Boolean> cookingResetJournal = new SnapshotJournal<>() {
+    private boolean furnaceNeedsCookingReset;
+    private final SnapshotJournal<Boolean> furnaceCookingResetJournal = new SnapshotJournal<>() {
         @Override
         protected Boolean createSnapshot() {
-            return needsCookingReset;
+            return furnaceNeedsCookingReset;
         }
 
         @Override
         protected void revertToSnapshot(Boolean snapshot) {
-            needsCookingReset = snapshot;
+            furnaceNeedsCookingReset = snapshot;
         }
 
         @Override
         protected void onRootCommit(Boolean originalState) {
-            if (needsCookingReset) {
+            if (furnaceNeedsCookingReset) {
                 if (level instanceof ServerLevel) {
                     resetCookingProgress();
                     syncProgressMirror();
                 }
-                needsCookingReset = false;
+                furnaceNeedsCookingReset = false;
             }
         }
     };
@@ -235,8 +235,8 @@ public class LavaFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
         if (slot == SLOT_INPUT) {
             int currentAmount = getItem(slot).getCount();
             if (currentAmount == 0 || currentAmount == amountChange) {
-                cookingResetJournal.updateSnapshots(transaction);
-                needsCookingReset = true;
+                furnaceCookingResetJournal.updateSnapshots(transaction);
+                furnaceNeedsCookingReset = true;
             }
         }
     }

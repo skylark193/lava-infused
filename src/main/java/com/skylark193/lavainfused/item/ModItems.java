@@ -2,6 +2,7 @@ package com.skylark193.lavainfused.item;
 
 import com.skylark193.lavainfused.LavaInfused;
 import com.skylark193.lavainfused.block.ModBlocks;
+import com.skylark193.lavainfused.crusher.LavaCrusherTier;
 import com.skylark193.lavainfused.furnace.LavaFurnaceTier;
 
 import net.minecraft.world.item.BlockItem;
@@ -39,6 +40,18 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> DIAMOND_LAVA_INFUSED_FURNACE = ITEMS.registerSimpleBlockItem(
             "diamond_lava_infused_furnace", ModBlocks.DIAMOND_LAVA_INFUSED_FURNACE);
 
+    public static final DeferredItem<BlockItem> LAVA_INFUSED_CRUSHER = ITEMS.registerSimpleBlockItem(
+            "lava_infused_crusher", ModBlocks.LAVA_INFUSED_CRUSHER);
+
+    public static final DeferredItem<BlockItem> IRON_LAVA_INFUSED_CRUSHER = ITEMS.registerSimpleBlockItem(
+            "iron_lava_infused_crusher", ModBlocks.IRON_LAVA_INFUSED_CRUSHER);
+
+    public static final DeferredItem<BlockItem> GOLD_LAVA_INFUSED_CRUSHER = ITEMS.registerSimpleBlockItem(
+            "gold_lava_infused_crusher", ModBlocks.GOLD_LAVA_INFUSED_CRUSHER);
+
+    public static final DeferredItem<BlockItem> DIAMOND_LAVA_INFUSED_CRUSHER = ITEMS.registerSimpleBlockItem(
+            "diamond_lava_infused_crusher", ModBlocks.DIAMOND_LAVA_INFUSED_CRUSHER);
+
     private ModItems() {}
 
     /** Returns the block item for the given furnace tier. */
@@ -48,6 +61,16 @@ public final class ModItems {
             case IRON -> IRON_LAVA_INFUSED_FURNACE;
             case GOLD -> GOLD_LAVA_INFUSED_FURNACE;
             case DIAMOND -> DIAMOND_LAVA_INFUSED_FURNACE;
+        };
+    }
+
+    /** Returns the block item for the given crusher tier. */
+    public static DeferredItem<BlockItem> crusher(LavaCrusherTier tier) {
+        return switch (tier) {
+            case BASE -> LAVA_INFUSED_CRUSHER;
+            case IRON -> IRON_LAVA_INFUSED_CRUSHER;
+            case GOLD -> GOLD_LAVA_INFUSED_CRUSHER;
+            case DIAMOND -> DIAMOND_LAVA_INFUSED_CRUSHER;
         };
     }
 }

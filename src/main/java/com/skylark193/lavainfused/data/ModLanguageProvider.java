@@ -4,6 +4,7 @@ import com.skylark193.lavainfused.LavaInfused;
 import com.skylark193.lavainfused.block.ModBlocks;
 import com.skylark193.lavainfused.config.LavaInfusedConfig;
 import com.skylark193.lavainfused.creative.ModCreativeTabs;
+import com.skylark193.lavainfused.crusher.LavaCrusherTier;
 
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
@@ -27,6 +28,14 @@ public final class ModLanguageProvider extends LanguageProvider {
         this.addBlock(ModBlocks.IRON_LAVA_INFUSED_FURNACE, "Iron Lava-Infused Furnace");
         this.addBlock(ModBlocks.GOLD_LAVA_INFUSED_FURNACE, "Gold Lava-Infused Furnace");
         this.addBlock(ModBlocks.DIAMOND_LAVA_INFUSED_FURNACE, "Diamond Lava-Infused Furnace");
+        for (LavaCrusherTier tier : LavaCrusherTier.values()) {
+            this.addBlock(ModBlocks.crusher(tier), switch (tier) {
+                case BASE -> "Lava-Infused Crusher";
+                case IRON -> "Iron Lava-Infused Crusher";
+                case GOLD -> "Gold Lava-Infused Crusher";
+                case DIAMOND -> "Diamond Lava-Infused Crusher";
+            });
+        }
 
         this.add(ModCreativeTabs.LAVA_INFUSED_TITLE_KEY, "Lava-Infused");
 
@@ -48,6 +57,17 @@ public final class ModLanguageProvider extends LanguageProvider {
         this.add(LavaInfusedConfig.TRANSLATION_PREFIX + "furnace_fuel_adjustment",
                 "Adjust Fuel Burn Time for Furnace Speed");
 
+        this.add(LavaInfusedConfig.TRANSLATION_PREFIX + "crusher_base_speed",
+                "Lava-Infused Crusher Speed (%)");
+        this.add(LavaInfusedConfig.TRANSLATION_PREFIX + "crusher_iron_speed",
+                "Iron Lava-Infused Crusher Speed (%)");
+        this.add(LavaInfusedConfig.TRANSLATION_PREFIX + "crusher_gold_speed",
+                "Gold Lava-Infused Crusher Speed (%)");
+        this.add(LavaInfusedConfig.TRANSLATION_PREFIX + "crusher_diamond_speed",
+                "Diamond Lava-Infused Crusher Speed (%)");
+        this.add(LavaInfusedConfig.TRANSLATION_PREFIX + "crusher_fuel_adjustment",
+                "Crusher Fuel Adjustment");
+
         this.add("gui.lavainfused.furnace.info_button", "i");
         this.add("gui.lavainfused.furnace.info_button.tooltip", "Show furnace details");
         this.add("gui.lavainfused.furnace.info.status", "Status: %s");
@@ -62,6 +82,25 @@ public final class ModLanguageProvider extends LanguageProvider {
         this.add("gui.lavainfused.furnace.status.idle", "Idle");
         this.add("gui.lavainfused.furnace.on", "On");
         this.add("gui.lavainfused.furnace.off", "Off");
+
+        this.add("gui.lavainfused.crusher.info_button", "Info");
+        this.add("gui.lavainfused.crusher.info_button.tooltip", "Toggle crusher details");
+        this.add("gui.lavainfused.crusher.status.crushing", "Crushing");
+        this.add("gui.lavainfused.crusher.status.paused", "Paused");
+        this.add("gui.lavainfused.crusher.status.idle", "Idle");
+        this.add("gui.lavainfused.crusher.on", "On");
+        this.add("gui.lavainfused.crusher.off", "Off");
+        this.add("gui.lavainfused.crusher.info.status", "Status: %s");
+        this.add("gui.lavainfused.crusher.info.speed", "Speed: %s%%");
+        this.add("gui.lavainfused.crusher.info.fuel_adjustment", "Fuel adjustment: %s");
+        this.add("gui.lavainfused.crusher.info.progress", "Progress: %s%%");
+        this.add("gui.lavainfused.crusher.info.time_per_item", "Time per item: %s");
+        this.add("gui.lavainfused.crusher.info.items_left", "Items left in fuel: %s");
+        this.add("gui.lavainfused.crusher.info.fuel", "Fuel: %s / %s");
+
+        this.add("pack.lavainfused.dynamic_dusts", "Lava-Infused Dynamic Dusts");
+        this.add("pack.lavainfused.dynamic_dusts.description",
+                "Generated dust item models and translations for detected raw ores.");
 
         this.add("gui.lavainfused.jei.fuel_category", "%s Fuels");
         this.add("gui.lavainfused.jei.fuel.duration", "Burns for %s");

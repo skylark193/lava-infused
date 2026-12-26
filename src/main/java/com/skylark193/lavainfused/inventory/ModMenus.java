@@ -19,5 +19,9 @@ public final class ModMenus {
             MENUS.register("lava_furnace", () -> new MenuType<>(
                     LavaFurnaceMenu::new, net.minecraft.world.flag.FeatureFlags.DEFAULT_FLAGS));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<LavaCrusherMenu>> LAVA_CRUSHER =
+            MENUS.register("lava_crusher", () -> new MenuType<>(
+                    LavaCrusherMenu::new, net.minecraft.world.flag.FeatureFlags.DEFAULT_FLAGS));
+
     private ModMenus() {}
 }

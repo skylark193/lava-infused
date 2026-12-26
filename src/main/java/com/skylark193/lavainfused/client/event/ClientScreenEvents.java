@@ -1,6 +1,7 @@
 package com.skylark193.lavainfused.client.event;
 
 import com.skylark193.lavainfused.LavaInfused;
+import com.skylark193.lavainfused.client.screen.LavaCrusherScreen;
 import com.skylark193.lavainfused.client.screen.LavaFurnaceScreen;
 import com.skylark193.lavainfused.inventory.ModMenus;
 
@@ -19,5 +20,6 @@ public final class ClientScreenEvents {
     @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.LAVA_FURNACE.get(), LavaFurnaceScreen::new);
+        event.register(ModMenus.LAVA_CRUSHER.get(), LavaCrusherScreen::new);
     }
 }

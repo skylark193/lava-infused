@@ -7,6 +7,10 @@ configurable, units-based accelerator. Every tier is registered as a block and a
 matching block item, appears in the **Lava-Infused** creative tab, and is
 pickaxe-mineable at the stone tool tier.
 
+The matching crushing machines are documented in
+[Lava-Infused Crushers](crushers.md); they use the same tier step and fuel
+semantics with their own separate configuration options.
+
 | Tier | Block and item id | Block class | Default speed |
 | --- | --- | --- | --- |
 | Lava-Infused Furnace | `lavainfused:lava_infused_furnace` | `LavaFurnaceBlock` | 150% |
@@ -277,6 +281,10 @@ for how the assets are produced and regenerated.
 
 ## See also
 
+- [Lava-Infused Crushers](crushers.md) — the four matching crushing tiers, with
+  the same tier step, fuel semantics, and GUI info panel.
+- [Raw-Ore Dusts](dusts.md) — the dust-to-ingot smelting recipes these furnaces
+  run for dusts produced by the crushers.
 - [Blocks and Items](blocks.md) — the four Lava-Infused stone-type blocks and
   the smelting recipes that refine them into crafting material for these
   furnaces.

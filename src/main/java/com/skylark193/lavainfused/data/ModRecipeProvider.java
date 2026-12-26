@@ -3,6 +3,7 @@ package com.skylark193.lavainfused.data;
 import java.util.concurrent.CompletableFuture;
 
 import com.skylark193.lavainfused.block.ModBlocks;
+import com.skylark193.lavainfused.item.ModItems;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
@@ -18,7 +19,7 @@ import net.minecraft.world.level.ItemLike;
 /**
  * Recipes for Lava-Infused blocks: smelting cobbled forms back into their
  * smooth forms, mirroring vanilla stone and deepslate, and tiered crafting
- * recipes for the Lava-Infused furnaces.
+ * recipes for the Lava-Infused furnaces and crushers.
  */
 public final class ModRecipeProvider extends RecipeProvider {
     public ModRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
@@ -70,6 +71,46 @@ public final class ModRecipeProvider extends RecipeProvider {
                 .pattern("DDD")
                 .pattern("DFD")
                 .pattern("DDD")
+                .unlockedBy("has_diamond_block", this.has(Items.DIAMOND_BLOCK))
+                .save(this.output);
+
+        this.shaped(RecipeCategory.MISC, ModBlocks.LAVA_INFUSED_CRUSHER.get())
+                .define('C', Ingredient.of(
+                        ModBlocks.LAVA_INFUSED_STONE.get(),
+                        ModBlocks.LAVA_INFUSED_DEEPSLATE.get()))
+                .pattern("CCC")
+                .pattern("C C")
+                .pattern("CCC")
+                .unlockedBy("has_lava_infused_stone",
+                        this.has(ModBlocks.LAVA_INFUSED_STONE.get()))
+                .unlockedBy("has_lava_infused_deepslate",
+                        this.has(ModBlocks.LAVA_INFUSED_DEEPSLATE.get()))
+                .save(this.output);
+
+        this.shaped(RecipeCategory.MISC, ModBlocks.IRON_LAVA_INFUSED_CRUSHER.get())
+                .define('B', Items.IRON_BLOCK)
+                .define('C', ModItems.LAVA_INFUSED_CRUSHER.get())
+                .pattern("BBB")
+                .pattern("BCB")
+                .pattern("BBB")
+                .unlockedBy("has_iron_block", this.has(Items.IRON_BLOCK))
+                .save(this.output);
+
+        this.shaped(RecipeCategory.MISC, ModBlocks.GOLD_LAVA_INFUSED_CRUSHER.get())
+                .define('B', Items.GOLD_BLOCK)
+                .define('C', ModItems.IRON_LAVA_INFUSED_CRUSHER.get())
+                .pattern("BBB")
+                .pattern("BCB")
+                .pattern("BBB")
+                .unlockedBy("has_gold_block", this.has(Items.GOLD_BLOCK))
+                .save(this.output);
+
+        this.shaped(RecipeCategory.MISC, ModBlocks.DIAMOND_LAVA_INFUSED_CRUSHER.get())
+                .define('B', Items.DIAMOND_BLOCK)
+                .define('C', ModItems.GOLD_LAVA_INFUSED_CRUSHER.get())
+                .pattern("BBB")
+                .pattern("BCB")
+                .pattern("BBB")
                 .unlockedBy("has_diamond_block", this.has(Items.DIAMOND_BLOCK))
                 .save(this.output);
     }
