@@ -1,8 +1,8 @@
 # Architecture
 
-This page describes the repository as it exists at the initial clean-template
-stage. Update it whenever the mod gains new entry points, registries, or
-integration layers.
+This page describes the current code structure of Lava-Infused. Update it
+whenever the mod gains new entry points, registries, packages, or integration
+layers.
 
 ## Identity and versions
 
@@ -25,8 +25,22 @@ integration layers.
 | `com.skylark193.lavainfused.LavaInfused` | Both | `@Mod` common entry point; holds `MODID`, `NAME`, and the shared SLF4J logger |
 | `com.skylark193.lavainfused.LavaInfusedClient` | Client only | `@Mod(dist = Dist.CLIENT)` client entry point for renderers, key mappings, and screens |
 
-The current common constructor only logs initialization. Gameplay content is
-not yet registered.
+The common constructor is deliberately thin: it registers the block, item, and
+creative tab deferred registers on the mod event bus, registers the common
+config spec, wires the `GatherDataEvent` listeners, subscribes the retroactive
+generation handlers to `NeoForge.EVENT_BUS`, and logs initialization.
+
+## Package layout
+
+| Package | Responsibility |
+| --- | --- |
+| `block` | `ModBlocks` — block registrations and light-level properties |
+| `item` | `ModItems` — `BlockItem` registrations |
+| `creative` | `ModCreativeTabs` — the Lava-Infused creative tab |
+| `config` | `LavaInfusedConfig` — common config spec and retroactive-generation toggles |
+| `world` | `ModWorldgen`, `LavaVeinPlacer`, `RetroactiveGeneration`, `RetroactiveGenerationData` |
+| `data` | Server-side DataGen providers and the `DataGenerators` wiring |
+| `client.data` | Client-only DataGen wiring and the block/item model provider |
 
 ## Source layout
 
@@ -34,21 +48,46 @@ not yet registered.
 src/
 ├── main/
 │   ├── java/com/skylark193/lavainfused/
-│   │   ├── LavaInfused.java        # common @Mod entry point
-│   │   └── LavaInfusedClient.java  # client-only @Mod entry point
+│   │   ├── LavaInfused.java              # common @Mod entry point
+│   │   ├── LavaInfusedClient.java        # client-only @Mod entry point
+│   │   ├── block/ModBlocks.java
+│   │   ├── item/ModItems.java
+│   │   ├── creative/ModCreativeTabs.java
+│   │   ├── config/LavaInfusedConfig.java
+│   │   ├── world/
+│   │   │   ├── ModWorldgen.java          # configured/placed features + biome modifier
+│   │   │   ├── LavaVeinPlacer.java       # deterministic retroactive vein planner
+│   │   │   ├── RetroactiveGeneration.java # chunk load / server tick handlers
+│   │   │   └── RetroactiveGenerationData.java # SavedData per chunk and type
+│   │   ├── data/
+│   │   │   ├── DataGenerators.java       # GatherDataEvent wiring
+│   │   │   ├── ModBlockTagsProvider.java
+│   │   │   ├── ModBlockLootProvider.java
+│   │   │   ├── ModRecipeProvider.java
+│   │   │   └── ModLanguageProvider.java
+│   │   └── client/data/
+│   │       ├── ClientDataGenerators.java # @EventBusSubscriber(dist = CLIENT)
+│   │       └── ModModelProvider.java     # blockstates + block/item models
 │   ├── resources/
-│   │   ├── lavainfused.mixins.json # mixin configuration (currently empty)
-│   │   └── assets/lavainfused/lang/en_us.json
+│   │   ├── lavainfused.mixins.json       # mixin configuration (currently empty)
+│   │   └── assets/lavainfused/textures/block/  # animated vein textures + .mcmeta
 │   └── templates/META-INF/
-│       └── neoforge.mods.toml      # metadata template expanded at build time
+│       └── neoforge.mods.toml            # metadata template expanded at build time
+├── generated/resources/                  # DataGen output (committed)
 └── test/java/com/skylark193/lavainfused/
-    └── ModInfoTest.java            # JUnit 5 smoke test
+    ├── ModInfoTest.java
+    ├── config/LavaInfusedConfigTest.java
+    └── world/
+        ├── LavaVeinPlacerTest.java
+        └── RetroactiveGenerationDataTest.java
 ```
 
-Generated resources from data generation belong in
-`src/generated/resources/` (configured as an additional resource directory
-and excluded by `.gitignore` for caches only; generated resources are
-committed intentionally when produced via `./gradlew runData`).
+`build.gradle` adds `src/generated/resources` as an additional main resource
+directory and excludes `src/generated/**/.cache`, so generated blockstates,
+models, tags, loot tables, recipes, advancements, worldgen JSON, and
+translations ship in the mod JAR. Language files are generated into
+`src/generated/resources/assets/lavainfused/lang/en_us.json` by
+`ModLanguageProvider`; do not hand-edit them.
 
 ## Metadata expansion
 
@@ -107,34 +146,70 @@ Never edit `mod_version` or `CHANGELOG.md` by hand in feature work.
 
 ## Resource and registration conventions
 
-These conventions are intentionally light while the template is empty:
+The existing packages establish the conventions to follow:
 
-- **Registries:** place `DeferredRegister` declarations and registration
-  helpers in a `registry` package; keep entry-point classes thin.
-- **Events:** subscribe to mod-bus or game-bus events in an `event` package;
-  use `@EventBusSubscriber(modid = LavaInfused.MODID, ...)` or explicit
-  listeners.
-- **Client code:** keep client-only classes in a `client` package and never
-  reference them from common code on a dedicated server.
+- **Registries:** one `DeferredRegister` per registry in a content package
+  (`block`, `item`, `creative`); register all of them on the mod event bus from
+  the common constructor and keep entry-point classes thin.
+- **Events:** subscribe on the mod bus for registration-adjacent work
+  (`GatherDataEvent`) and on `NeoForge.EVENT_BUS` for game-time work
+  (chunk load, server tick). Class-level subscriptions use
+  `@EventBusSubscriber(modid = LavaInfused.MODID, ...)` when the subscriber is
+  side-restricted.
+- **Configuration:** declare options in `LavaInfusedConfig.SPEC`, register the
+  spec from the `ModContainer` as `ModConfig.Type.COMMON`, and give each option
+  a translation key under `lavainfused.configuration.`.
+- **Client code:** keep client-only classes under `client` (for example
+  `client.data`) and never reference them from common code on a dedicated
+  server.
 - **Mixins:** put mixins in `com.skylark193.lavainfused.mixin` and list them in
   `src/main/resources/lavainfused.mixins.json`. Prefer NeoForge events,
-  capabilities, or data attachments over mixins where possible.
-- **Data generation:** add providers and register them in a `DataGen` class
-  invoked from the `data` run configuration; output goes to
+  capabilities, or data attachments over mixins where possible — the config is
+  currently empty.
+- **Data generation:** server-safe providers live in `data` and are registered
+  by `DataGenerators`; client-only providers (models) live in `client.data` and
+  are wired by `ClientDataGenerators`. Output goes to
   `src/generated/resources/`.
 - **Assets:** use namespace `lavainfused` under
-  `src/main/resources/assets/lavainfused/`; add translation keys to
-  `lang/en_us.json`.
+  `src/main/resources/assets/lavainfused/`; every user-visible string gets a
+  translation key emitted by `ModLanguageProvider`.
 - **Textures:** PNG textures are inspected with the `texture-inspector`
   subagent before commit (seams, contrast, palette, tiling, transparency).
 
+## Data generation
+
+`./gradlew runData` runs the `data` run configuration with
+`--all --output src/generated/resources --existing src/main/resources`. It
+produces:
+
+| Provider | Output |
+| --- | --- |
+| `ModWorldgen.DATAPACK_REGISTRIES` via `event.createDatapackRegistryObjects` | configured features, placed features, biome modifier |
+| `ModBlockTagsProvider` | `minecraft:mineable/pickaxe`, `minecraft:needs_stone_tool` |
+| `ModBlockLootProvider` (via `LootTableProvider`) | block loot tables |
+| `ModRecipeProvider.Runner` | smelting recipes and their unlocking advancements |
+| `ModLanguageProvider` | `assets/lavainfused/lang/en_us.json` |
+| `ModModelProvider` (client only) | blockstates, block models, item model definitions |
+
+Regenerate after any registry, tag, recipe, or translation change and commit the
+result; generated JSON must never be hand-edited.
+
 ## Testing
 
-- **Unit tests:** JUnit 5 (`org.junit.jupiter`) under `src/test/java`,
-  executed by `./gradlew test`.
+- **Unit tests:** JUnit 5 (`org.junit.jupiter`, BOM `6.1.3`) under
+  `src/test/java`, executed by `./gradlew test`.
+- **Classpath:** `build.gradle` deliberately does not use ModDevGradle's
+  `unitTest` support. The test source set reuses the main source set's
+  Minecraft/NeoForge compile and runtime classpath, and tests run on that plain
+  classpath with no FML bootstrap. This matters because ModDevGradle's
+  `unitTest` boots NeoForge inside the test JVM, and on NeoForge 26.1
+  (`noLegacyClasspath`) FML's `ModuleClassLoader` cannot see
+  `build/classes/java/test`, so test classes fail with `ClassNotFoundException`.
+  Do not add `neoForge { unitTest { ... } }` to the build.
 - **Game tests:** use NeoForge's GameTest framework and run them with
-  `./gradlew runGameTestServer` once game tests exist. (The template documents
-  this task; it is expected to fail until at least one game test is registered.)
+  `./gradlew runGameTestServer` once game tests exist. (The task is configured
+  in the build; it is expected to fail until at least one game test is
+  registered.)
 - **Manual checks:** `./gradlew runClient` and `./gradlew runServer` for
   runtime smoke testing.
 

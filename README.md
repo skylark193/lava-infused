@@ -10,13 +10,18 @@
 A NeoForge mod for **Minecraft 26.1.2**, built on **Java 25** with the NeoForge
 ModDevGradle toolchain.
 
-> **Project status:** clean initial template. The repository contains the mod
-> skeleton, automated delivery pipeline, and documentation site; gameplay
-> content has not been added yet.
+Lava-Infused adds four glowing stone-type blocks — Lava-Infused Stone,
+Lava-Infused Cobblestone, Lava-Infused Deepslate, and Lava-Infused Cobbled
+Deepslate. Each emits light level 4, needs only a stone pickaxe or better,
+generates in the Overworld, and can be added to existing worlds through an
+optional, off-by-default retroactive generation pass. Their animated lava-vein
+textures are produced by a bundled Python generator.
 
 ## Quick links
 
 - **Documentation:** <https://skylark193.github.io/lava-infused/>
+- **Blocks and items:** <https://skylark193.github.io/lava-infused/gameplay/blocks/>
+- **World generation:** <https://skylark193.github.io/lava-infused/gameplay/world-generation/>
 - **Releases (download the mod JAR):** <https://github.com/skylark193/lava-infused/releases/latest>
 - **Issue tracker:** <https://github.com/skylark193/lava-infused/issues>
 - **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md)
@@ -50,7 +55,7 @@ cd lava-infused
 ./gradlew build          # compile, run tests, and build the mod JAR
 ./gradlew runClient      # launch a development client
 ./gradlew runServer      # launch a development server
-./gradlew runData        # run NeoForge data generation
+./gradlew runData        # regenerate src/generated/resources
 ./gradlew runGameTestServer
 ```
 
@@ -58,6 +63,25 @@ Build outputs land in `build/libs/`:
 
 - `lavainfused-<version>.jar` — installable mod JAR
 - `lavainfused-<version>-sources.jar` — sources for modders
+
+`./gradlew runData` writes blockstates, models, tags, loot tables, recipes,
+worldgen JSON, and translations into `src/generated/resources/`, which is on the
+main resource path and committed. Never hand-edit those files.
+
+### Textures
+
+`tools/lava_vein_textures.py` (Python standard library only) generates the
+animated lava-vein textures from the base textures in `tools/textures/base/`:
+
+```bash
+python3 tools/lava_vein_textures.py --help      # subcommand reference
+python3 tools/lava_vein_textures.py build       # regenerate all block textures
+python3 tools/lava_vein_textures.py self-test   # tiling, loop, and coverage checks
+```
+
+See the documentation site's
+[Development Setup](https://skylark193.github.io/lava-infused/getting-started/development/)
+for the full generator reference.
 
 ### Documentation preview
 
@@ -103,10 +127,12 @@ rules in [CLAUDE.md](CLAUDE.md).
 ├── .github/workflows/     # CI, release, docs, security automation
 ├── docs/                  # MkDocs documentation site
 ├── scripts/               # Repo setup, release, and versioning helper scripts
+├── tools/                 # Animated texture generator and its base textures
 ├── vendor/                # Local no-op stub replacing the unused @semantic-release/npm plugin
 ├── src/main/java/         # Mod sources (com.skylark193.lavainfused)
-├── src/main/resources/    # Mod resources and mixin configuration
+├── src/main/resources/    # Mod assets, textures, and mixin configuration
 ├── src/main/templates/    # Metadata templates expanded at build time
+├── src/generated/resources/  # DataGen output (committed, on the resource path)
 ├── src/test/java/         # JUnit 5 tests
 ├── build.gradle           # Gradle + NeoForge ModDevGradle build
 ├── gradle.properties      # Versions and mod metadata

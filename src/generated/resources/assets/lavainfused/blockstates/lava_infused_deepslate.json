@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "lavainfused:block/lava_infused_deepslate",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "lavainfused:block/lava_infused_deepslate"
+    },
+    "axis=z": {
+      "model": "lavainfused:block/lava_infused_deepslate",
+      "x": 90
+    }
+  }
+}

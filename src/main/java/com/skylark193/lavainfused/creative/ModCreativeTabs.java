@@ -1,0 +1,37 @@
+package com.skylark193.lavainfused.creative;
+
+import com.skylark193.lavainfused.LavaInfused;
+import com.skylark193.lavainfused.item.ModItems;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/**
+ * Creative mode tab holding every block and item added by the mod.
+ */
+public final class ModCreativeTabs {
+    /** Translation key for the creative tab title. */
+    public static final String LAVA_INFUSED_TITLE_KEY = "itemGroup." + LavaInfused.MODID + ".lava_infused";
+
+    /** Deferred register for all mod creative tabs. */
+    public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, LavaInfused.MODID);
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> LAVA_INFUSED_TAB =
+            CREATIVE_MODE_TABS.register("lava_infused", () -> CreativeModeTab.builder()
+                    .title(Component.translatable(LAVA_INFUSED_TITLE_KEY))
+                    .icon(() -> new ItemStack(ModItems.LAVA_INFUSED_STONE.get()))
+                    .displayItems((parameters, output) -> {
+                        output.accept(ModItems.LAVA_INFUSED_STONE.get());
+                        output.accept(ModItems.LAVA_INFUSED_COBBLESTONE.get());
+                        output.accept(ModItems.LAVA_INFUSED_DEEPSLATE.get());
+                        output.accept(ModItems.LAVA_INFUSED_COBBLED_DEEPSLATE.get());
+                    })
+                    .build());
+
+    private ModCreativeTabs() {}
+}

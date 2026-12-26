@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "lavainfused:block/lava_infused_deepslate_top",
+    "side": "lavainfused:block/lava_infused_deepslate_side"
+  }
+}

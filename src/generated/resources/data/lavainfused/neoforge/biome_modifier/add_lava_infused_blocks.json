@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "lavainfused:lava_infused_stone_lower",
+    "lavainfused:lava_infused_stone_upper",
+    "lavainfused:lava_infused_deepslate"
+  ],
+  "step": "underground_ores"
+}

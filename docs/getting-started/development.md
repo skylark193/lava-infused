@@ -4,7 +4,7 @@
 
 - **Git**
 - **JDK 25** (Temurin recommended; Gradle can also auto-provision it)
-- **Python 3.11+** for the documentation site (optional)
+- **Python 3.11+** for the documentation site and the texture generator
 - **Node.js 26.13+** for semantic-release tooling (optional; needed for local release dry-runs)
 
 The NeoForge toolchain is downloaded automatically by Gradle through
@@ -40,6 +40,107 @@ Build outputs:
 | `build/libs/lavainfused-<version>.jar` | Mod JAR |
 | `build/libs/lavainfused-<version>-sources.jar` | Sources JAR |
 | `build/generated/sources/modMetadata/` | Expanded `META-INF/neoforge.mods.toml` |
+
+## Data generation
+
+`./gradlew runData` regenerates everything in `src/generated/resources/`:
+blockstates, block and item models, block tags, loot tables, recipes and their
+advancements, worldgen configured/placed features and the biome modifier, and
+`assets/lavainfused/lang/en_us.json`.
+
+- Providers are registered by `DataGenerators` (server-safe) and
+  `ClientDataGenerators` (client-only model generation).
+- The run passes `--existing src/main/resources`, so datagen is aware of assets
+  that already exist outside the output directory.
+- `build.gradle` puts `src/generated/resources` on the main resource path (and
+  excludes `src/generated/**/.cache`), so generated JSON ships in the JAR and
+  must be committed. Never hand-edit generated files; change the provider and
+  rerun `runData`.
+
+## Texture generation
+
+Block textures are not hand-painted. `tools/lava_vein_textures.py` is a
+standalone, Python-standard-library-only generator (its own PNG encoder and
+decoder, no third-party packages) that overlays a periodic lava-vein field on a
+base texture and writes an animated strip plus a `.png.mcmeta` file.
+
+```bash
+python3 tools/lava_vein_textures.py --help   # authoritative subcommand list
+```
+
+What it does:
+
+- Builds a **seamlessly tiling** vein field on a square torus (integer wave
+  modes plus a whole-tile drift), so left/right and top/bottom edges match.
+- Loops exactly over the frame count, so the last frame blends into the first.
+- Is **deterministic**: the same base texture, seed, and options always produce
+  byte-identical output.
+- Respects the source texture's alpha channel and silhouette, so alpha-masked
+  item textures never gain lava outside their outline.
+- Writes vertical frame strips: 16 frames of 16x16 by default, with
+  `frametime` 10 and `interpolate` true in the accompanying `.mcmeta`.
+
+Repository inputs and outputs:
+
+| Path | Contents |
+| --- | --- |
+| `tools/textures/base/` | Base textures: `stone`, `cobblestone`, `deepslate`, `deepslate_top`, `cobbled_deepslate` |
+| `src/main/resources/assets/lavainfused/textures/block/` | Generated textures: `lava_infused_stone`, `lava_infused_cobblestone`, `lava_infused_deepslate_side`, `lava_infused_deepslate_top`, `lava_infused_cobbled_deepslate` (each with a `.png.mcmeta`) |
+
+Each generated texture has a fixed seed and vein-width override declared in the
+script's `ASSET_SPECS` table, so rerunning the build reproduces the committed
+assets.
+
+### Subcommands
+
+Run `python3 tools/lava_vein_textures.py <subcommand> --help` for the full
+option list. The subcommands are:
+
+| Subcommand | Purpose |
+| --- | --- |
+| `bases` | Regenerate the bundled procedural base textures into `tools/textures/base` (`--out`) |
+| `build` | Regenerate the bundled bases and all five Lava-Infused block textures (`--base-dir`, `--out-dir`, `--preview-dir`) |
+| `generate` | Overlay veins on a single base texture (`--base`, `--out`, `--seed`, plus width/speed/frame options) |
+| `preview` | Write a scaled 2x2 contact sheet that tiles one frame in both axes at four animation stages |
+| `stats` | Print frame count, opaque pixel share, and hot-pixel share for one or more textures |
+| `self-test` | Run built-in checks for PNG round-trip, alpha masking, determinism, tiling, loop seams, and vein coverage |
+
+Typical workflows:
+
+```bash
+# Regenerate the bases and every committed block texture
+python3 tools/lava_vein_textures.py build
+
+# Regenerate the bases and write tiled previews for visual review
+python3 tools/lava_vein_textures.py build --preview-dir build/texture-previews
+
+# Try a variant of one texture without touching the committed assets
+python3 tools/lava_vein_textures.py generate \
+  --base tools/textures/base/stone.png \
+  --out build/lava_infused_stone_try.png \
+  --seed 999 --outer-width 0.7
+
+# Sanity checks before committing
+python3 tools/lava_vein_textures.py self-test
+python3 tools/lava_vein_textures.py stats \
+  src/main/resources/assets/lavainfused/textures/block/*.png
+```
+
+!!! note "Review before commit"
+    Generated PNGs are always inspected for seams, tiling, contrast, and
+    palette before they are committed — visually via the `preview`/`stats`
+    output and the `texture-inspector` subagent, and automatically via
+    `self-test`. A change to the vein field or a base texture must be
+    accompanied by regenerated `.png` and `.png.mcmeta` files.
+
+## Unit tests
+
+Unit tests run on a plain classpath: `build.gradle` adds the main source set's
+Minecraft/NeoForge compile and runtime classpath to the test source set, and
+tests execute with no FML bootstrap. ModDevGradle's `unitTest` support is not
+used — it boots NeoForge inside the test JVM, and on NeoForge 26.1
+(`noLegacyClasspath`) FML's module loader cannot see `build/classes/java/test`,
+so every test class would fail with `ClassNotFoundException`.
 
 ## Git hooks
 
