@@ -1,0 +1,35 @@
+package com.skylark193.lavainfused.data;
+
+import java.util.concurrent.CompletableFuture;
+
+import com.skylark193.lavainfused.LavaInfused;
+import com.skylark193.lavainfused.block.ModBlocks;
+
+import net.minecraft.core.HolderLookup;
+import net.minecraft.data.PackOutput;
+import net.minecraft.tags.BlockTags;
+import net.neoforged.neoforge.common.data.BlockTagsProvider;
+
+/**
+ * Block tags for Lava-Infused blocks: pickaxe-mineable and stone tool tier.
+ */
+public final class ModBlockTagsProvider extends BlockTagsProvider {
+    public ModBlockTagsProvider(
+            PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+        super(output, lookupProvider, LavaInfused.MODID);
+    }
+
+    @Override
+    protected void addTags(HolderLookup.Provider registries) {
+        this.tag(BlockTags.MINEABLE_WITH_PICKAXE).add(
+                ModBlocks.LAVA_INFUSED_STONE.get(),
+                ModBlocks.LAVA_INFUSED_COBBLESTONE.get(),
+                ModBlocks.LAVA_INFUSED_DEEPSLATE.get(),
+                ModBlocks.LAVA_INFUSED_COBBLED_DEEPSLATE.get());
+        this.tag(BlockTags.NEEDS_STONE_TOOL).add(
+                ModBlocks.LAVA_INFUSED_STONE.get(),
+                ModBlocks.LAVA_INFUSED_COBBLESTONE.get(),
+                ModBlocks.LAVA_INFUSED_DEEPSLATE.get(),
+                ModBlocks.LAVA_INFUSED_COBBLED_DEEPSLATE.get());
+    }
+}
