@@ -48,6 +48,13 @@ blockstates, block and item models, block tags, loot tables, recipes and their
 advancements, worldgen configured/placed features and the biome modifier, and
 `assets/lavainfused/lang/en_us.json`.
 
+Furnace content is included: `ModRecipeProvider` emits the four furnace
+crafting recipes (and their `misc`-category advancements), `ModBlockTagsProvider`
+adds all four furnaces to the pickaxe/stone-tool tags,
+`ModBlockLootProvider` gives each furnace a self-drop table, and
+`ModModelProvider` emits the orientable furnace models. The furnace speed and
+fuel-adjustment strings are emitted by `ModLanguageProvider`.
+
 - Providers are registered by `DataGenerators` (server-safe) and
   `ClientDataGenerators` (client-only model generation).
 - The run passes `--existing src/main/resources`, so datagen is aware of assets
@@ -84,8 +91,14 @@ Repository inputs and outputs:
 
 | Path | Contents |
 | --- | --- |
-| `tools/textures/base/` | Base textures: `stone`, `cobblestone`, `deepslate`, `deepslate_top`, `cobbled_deepslate` |
-| `src/main/resources/assets/lavainfused/textures/block/` | Generated textures: `lava_infused_stone`, `lava_infused_cobblestone`, `lava_infused_deepslate_side`, `lava_infused_deepslate_top`, `lava_infused_cobbled_deepslate` (each with a `.png.mcmeta`) |
+| `tools/textures/base/` | Block bases: `stone`, `cobblestone`, `deepslate`, `deepslate_top`, `cobbled_deepslate`. Furnace bases: `furnace_{base,iron,gold,diamond}_{front,front_on,side,top}.png` |
+| `src/main/resources/assets/lavainfused/textures/block/` | Generated textures: `lava_infused_stone`, `lava_infused_cobblestone`, `lava_infused_deepslate_side`, `lava_infused_deepslate_top`, `lava_infused_cobbled_deepslate`, and 16 furnace textures — `{lava_infused,iron_lava_infused,gold_lava_infused,diamond_lava_infused}_furnace_{front,front_on,side,top}.png` (each with a `.png.mcmeta`) |
+
+The `build` subcommand writes both groups: five Lava-Infused block textures and
+16 animated furnace textures (4 tiers x `_front`, `_front_on`, `_side`, `_top`).
+The base tier uses a furnace body base, while the iron, gold, and diamond tiers
+use Block of Iron, Block of Gold, and Block of Diamond bases with furnace faces,
+each overlaid with lava veins.
 
 Each generated texture has a fixed seed and vein-width override declared in the
 script's `ASSET_SPECS` table, so rerunning the build reproduces the committed
@@ -99,7 +112,7 @@ option list. The subcommands are:
 | Subcommand | Purpose |
 | --- | --- |
 | `bases` | Regenerate the bundled procedural base textures into `tools/textures/base` (`--out`) |
-| `build` | Regenerate the bundled bases and all five Lava-Infused block textures (`--base-dir`, `--out-dir`, `--preview-dir`) |
+| `build` | Regenerate the bundled bases and all 21 committed textures: the five Lava-Infused blocks and the 16 furnace textures (`--base-dir`, `--out-dir`, `--preview-dir`) |
 | `generate` | Overlay veins on a single base texture (`--base`, `--out`, `--seed`, plus width/speed/frame options) |
 | `preview` | Write a scaled 2x2 contact sheet that tiles one frame in both axes at four animation stages |
 | `stats` | Print frame count, opaque pixel share, and hot-pixel share for one or more textures |
@@ -142,6 +155,20 @@ used — it boots NeoForge inside the test JVM, and on NeoForge 26.1
 (`noLegacyClasspath`) FML's module loader cannot see `build/classes/java/test`,
 so every test class would fail with `ClassNotFoundException`.
 
+This is why the furnace mechanics were split into pure-logic classes that
+neither touch registries nor bootstrap Minecraft:
+
+| Test | Covers |
+| --- | --- |
+| `furnace/LavaFurnaceMathTest` | Units-based progress, fuel units with and without fuel adjustment, clamping, and display formatting |
+| `furnace/LavaFurnaceTierTest` | Tier ids, 150/175/200/225 defaults, the 25-point step between tiers, naming scheme, and codec round-trips |
+| `config/LavaInfusedConfigTest` | Retroactive-generation toggle logic |
+| `world/LavaVeinPlacerTest`, `world/RetroactiveGenerationDataTest` | Deterministic vein planning and per-chunk `SavedData` |
+| `ModInfoTest` | Metadata expansion properties |
+
+Keep new tests pure logic: do not touch Minecraft bootstrap, registries, or FML
+classes from them.
+
 ## Git hooks
 
 After cloning, enable the repository hooks once:
@@ -167,6 +194,27 @@ mkdocs serve
 
 Open <http://127.0.0.1:8000/>. Use `mkdocs build --strict` to reproduce the CI
 documentation check exactly.
+
+## Optional compatibility mods in development
+
+JEI and Jade are compile-only dependencies, added to the runtime classpath of
+the development runs only:
+
+```groovy
+compileOnly 'mezz.jei:jei-26.1.2-neoforge:29.54.0.123'
+localRuntime 'mezz.jei:jei-26.1.2-neoforge:29.54.0.123'
+compileOnly 'maven.modrinth:nvQzSEkH:26.1.12+neoforge'   // Jade
+localRuntime 'maven.modrinth:nvQzSEkH:26.1.12+neoforge'
+```
+
+`build.gradle` declares the BlameJared maven (JEI) and Modrinth maven (Jade)
+repositories with restricted `content` filters. Using `localRuntime` rather than
+`implementation` keeps both mods out of the shipped dependency set — they are
+declared as optional in `neoforge.mods.toml` and the mod loads without them.
+
+Both integration packages are guarded so a missing mod never breaks class
+loading: JEI code lives under `client/compat/jei` (client-only, driven by
+`@JeiPlugin`), and Jade code under `compat/jade` (driven by `@WailaPlugin`).
 
 ## Release tooling
 

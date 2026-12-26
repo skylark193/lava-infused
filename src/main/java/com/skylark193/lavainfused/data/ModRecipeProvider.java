@@ -10,13 +10,15 @@ import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 
 /**
  * Recipes for Lava-Infused blocks: smelting cobbled forms back into their
- * smooth forms, mirroring vanilla stone and deepslate.
+ * smooth forms, mirroring vanilla stone and deepslate, and tiered crafting
+ * recipes for the Lava-Infused furnaces.
  */
 public final class ModRecipeProvider extends RecipeProvider {
     public ModRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
@@ -29,6 +31,47 @@ public final class ModRecipeProvider extends RecipeProvider {
         this.smelt(
                 ModBlocks.LAVA_INFUSED_COBBLED_DEEPSLATE.get(),
                 ModBlocks.LAVA_INFUSED_DEEPSLATE.get());
+
+        // Mirror vanilla's misc category for furnaces.
+        this.shaped(RecipeCategory.MISC, ModBlocks.LAVA_INFUSED_FURNACE.get())
+                .define('C', Ingredient.of(
+                        ModBlocks.LAVA_INFUSED_COBBLESTONE.get(),
+                        ModBlocks.LAVA_INFUSED_COBBLED_DEEPSLATE.get()))
+                .pattern("CCC")
+                .pattern("C C")
+                .pattern("CCC")
+                .unlockedBy("has_lava_infused_cobblestone",
+                        this.has(ModBlocks.LAVA_INFUSED_COBBLESTONE.get()))
+                .unlockedBy("has_lava_infused_cobbled_deepslate",
+                        this.has(ModBlocks.LAVA_INFUSED_COBBLED_DEEPSLATE.get()))
+                .save(this.output);
+
+        this.shaped(RecipeCategory.MISC, ModBlocks.IRON_LAVA_INFUSED_FURNACE.get())
+                .define('I', Items.IRON_BLOCK)
+                .define('F', ModBlocks.LAVA_INFUSED_FURNACE.get())
+                .pattern("III")
+                .pattern("IFI")
+                .pattern("III")
+                .unlockedBy("has_iron_block", this.has(Items.IRON_BLOCK))
+                .save(this.output);
+
+        this.shaped(RecipeCategory.MISC, ModBlocks.GOLD_LAVA_INFUSED_FURNACE.get())
+                .define('G', Items.GOLD_BLOCK)
+                .define('F', ModBlocks.IRON_LAVA_INFUSED_FURNACE.get())
+                .pattern("GGG")
+                .pattern("GFG")
+                .pattern("GGG")
+                .unlockedBy("has_gold_block", this.has(Items.GOLD_BLOCK))
+                .save(this.output);
+
+        this.shaped(RecipeCategory.MISC, ModBlocks.DIAMOND_LAVA_INFUSED_FURNACE.get())
+                .define('D', Items.DIAMOND_BLOCK)
+                .define('F', ModBlocks.GOLD_LAVA_INFUSED_FURNACE.get())
+                .pattern("DDD")
+                .pattern("DFD")
+                .pattern("DDD")
+                .unlockedBy("has_diamond_block", this.has(Items.DIAMOND_BLOCK))
+                .save(this.output);
     }
 
     private void smelt(ItemLike input, ItemLike result) {

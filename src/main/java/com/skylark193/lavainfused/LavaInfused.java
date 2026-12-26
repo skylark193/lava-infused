@@ -4,9 +4,11 @@ import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
 import com.skylark193.lavainfused.block.ModBlocks;
+import com.skylark193.lavainfused.block.entity.ModBlockEntities;
 import com.skylark193.lavainfused.config.LavaInfusedConfig;
 import com.skylark193.lavainfused.creative.ModCreativeTabs;
 import com.skylark193.lavainfused.data.DataGenerators;
+import com.skylark193.lavainfused.inventory.ModMenus;
 import com.skylark193.lavainfused.item.ModItems;
 import com.skylark193.lavainfused.world.RetroactiveGeneration;
 
@@ -35,6 +37,8 @@ public final class LavaInfused {
     public LavaInfused(IEventBus modEventBus, ModContainer modContainer) {
         ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
+        ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
+        ModMenus.MENUS.register(modEventBus);
         ModCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
 
         modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, LavaInfusedConfig.SPEC);

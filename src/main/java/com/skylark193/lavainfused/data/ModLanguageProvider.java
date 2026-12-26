@@ -23,6 +23,10 @@ public final class ModLanguageProvider extends LanguageProvider {
         this.addBlock(ModBlocks.LAVA_INFUSED_COBBLESTONE, "Lava-Infused Cobblestone");
         this.addBlock(ModBlocks.LAVA_INFUSED_DEEPSLATE, "Lava-Infused Deepslate");
         this.addBlock(ModBlocks.LAVA_INFUSED_COBBLED_DEEPSLATE, "Lava-Infused Cobbled Deepslate");
+        this.addBlock(ModBlocks.LAVA_INFUSED_FURNACE, "Lava-Infused Furnace");
+        this.addBlock(ModBlocks.IRON_LAVA_INFUSED_FURNACE, "Iron Lava-Infused Furnace");
+        this.addBlock(ModBlocks.GOLD_LAVA_INFUSED_FURNACE, "Gold Lava-Infused Furnace");
+        this.addBlock(ModBlocks.DIAMOND_LAVA_INFUSED_FURNACE, "Diamond Lava-Infused Furnace");
 
         this.add(ModCreativeTabs.LAVA_INFUSED_TITLE_KEY, "Lava-Infused");
 
@@ -32,5 +36,51 @@ public final class ModLanguageProvider extends LanguageProvider {
                 "Retroactive Stone Generation");
         this.add(LavaInfusedConfig.TRANSLATION_PREFIX + "retroactive_deepslate_generation",
                 "Retroactive Deepslate Generation");
+
+        this.add(LavaInfusedConfig.TRANSLATION_PREFIX + "furnace_base_speed",
+                "Lava-Infused Furnace Speed (100-400)");
+        this.add(LavaInfusedConfig.TRANSLATION_PREFIX + "furnace_iron_speed",
+                "Iron Lava-Infused Furnace Speed (100-400)");
+        this.add(LavaInfusedConfig.TRANSLATION_PREFIX + "furnace_gold_speed",
+                "Gold Lava-Infused Furnace Speed (100-400)");
+        this.add(LavaInfusedConfig.TRANSLATION_PREFIX + "furnace_diamond_speed",
+                "Diamond Lava-Infused Furnace Speed (100-400)");
+        this.add(LavaInfusedConfig.TRANSLATION_PREFIX + "furnace_fuel_adjustment",
+                "Adjust Fuel Burn Time for Furnace Speed");
+
+        this.add("gui.lavainfused.furnace.info_button", "i");
+        this.add("gui.lavainfused.furnace.info_button.tooltip", "Show furnace details");
+        this.add("gui.lavainfused.furnace.info.status", "Status: %s");
+        this.add("gui.lavainfused.furnace.info.speed", "Speed: %s%%");
+        this.add("gui.lavainfused.furnace.info.fuel_adjustment", "Fuel adjustment: %s");
+        this.add("gui.lavainfused.furnace.info.progress", "Progress: %s%%");
+        this.add("gui.lavainfused.furnace.info.time_per_item", "Time per item: %s");
+        this.add("gui.lavainfused.furnace.info.items_left", "Items left in fuel: %s");
+        this.add("gui.lavainfused.furnace.info.fuel", "Fuel: %s / %s");
+        this.add("gui.lavainfused.furnace.status.smelting", "Smelting");
+        this.add("gui.lavainfused.furnace.status.paused", "Paused (fuel stored)");
+        this.add("gui.lavainfused.furnace.status.idle", "Idle");
+        this.add("gui.lavainfused.furnace.on", "On");
+        this.add("gui.lavainfused.furnace.off", "Off");
+
+        this.add("gui.lavainfused.jei.fuel_category", "%s Fuels");
+        this.add("gui.lavainfused.jei.fuel.duration", "Burns for %s");
+        this.add("gui.lavainfused.jei.fuel.smelt_count", "At %s%% speed: %s items");
+        this.add("gui.lavainfused.jei.fuel.tooltip.duration", "Lasts %s at current speed");
+        this.add("gui.lavainfused.jei.fuel.tooltip.adjustment", "Speed-adjusted fuel: %s");
+        this.add("gui.lavainfused.jei.clickable.smelting", "Show smelting recipes");
+        this.add("gui.lavainfused.jei.clickable.fuel", "Show fuels for %s");
+
+        this.add("tooltip.lavainfused.jade.status", "Status: %s");
+        this.add("tooltip.lavainfused.jade.status.smelting", "Smelting");
+        this.add("tooltip.lavainfused.jade.status.paused", "Paused (fuel stored)");
+        this.add("tooltip.lavainfused.jade.status.idle", "Idle");
+        this.add("tooltip.lavainfused.jade.speed", "Speed: %s%%");
+        this.add("tooltip.lavainfused.jade.fuel_adjustment", "Fuel adjustment: %s");
+        this.add("tooltip.lavainfused.jade.on", "On");
+        this.add("tooltip.lavainfused.jade.off", "Off");
+        this.add("tooltip.lavainfused.jade.progress", "Progress: %s%%");
+        this.add("tooltip.lavainfused.jade.items_left", "Items left in fuel: %s");
+        this.add("tooltip.lavainfused.jade.fuel", "Fuel: %s / %s");
     }
 }

@@ -13,8 +13,16 @@ Deepslate, and Cobbled Deepslate — that emit light level 4, generate in the
 Overworld, and can be added to existing worlds through an optional, off-by-default
 retroactive generation pass.
 
+Built from those blocks are four tiered **Lava-Infused Furnaces** (base, iron,
+gold, and diamond) that smelt faster than a vanilla furnace, with a live info
+panel in the furnace GUI, optional JEI fuel categories, and an optional Jade
+overlay.
+
 - [Blocks and Items](gameplay/blocks.md) — block properties, drops, smelting,
   creative tab, and animated textures.
+- [Lava-Infused Furnaces](gameplay/furnaces.md) — the four furnace tiers,
+  crafting recipes, speed and fuel configuration, GUI info panel, and JEI/Jade
+  integration.
 - [World Generation](gameplay/world-generation.md) — chunk-generation features,
   biome modifier, and retroactive generation configuration.
 
@@ -26,6 +34,10 @@ retroactive generation pass.
 | NeoForge | 26.1.2.130 or newer compatible |
 | Java | 25 |
 | Gradle | 9.2.1 (via wrapper) |
+
+JEI (`jei`, 29.0.0 or newer) and Jade (`jade`, 26.0.0 or newer) are optional.
+Lava-Infused adds furnace fuel and status read-outs to both when they are
+installed and runs normally without them.
 
 ## Quick start
 

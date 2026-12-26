@@ -1,7 +1,9 @@
 package com.skylark193.lavainfused.block;
 
 import com.skylark193.lavainfused.LavaInfused;
+import com.skylark193.lavainfused.furnace.LavaFurnaceTier;
 
+import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -16,8 +18,11 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * light level and placement rules.</p>
  */
 public final class ModBlocks {
-    /** Light emitted by every Lava-Infused block. */
+    /** Ambient light emitted by every Lava-Infused block. */
     public static final int LIGHT_LEVEL = 4;
+
+    /** Light emitted by a lit Lava-Infused furnace, matching the vanilla furnace. */
+    public static final int LIT_FURNACE_LIGHT_LEVEL = 13;
 
     /** Deferred register for all mod blocks. */
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(LavaInfused.MODID);
@@ -42,7 +47,45 @@ public final class ModBlocks {
             Block::new,
             () -> lavaInfusedProperties(Blocks.COBBLED_DEEPSLATE));
 
+    public static final DeferredBlock<LavaFurnaceBlock> LAVA_INFUSED_FURNACE = registerFurnace(LavaFurnaceTier.BASE);
+
+    public static final DeferredBlock<LavaFurnaceBlock> IRON_LAVA_INFUSED_FURNACE = registerFurnace(LavaFurnaceTier.IRON);
+
+    public static final DeferredBlock<LavaFurnaceBlock> GOLD_LAVA_INFUSED_FURNACE = registerFurnace(LavaFurnaceTier.GOLD);
+
+    public static final DeferredBlock<LavaFurnaceBlock> DIAMOND_LAVA_INFUSED_FURNACE = registerFurnace(LavaFurnaceTier.DIAMOND);
+
     private ModBlocks() {}
+
+    /** Returns the registered furnace block for the given tier. */
+    public static DeferredBlock<LavaFurnaceBlock> furnace(LavaFurnaceTier tier) {
+        return switch (tier) {
+            case BASE -> LAVA_INFUSED_FURNACE;
+            case IRON -> IRON_LAVA_INFUSED_FURNACE;
+            case GOLD -> GOLD_LAVA_INFUSED_FURNACE;
+            case DIAMOND -> DIAMOND_LAVA_INFUSED_FURNACE;
+        };
+    }
+
+    private static DeferredBlock<LavaFurnaceBlock> registerFurnace(LavaFurnaceTier tier) {
+        return BLOCKS.registerBlock(
+                tier.id(),
+                properties -> new LavaFurnaceBlock(tier, properties),
+                ModBlocks::furnaceProperties);
+    }
+
+    /**
+     * Copies the vanilla furnace's break/explosion/sound properties while
+     * emitting ambient Lava-Infused light when unlit and vanilla furnace light
+     * when actively smelting.
+     */
+    @SuppressWarnings("deprecation")
+    private static BlockBehaviour.Properties furnaceProperties() {
+        return BlockBehaviour.Properties.ofLegacyCopy(Blocks.FURNACE)
+                .lightLevel(state -> state.getValue(AbstractFurnaceBlock.LIT)
+                        ? LIT_FURNACE_LIGHT_LEVEL
+                        : LIGHT_LEVEL);
+    }
 
     /**
      * Copies a vanilla block's behaviour while keeping this mod's description

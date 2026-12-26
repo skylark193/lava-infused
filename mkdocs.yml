@@ -52,6 +52,7 @@ nav:
       - Development Setup: getting-started/development.md
   - Gameplay:
       - Blocks and Items: gameplay/blocks.md
+      - Lava-Infused Furnaces: gameplay/furnaces.md
       - World Generation: gameplay/world-generation.md
   - Project:
       - Architecture: project/architecture.md

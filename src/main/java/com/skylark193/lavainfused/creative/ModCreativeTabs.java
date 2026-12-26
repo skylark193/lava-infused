@@ -30,6 +30,10 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.LAVA_INFUSED_COBBLESTONE.get());
                         output.accept(ModItems.LAVA_INFUSED_DEEPSLATE.get());
                         output.accept(ModItems.LAVA_INFUSED_COBBLED_DEEPSLATE.get());
+                        output.accept(ModItems.LAVA_INFUSED_FURNACE.get());
+                        output.accept(ModItems.IRON_LAVA_INFUSED_FURNACE.get());
+                        output.accept(ModItems.GOLD_LAVA_INFUSED_FURNACE.get());
+                        output.accept(ModItems.DIAMOND_LAVA_INFUSED_FURNACE.get());
                     })
                     .build());
 

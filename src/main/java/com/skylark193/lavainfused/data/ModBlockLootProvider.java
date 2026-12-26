@@ -34,6 +34,14 @@ public final class ModBlockLootProvider extends BlockLootSubProvider {
                 this.createSingleItemTable(ModBlocks.LAVA_INFUSED_COBBLESTONE.get()));
         this.add(ModBlocks.LAVA_INFUSED_COBBLED_DEEPSLATE.get(),
                 this.createSingleItemTable(ModBlocks.LAVA_INFUSED_COBBLED_DEEPSLATE.get()));
+        this.add(ModBlocks.LAVA_INFUSED_FURNACE.get(),
+                this.createSingleItemTable(ModBlocks.LAVA_INFUSED_FURNACE.get()));
+        this.add(ModBlocks.IRON_LAVA_INFUSED_FURNACE.get(),
+                this.createSingleItemTable(ModBlocks.IRON_LAVA_INFUSED_FURNACE.get()));
+        this.add(ModBlocks.GOLD_LAVA_INFUSED_FURNACE.get(),
+                this.createSingleItemTable(ModBlocks.GOLD_LAVA_INFUSED_FURNACE.get()));
+        this.add(ModBlocks.DIAMOND_LAVA_INFUSED_FURNACE.get(),
+                this.createSingleItemTable(ModBlocks.DIAMOND_LAVA_INFUSED_FURNACE.get()));
     }
 
     /**

@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_lava_infused_cobbled_deepslate": {
+      "conditions": {
+        "items": [
+          {
+            "items": "lavainfused:lava_infused_cobbled_deepslate"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_lava_infused_cobblestone": {
+      "conditions": {
+        "items": [
+          {
+            "items": "lavainfused:lava_infused_cobblestone"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "lavainfused:lava_infused_furnace"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_lava_infused_cobblestone",
+      "has_lava_infused_cobbled_deepslate"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "lavainfused:lava_infused_furnace"
+    ]
+  }
+}

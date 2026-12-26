@@ -458,6 +458,281 @@ BASE_GENERATORS = {
 }
 
 
+# Furnace tier palettes: (shadow, dark, mid, light, highlight, trim).
+_FURNACE_PALETTES: dict[str, tuple[tuple[int, int, int], ...]] = {
+    "base": (
+        (30, 28, 27),
+        (58, 54, 52),
+        (92, 86, 81),
+        (126, 117, 109),
+        (164, 153, 141),
+        (76, 68, 62),
+    ),
+    "iron": (
+        (44, 48, 54),
+        (78, 84, 93),
+        (122, 130, 141),
+        (170, 178, 188),
+        (224, 230, 237),
+        (102, 110, 122),
+    ),
+    "gold": (
+        (94, 60, 8),
+        (148, 100, 14),
+        (204, 152, 26),
+        (244, 198, 58),
+        (255, 226, 118),
+        (174, 118, 16),
+    ),
+    "diamond": (
+        (16, 74, 86),
+        (26, 112, 128),
+        (46, 166, 180),
+        (98, 218, 226),
+        (202, 252, 250),
+        (34, 138, 152),
+    ),
+}
+
+_FURNACE_FACES = ("front", "front_on", "side", "top")
+
+
+def _furnace_color(
+    palette: tuple[tuple[int, int, int], ...], t: float
+) -> tuple[int, int, int]:
+    shadow, dark, mid, light, highlight, _trim = palette
+    t = clamp01(t)
+    if t < 0.2:
+        return mix3(shadow, dark, t / 0.2)
+    if t < 0.55:
+        return mix3(dark, mid, (t - 0.2) / 0.35)
+    if t < 0.85:
+        return mix3(mid, light, (t - 0.55) / 0.30)
+    return mix3(light, highlight, (t - 0.85) / 0.15)
+
+
+def _metal_body(size: int, seed: int, palette: tuple[tuple[int, int, int], ...]) -> list[list[RGBA]]:
+    """Tileable beveled metal/stone plate used as the furnace body."""
+    shadow, dark, mid, light, highlight, trim = palette
+    rows: list[list[RGBA]] = []
+    for y in range(size):
+        row: list[RGBA] = []
+        for x in range(size):
+            edge = min(x, y, size - 1 - x, size - 1 - y)
+            macro = periodic_value_noise(x, y, size, 4, 4, seed)
+            detail = periodic_value_noise(x, y, size, 8, 8, seed + 5)
+            fine = rand01(x, y, seed, 11)
+            t = 0.40 * macro + 0.34 * detail + 0.26 * fine
+            # Directional bevel: light from the top-left.
+            bevel = 1.0 - (x + y) / (2.0 * (size - 1))
+            t = 0.72 * t + 0.28 * bevel
+            if edge == 0:
+                if x == 0 or y == 0:
+                    color = mix3(dark, trim, 0.35)
+                else:
+                    color = mix3(shadow, dark, 0.45)
+            elif edge == 1:
+                if x == 1 or y == 1:
+                    t = 0.62 + 0.22 * t
+                else:
+                    t = 0.24 + 0.18 * t
+                color = _furnace_color(palette, t + 0.10)
+            else:
+                # Slight recessed inner panel to read as a machine casing.
+                if edge == 2:
+                    t -= 0.10 if (x == 2 or y == 2) else -0.04
+                color = _furnace_color(palette, t)
+            # Corner rivets on the inner bezel.
+            if (x in (2, size - 3)) and (y in (2, size - 3)) and edge >= 2:
+                color = highlight if (x + y) % 2 == 0 else mix3(light, highlight, 0.55)
+                if x == size - 3 or y == size - 3:
+                    color = mix3(light, shadow, 0.25)
+            row.append((color[0], color[1], color[2], 255))
+        rows.append(row)
+    return rows
+
+
+def _draw_firebox(
+    rows: list[list[RGBA]],
+    palette: tuple[tuple[int, int, int], ...],
+    lit: bool,
+    seed: int,
+) -> None:
+    size = len(rows)
+    shadow, dark, mid, light, highlight, trim = palette
+    x0, x1 = 4, size - 5
+    y0, y1 = 6, size - 3
+    # Iron lintel above the firebox.
+    for x in range(x0, x1 + 1):
+        if x in (x0, x1):
+            rows[y0 - 1][x] = (*mix3(dark, trim, 0.4), 255)
+        else:
+            rows[y0 - 1][x] = (*mix3(mid, light, 0.35), 255)
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            # Rounded arch at the top corners.
+            if y == y0 and x in (x0, x1):
+                rows[y][x] = (*mix3(dark, trim, 0.3), 255)
+                continue
+            if lit:
+                # Radial fire glow from the lower center of the chamber.
+                dx = (x - 7.5) / 4.1
+                dy = (y - 10.6) / 3.6
+                heat = 1.0 - min(1.0, math.hypot(dx, dy))
+                heat += (rand01(x, y, seed, 13) - 0.5) * 0.30
+                heat += (periodic_value_noise(x, y, size, 4, 4, seed + 23) - 0.5) * 0.24
+                heat = clamp01(heat)
+                if heat > 0.68:
+                    color = mix3((255, 204, 64), (255, 252, 214), (heat - 0.68) / 0.32)
+                elif heat > 0.36:
+                    color = mix3((224, 74, 12), (255, 176, 32), (heat - 0.36) / 0.32)
+                else:
+                    color = mix3((54, 16, 10), (156, 38, 8), heat / 0.36)
+            else:
+                # Cold soot-black chamber with a faint ember glow low down.
+                soot = 0.17 + 0.12 * rand01(x, y, seed, 17)
+                ember = 1.0 if (y >= y1 - 1 and 6 <= x <= 9 and (x + y) % 4 != 0) else 0.0
+                if ember > 0:
+                    color = mix3((56, 18, 10), (128, 38, 14), rand01(x, y, seed, 19))
+                else:
+                    color = mix3((22, 18, 17), (58, 44, 38), soot)
+            rows[y][x] = (color[0], color[1], color[2], 255)
+    # Dark grate bars across the firebox.
+    for y in (y0 + 3, y1 - 2):
+        for x in range(x0 + 1, x1):
+            if (x + y) % 5 == 0:
+                continue
+            color = mix3(shadow, dark, 0.55 if lit else 0.3)
+            rows[y][x] = (color[0], color[1], color[2], 255)
+    # Warm rim on the lit chamber.
+    if lit:
+        warm = mix3(mid, (255, 172, 62), 0.55)
+        for x in range(x0 + 1, x1):
+            rows[y0][x] = (warm[0], warm[1], warm[2], 255)
+
+
+def make_furnace_base(tier: str, face: str, size: int = 16) -> list[list[RGBA]]:
+    """Original procedural furnace texture for one tier and face."""
+    if tier not in _FURNACE_PALETTES:
+        raise ValueError(f"unknown furnace tier: {tier}")
+    if face not in _FURNACE_FACES:
+        raise ValueError(f"unknown furnace face: {face}")
+    palette = _FURNACE_PALETTES[tier]
+    shadow, dark, mid, light, highlight, trim = palette
+    seed = 7000 + list(_FURNACE_PALETTES).index(tier) * 43 + _FURNACE_FACES.index(face) * 7
+    rows = _metal_body(size, seed, palette)
+
+    if face in ("front", "front_on"):
+        # Top exhaust vent.
+        for x in range(5, size - 5):
+            rows[2][x] = (*mix3(shadow, dark, 0.55), 255)
+            rows[3][x] = (*mix3(shadow, dark, 0.35), 255)
+            if x in (5, size - 6):
+                rows[2][x] = (*mix3(mid, light, 0.35), 255)
+        for x in (7, 8, 9):
+            rows[2][x] = (*mix3(dark, mid, 0.45), 255)
+        _draw_firebox(rows, palette, face == "front_on", seed)
+        # Tier accent inlay on the brow above the firebox.
+        for x in range(6, size - 6):
+            rows[4][x] = (*mix3(trim, highlight, 0.45), 255)
+        return rows
+
+    if face == "side":
+        if tier == "base":
+            # Stone brickwork with a pair of narrow vent slits.
+            for y in (5, 10):
+                for x in range(3, size - 3):
+                    shade = mix3(shadow, dark, 0.5) if (x + y) % 4 else mix3(mid, light, 0.25)
+                    rows[y][x] = (shade[0], shade[1], shade[2], 255)
+            for y in range(6, 10):
+                for x in (6, 7, 9, 10):
+                    t = 0.22 + 0.10 * rand01(x, y, seed, 31)
+                    c = mix3(shadow, dark, t)
+                    rows[y][x] = (c[0], c[1], c[2], 255)
+            for x in (5, 8, 11):
+                rows[6][x] = (*mix3(trim, mid, 0.4), 255)
+                rows[9][x] = (*mix3(trim, mid, 0.4), 255)
+        elif tier == "iron":
+            # Riveted cross-brace.
+            for i in range(4, size - 4):
+                for p in ((i, 8), (8, i), (i, 7), (7, i)):
+                    x, y = p
+                    if 2 <= x <= size - 3 and 2 <= y <= size - 3:
+                        c = mix3(light, highlight, 0.45 if (x + y) % 3 == 0 else 0.15)
+                        rows[y][x] = (c[0], c[1], c[2], 255)
+            for x, y in ((4, 4), (size - 5, 4), (4, size - 5), (size - 5, size - 5)):
+                rows[y][x] = (*highlight, 255)
+                rows[y + 1][x] = (*mix3(trim, shadow, 0.35), 255)
+                rows[y][x + 1] = (*mix3(trim, shadow, 0.35), 255)
+        elif tier == "gold":
+            # Embossed diamond medallion.
+            cx = cy = (size - 1) / 2.0
+            for y in range(3, size - 3):
+                for x in range(3, size - 3):
+                    d = abs(x - cx) + abs(y - cy)
+                    if d <= 5.2:
+                        if d >= 4.2:
+                            c = mix3(light, highlight, 0.6)
+                        elif x < cx and y < cy:
+                            c = mix3(light, highlight, 0.45)
+                        elif x > cx and y > cy:
+                            c = mix3(dark, mid, 0.4)
+                        else:
+                            c = mix3(mid, light, 0.45)
+                        rows[y][x] = (c[0], c[1], c[2], 255)
+            for x, y in ((7, 7), (8, 7), (7, 8)):
+                rows[y][x] = (*highlight, 255)
+            rows[8][8] = (*mix3(light, highlight, 0.5), 255)
+        else:
+            # Faceted gem set into a dark bezel.
+            cx = cy = (size - 1) / 2.0
+            for y in range(3, size - 3):
+                for x in range(3, size - 3):
+                    d = abs(x - cx) + abs(y - cy)
+                    if d <= 5.2:
+                        if d >= 4.2:
+                            c = mix3(trim, dark, 0.35)
+                        elif d >= 3.2:
+                            c = mix3(light, highlight, 0.55)
+                        elif (x - cx) * (y - cy) < 0:
+                            c = mix3(light, highlight, 0.30)
+                        else:
+                            c = mix3(mid, light, 0.55)
+                        rows[y][x] = (c[0], c[1], c[2], 255)
+            for x, y in ((8, 7), (7, 8)):
+                rows[y][x] = (*highlight, 255)
+            rows[7][7] = (245, 255, 254, 255)
+        return rows
+
+    # Top face: concentric plate, central exhaust grate, tier-colored inlay ring.
+    cx = cy = (size - 1) / 2.0
+    for y in range(3, size - 3):
+        for x in range(3, size - 3):
+            d = max(abs(x - cx), abs(y - cy))
+            if d <= 1.2:
+                c = mix3(shadow, dark, 0.62)
+            elif d <= 2.2:
+                c = mix3(trim, mid, 0.40 if tier == "base" else 0.58)
+            elif d <= 3.2:
+                c = mix3(light, highlight, 0.55)
+            else:
+                c = mix3(mid, light, 0.25)
+            if d <= 1.2 and (y in (7, 8)) and (x % 2 == 0):
+                c = mix3(shadow, dark, 0.25)
+            rows[y][x] = (c[0], c[1], c[2], 255)
+    # Subtle corner bolt on each quadrant of the top plate.
+    for x, y in ((4, 4), (size - 5, 4), (4, size - 5), (size - 5, size - 5)):
+        rows[y][x] = (*highlight, 255)
+        rows[y + 1][x] = (*mix3(shadow, dark, 0.45), 255)
+    return rows
+
+for _tier in _FURNACE_PALETTES:
+    for _face in _FURNACE_FACES:
+        BASE_GENERATORS[f"furnace_{_tier}_{_face}"] = (
+            lambda _tier=_tier, _face=_face: make_furnace_base(_tier, _face)
+        )
+
+
 # ---------------------------------------------------------------------------
 # Animated lava-vein field
 # ---------------------------------------------------------------------------
@@ -477,6 +752,12 @@ class VeinConfig:
     speed: int = 1
     alpha_threshold: int = 1
     min_component: int = 4
+    rim_dark: float = 0.46
+    protect_border: int = 0
+    protect_rects: tuple[tuple[int, int, int, int], ...] = ()
+    protect_diamond_radius: float = 0.0
+    sparkle_rgb: tuple[int, int, int] = (255, 246, 184)
+    halo_scale: float = 1.0
 
     def validate(self) -> None:
         if self.frames < 1:
@@ -489,6 +770,12 @@ class VeinConfig:
             raise ValueError("alpha_threshold must be 0..255")
         if self.min_component < 1:
             raise ValueError("min_component must be >= 1")
+        if not (0 <= self.rim_dark <= 1):
+            raise ValueError("rim_dark must be 0..1")
+        if self.protect_border < 0:
+            raise ValueError("protect_border must be >= 0")
+        if self.halo_scale < 0:
+            raise ValueError("halo_scale must be >= 0")
 
 
 @dataclass(frozen=True)
@@ -720,6 +1007,25 @@ def generate_frames(
     base_rgb = [[(r, g, b) for r, g, b, _a in row] for row in base_rows]
     alpha = [[a for _r, _g, _b, a in row] for row in base_rows]
     visible = [[a >= config.alpha_threshold for a in row] for row in alpha]
+    # Hardware details listed in protect_rects and the border ring stay free of
+    # veins so furnace faces keep their firebox, vent, medallion, and bezel.
+    protected = [[False] * size for _ in range(size)]
+    if config.protect_border > 0:
+        border = config.protect_border
+        for y in range(size):
+            for x in range(size):
+                if x < border or y < border or x >= size - border or y >= size - border:
+                    protected[y][x] = True
+    for x0, y0, x1, y1 in config.protect_rects:
+        for y in range(max(0, y0), min(size - 1, y1) + 1):
+            for x in range(max(0, x0), min(size - 1, x1) + 1):
+                protected[y][x] = True
+    if config.protect_diamond_radius > 0:
+        cx = cy = (size - 1) / 2.0
+        for y in range(size):
+            for x in range(size):
+                if abs(x - cx) + abs(y - cy) <= config.protect_diamond_radius:
+                    protected[y][x] = True
 
     contour_modes, warp_modes, flow_modes, width_modes, drift = _make_modes(
         config.seed, size, config.speed
@@ -739,7 +1045,7 @@ def generate_frames(
 
         for y in range(size):
             for x in range(size):
-                if not visible[y][x]:
+                if not visible[y][x] or protected[y][x]:
                     continue
                 px = x + 0.5
                 py = y + 0.5
@@ -786,6 +1092,9 @@ def generate_frames(
                     continue
 
                 br, bg, bb = base_rgb[y][x]
+                if protected[y][x]:
+                    row.append((br, bg, bb, a))
+                    continue
                 dist = dists[y][x]
                 outer = outers[y][x]
                 flow = flows[y][x]
@@ -826,7 +1135,9 @@ def generate_frames(
                         * smoothstep(0.45, 0.90, edge)
                     )
                     if sparkle > 0.0:
-                        cr, cg, cb = mix3((cr, cg, cb), (255, 246, 184), 0.60 * sparkle)
+                        cr, cg, cb = mix3(
+                            (cr, cg, cb), config.sparkle_rgb, 0.60 * sparkle
+                        )
                     r, g, b = cr, cg, cb
                 else:
                     # Removed micro-islands are treated as cooled halo, not lava.
@@ -835,13 +1146,17 @@ def generate_frames(
                     if dist <= rim_end:
                         rim_t = 1.0 - (dist - outer) / max(config.rim_width, 1e-6)
                         rim_t = _smooth(clamp01(rim_t))
-                        dark_blend = 0.46 * rim_t
+                        dark_blend = config.rim_dark * rim_t
                         r = int(round(br * (1.0 - dark_blend) + 28 * dark_blend + 18 * rim_t))
                         g = int(round(bg * (1.0 - dark_blend) + 15 * dark_blend + 4 * rim_t))
                         b = int(round(bb * (1.0 - dark_blend) + 13 * dark_blend))
                     elif dist < halo_end:
                         halo_t = 1.0 - (dist - rim_end) / max(config.halo_width, 1e-6)
-                        halo_t = _smooth(clamp01(halo_t)) * config.flow_strength
+                        halo_t = (
+                            _smooth(clamp01(halo_t))
+                            * config.flow_strength
+                            * config.halo_scale
+                        )
                         r = int(round(br + 26 * halo_t))
                         g = int(round(bg + 8 * halo_t))
                         b = int(round(bb - 2 * halo_t))
@@ -937,6 +1252,50 @@ class AssetSpec:
     overrides: dict[str, object]
 
 
+_FRONT_OVERRIDES: dict[str, object] = {
+    "outer_width": 0.54,
+    "rim_width": 0.50,
+    "halo_width": 0.80,
+    "rim_dark": 0.28,
+    "protect_border": 1,
+    "protect_rects": ((4, 6, 11, 13), (5, 2, 10, 3), (6, 4, 9, 4)),
+    "warp_strength": 1.45,
+    "speed": 2,
+    "sparkle_rgb": (255, 252, 216),
+}
+_SIDE_OVERRIDES: dict[str, object] = {
+    "outer_width": 0.50,
+    "rim_width": 0.50,
+    "halo_width": 0.80,
+    "rim_dark": 0.28,
+    "protect_border": 1,
+    "protect_rects": ((5, 5, 10, 10),),
+    "warp_strength": 1.35,
+    "sparkle_rgb": (255, 252, 216),
+}
+_BASE_SIDE_OVERRIDES: dict[str, object] = {
+    **_SIDE_OVERRIDES,
+    "protect_rects": ((4, 4, 11, 11), (3, 5, 12, 10)),
+}
+_IRON_SIDE_OVERRIDES: dict[str, object] = {
+    **_SIDE_OVERRIDES,
+    "protect_rects": ((4, 4, 11, 11),),
+}
+_GOLD_SIDE_OVERRIDES: dict[str, object] = {
+    **_SIDE_OVERRIDES,
+    "protect_rects": (),
+    "protect_diamond_radius": 5.4,
+}
+_TOP_OVERRIDES: dict[str, object] = {
+    "outer_width": 0.48,
+    "rim_width": 0.50,
+    "halo_width": 0.75,
+    "rim_dark": 0.28,
+    "protect_border": 1,
+    "protect_rects": ((6, 6, 9, 9),),
+    "sparkle_rgb": (255, 252, 216),
+}
+
 ASSET_SPECS: tuple[AssetSpec, ...] = (
     AssetSpec("stone", "lava_infused_stone", 101, {"outer_width": 0.68}),
     AssetSpec("cobblestone", "lava_infused_cobblestone", 211, {"outer_width": 0.72}),
@@ -945,6 +1304,25 @@ ASSET_SPECS: tuple[AssetSpec, ...] = (
     AssetSpec(
         "cobbled_deepslate", "lava_infused_cobbled_deepslate", 503, {"outer_width": 0.72}
     ),
+    # Furnace tiers: 16 animated faces (front, lit front, side, top).
+    # Furnace specs keep the border ring and hardware features (firebox, vent,
+    # medallion, gem, grate) free of veins so each face and tier stays readable.
+    AssetSpec("furnace_base_front", "lava_infused_furnace_front", 606, _FRONT_OVERRIDES),
+    AssetSpec("furnace_base_front_on", "lava_infused_furnace_front_on", 606, _FRONT_OVERRIDES),
+    AssetSpec("furnace_base_side", "lava_infused_furnace_side", 613, _BASE_SIDE_OVERRIDES),
+    AssetSpec("furnace_base_top", "lava_infused_furnace_top", 603, _TOP_OVERRIDES),
+    AssetSpec("furnace_iron_front", "iron_lava_infused_furnace_front", 616, _FRONT_OVERRIDES),
+    AssetSpec("furnace_iron_front_on", "iron_lava_infused_furnace_front_on", 616, _FRONT_OVERRIDES),
+    AssetSpec("furnace_iron_side", "iron_lava_infused_furnace_side", 620, _IRON_SIDE_OVERRIDES),
+    AssetSpec("furnace_iron_top", "iron_lava_infused_furnace_top", 615, _TOP_OVERRIDES),
+    AssetSpec("furnace_gold_front", "gold_lava_infused_furnace_front", 641, _FRONT_OVERRIDES),
+    AssetSpec("furnace_gold_front_on", "gold_lava_infused_furnace_front_on", 641, _FRONT_OVERRIDES),
+    AssetSpec("furnace_gold_side", "gold_lava_infused_furnace_side", 624, _GOLD_SIDE_OVERRIDES),
+    AssetSpec("furnace_gold_top", "gold_lava_infused_furnace_top", 623, _TOP_OVERRIDES),
+    AssetSpec("furnace_diamond_front", "diamond_lava_infused_furnace_front", 681, _FRONT_OVERRIDES),
+    AssetSpec("furnace_diamond_front_on", "diamond_lava_infused_furnace_front_on", 681, _FRONT_OVERRIDES),
+    AssetSpec("furnace_diamond_side", "diamond_lava_infused_furnace_side", 642, _SIDE_OVERRIDES),
+    AssetSpec("furnace_diamond_top", "diamond_lava_infused_furnace_top", 636, _TOP_OVERRIDES),
 )
 
 
@@ -1056,17 +1434,32 @@ def self_test() -> None:
     # Basic coverage sanity: veins should be clearly visible but not cover all rock.
     for spec in ASSET_SPECS:
         base = BASE_GENERATORS[spec.key]()
-        frames = generate_frames(base, VeinConfig(seed=spec.seed, **spec.overrides))  # type: ignore[arg-type]
+        assert len(base) == 16 and all(len(row) == 16 for row in base)
+        assert all(pixel[3] == 255 for row in base for pixel in row)
+        # Measure the vein overlay against a neutral mid-gray base so bright
+        # material palettes (gold, diamond) do not skew coverage thresholds.
+        neutral = [[(80, 80, 80, 255) for _ in range(16)] for _ in range(16)]
+        frames = generate_frames(
+            neutral,
+            VeinConfig(frames=4, seed=spec.seed, **spec.overrides),  # type: ignore[arg-type]
+        )
         frame = frames[0]
-        n = len(base)
         vein_pixels = sum(
             1
-            for y in range(n)
-            for x in range(n)
-            if frame[y][x][0] >= 150 and frame[y][x][0] >= base[y][x][0] + 25
+            for y in range(16)
+            for x in range(16)
+            if _mean_abs_diff(frame[y][x], neutral[y][x]) > 12.0
         )
-        coverage = vein_pixels / (n * n)
-        assert 0.12 <= coverage <= 0.48, f"{spec.out_name}: unexpected vein coverage {coverage:.2f}"
+        coverage = vein_pixels / (16 * 16)
+        has_protected = bool(
+            spec.overrides.get("protect_border")
+            or spec.overrides.get("protect_rects")
+            or spec.overrides.get("protect_diamond_radius")
+        )
+        min_coverage = 0.06 if has_protected else 0.10
+        assert min_coverage <= coverage <= 0.55, (
+            f"{spec.out_name}: unexpected vein coverage {coverage:.2f}"
+        )
         # Interior of veins should contain bright lava pixels.
         bright = sum(
             1
