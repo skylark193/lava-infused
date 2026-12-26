@@ -2,6 +2,24 @@
 
 All notable changes to Lava-Infused are documented in this file. It is generated automatically by semantic-release from Conventional Commit messages and must not be edited by hand.
 
+## [1.1.0](https://github.com/skylark193/lava-infused/compare/v1.0.1...v1.1.0) (2026-12-26)
+
+### Features
+
+* add Lava-Infused blocks, worldgen, and retroactive generation ([#10](https://github.com/skylark193/lava-infused/issues/10)) ([422a287](https://github.com/skylark193/lava-infused/commit/422a2879a5a2c792f6095340ab4f92f59f5ed18b))
+
+### Documentation
+
+* **claude:** add mandatory routing for specialized subagents ([#9](https://github.com/skylark193/lava-infused/issues/9)) ([2e1ce4b](https://github.com/skylark193/lava-infused/commit/2e1ce4b8143d01e27056ef96a385055e0e756880))
+
+### Build System
+
+* **deps:** remove vulnerable npm CLI from release tooling ([#8](https://github.com/skylark193/lava-infused/issues/8)) ([18f304e](https://github.com/skylark193/lava-infused/commit/18f304e283aaf73aee64143d36cd7ac3ef17e969))
+
+### Continuous Integration
+
+* **automation:** add idempotent GitHub repository configuration script ([#7](https://github.com/skylark193/lava-infused/issues/7)) ([f273141](https://github.com/skylark193/lava-infused/commit/f273141f2fb05ac5118c7f0552d0ad72025ca197))
+
 ## [1.0.1](https://github.com/skylark193/lava-infused/compare/v1.0.0...v1.0.1) (2026-12-25)
 
 ### Bug Fixes
