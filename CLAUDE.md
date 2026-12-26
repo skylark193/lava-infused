@@ -21,11 +21,14 @@ trunk-based discipline and the mandatory routing rules below.
 | Docs site | <https://skylark193.github.io/lava-infused/> |
 | Default branch | `main` (protected, trunk-based development) |
 
-**Current state:** clean initial template. Example MDK content (example block,
-item, creative tab, configuration, example translations, publishing config) has
-been removed. The only Java code is the common `@Mod` entry point, the
-client-only `@Mod` entry point, and one JUnit test. There is no gameplay
-content yet.
+**Current state:** first gameplay milestone. Four Lava-Infused blocks
+(stone, cobblestone, deepslate, cobbled deepslate) are registered with
+animated textures, a creative tab, light level 4, pickaxe/stone-tool tags,
+silk-touch-aware loot, and smelting recipes. Overworld ore features generate
+Lava-Infused Stone and Deepslate in chunk generation, and an opt-in config
+gates one-time retroactive generation in existing chunks. Datagen output lives
+in `src/generated/resources/`, and the reusable texture generator lives in
+`tools/lava_vein_textures.py`.
 
 ## Mandatory: Subagent Delegation & Routing
 
@@ -128,14 +131,28 @@ local gateway aliases (`cc-vision`, `cc-subagent`, `cc-workhorse`,
 │   └── lint-commits.sh         # Validates every commit in a range
 ├── vendor/
 │   └── semantic-release-npm-stub/  # Local no-op replacing unused @semantic-release/npm
+├── tools/
+│   ├── lava_vein_textures.py   # Stdlib PNG generator for animated lava-vein textures
+│   └── textures/base/          # Procedural base textures (stone, cobblestone, deepslate)
 ├── src/main/java/com/skylark193/lavainfused/
 │   ├── LavaInfused.java        # Common @Mod entry point (MODID, NAME, LOGGER)
-│   └── LavaInfusedClient.java  # Client-only @Mod entry point
+│   ├── LavaInfusedClient.java  # Client-only @Mod entry point
+│   ├── block/ModBlocks.java    # Deferred block registrations + shared properties
+│   ├── item/ModItems.java      # Block item registrations
+│   ├── creative/ModCreativeTabs.java  # Mod creative tab
+│   ├── config/LavaInfusedConfig.java  # Common config (retroactive generation toggles)
+│   ├── data/                   # Server-safe DataGenerators + tags, loot, recipes, lang
+│   ├── client/data/            # Client-only model provider + GatherDataEvent.Client subscription
+│   └── world/                  # Worldgen keys/features, vein planner, retroactive SavedData
 ├── src/main/resources/
 │   ├── lavainfused.mixins.json # Empty mixin config (package: ...mixin)
-│   └── assets/lavainfused/lang/en_us.json
+│   └── assets/lavainfused/textures/block/  # Generated animated textures + .mcmeta
+├── src/generated/resources/    # DataGen output (do not hand-edit)
 ├── src/main/templates/META-INF/neoforge.mods.toml  # Metadata template
-├── src/test/java/com/skylark193/lavainfused/ModInfoTest.java
+├── src/test/java/com/skylark193/lavainfused/
+│   ├── ModInfoTest.java
+│   ├── config/LavaInfusedConfigTest.java
+│   └── world/                  # Pure-logic vein planner and SavedData tests
 ├── build.gradle                # ModDevGradle build, JUnit 5, sources JAR, metadata expansion
 ├── gradle.properties           # Versions + mod metadata (mod_version is release-managed)
 ├── .releaserc.json             # semantic-release plugins
@@ -160,8 +177,17 @@ Key facts:
   (`runClient`, `runServer`, `runGameTestServer`, `runData`).
 - `lavainfused.mixins.json` is empty; mixins (when needed) go in
   `com.skylark193.lavainfused.mixin` and must be listed there.
-- No registries, items, blocks, configs, networking, or data generation exist
-  yet. Add them in dedicated packages and keep the `@Mod` constructors thin.
+- Blocks, items, creative tab, config, worldgen features, retroactive
+  generation, and DataGen providers live in dedicated packages (`block/`,
+  `item/`, `creative/`, `config/`, `data/`, `client/data/`, `world/`). Keep the
+  `@Mod` constructors thin. `DataGenerators` registers listeners only for the
+  concrete `GatherDataEvent.Client` and `GatherDataEvent.Server` subtypes;
+  `ClientDataGenerators` is client-only and subscribed with `@EventBusSubscriber`.
+- Unit tests run on a plain JUnit classpath that reuses main's Minecraft and
+  NeoForge classpath (`sourceSets.test.*Classpath += sourceSets.main.*Classpath`
+  in `build.gradle`) instead of ModDevGradle's `unitTest { enable() }` (see
+  `build.gradle` for why). Tests must stay pure logic: do not touch Minecraft
+  bootstrap/registries/FML classes in unit tests.
 - `package.json` is release tooling only (private, never published).
   `@semantic-release/npm` is not used and is replaced by the local stub in
   `vendor/semantic-release-npm-stub/` so `npm ci` does not install the npm CLI
