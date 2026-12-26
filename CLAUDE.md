@@ -21,13 +21,20 @@ trunk-based discipline and the mandatory routing rules below.
 | Docs site | <https://skylark193.github.io/lava-infused/> |
 | Default branch | `main` (protected, trunk-based development) |
 
-**Current state:** first gameplay milestone. Four Lava-Infused blocks
-(stone, cobblestone, deepslate, cobbled deepslate) are registered with
-animated textures, a creative tab, light level 4, pickaxe/stone-tool tags,
-silk-touch-aware loot, and smelting recipes. Overworld ore features generate
-Lava-Infused Stone and Deepslate in chunk generation, and an opt-in config
-gates one-time retroactive generation in existing chunks. Datagen output lives
-in `src/generated/resources/`, and the reusable texture generator lives in
+**Current state:** first gameplay milestone, extended with furnaces. Four
+Lava-Infused blocks (stone, cobblestone, deepslate, cobbled deepslate) are
+registered with animated textures, a creative tab, light level 4,
+pickaxe/stone-tool tags, silk-touch-aware loot, and smelting recipes. Overworld
+ore features generate Lava-Infused Stone and Deepslate in chunk generation, and
+an opt-in config gates one-time retroactive generation in existing chunks.
+
+Four tiered Lava-Infused furnaces (base 150%, iron 175%, gold 200%, diamond
+225% default speed) extend `AbstractFurnaceBlock`/`AbstractFurnaceBlockEntity`
+with a configurable, units-based cooking loop, a live GUI info fly-out panel, a
+furnace menu with live container data, and optional JEI (per-tier fuel
+categories) and Jade (live status overlay) integrations. Both compat mods are
+client-side optional dependencies. Datagen output lives in
+`src/generated/resources/`, and the reusable texture generator lives in
 `tools/lava_vein_textures.py`.
 
 ## Mandatory: Subagent Delegation & Routing
@@ -133,25 +140,33 @@ local gateway aliases (`cc-vision`, `cc-subagent`, `cc-workhorse`,
 │   └── semantic-release-npm-stub/  # Local no-op replacing unused @semantic-release/npm
 ├── tools/
 │   ├── lava_vein_textures.py   # Stdlib PNG generator for animated lava-vein textures
-│   └── textures/base/          # Procedural base textures (stone, cobblestone, deepslate)
+│   └── textures/base/          # Procedural bases: blocks + furnace_{base,iron,gold,diamond}_* faces
 ├── src/main/java/com/skylark193/lavainfused/
 │   ├── LavaInfused.java        # Common @Mod entry point (MODID, NAME, LOGGER)
 │   ├── LavaInfusedClient.java  # Client-only @Mod entry point
-│   ├── block/ModBlocks.java    # Deferred block registrations + shared properties
+│   ├── block/                  # ModBlocks (deferred registrations + properties), LavaFurnaceBlock
+│   ├── block/entity/           # ModBlockEntities, LavaFurnaceBlockEntity (units-based cooking loop)
 │   ├── item/ModItems.java      # Block item registrations
+│   ├── inventory/              # ModMenus, LavaFurnaceMenu (furnace menu + live container data)
 │   ├── creative/ModCreativeTabs.java  # Mod creative tab
-│   ├── config/LavaInfusedConfig.java  # Common config (retroactive generation toggles)
+│   ├── config/LavaInfusedConfig.java  # Common config (retroactive toggles + furnace speeds/fuel)
+│   ├── furnace/                # LavaFurnaceTier, LavaFurnaceMath (registry-free pure logic)
 │   ├── data/                   # Server-safe DataGenerators + tags, loot, recipes, lang
+│   ├── compat/jade/            # Optional Jade integration (@WailaPlugin, client-side)
 │   ├── client/data/            # Client-only model provider + GatherDataEvent.Client subscription
+│   ├── client/event/           # ClientScreenEvents (menu screen registration)
+│   ├── client/screen/          # LavaFurnaceScreen (vanilla furnace GUI + info fly-out panel)
+│   ├── client/compat/jei/      # Optional JEI integration (@JeiPlugin, per-tier fuel categories)
 │   └── world/                  # Worldgen keys/features, vein planner, retroactive SavedData
 ├── src/main/resources/
 │   ├── lavainfused.mixins.json # Empty mixin config (package: ...mixin)
-│   └── assets/lavainfused/textures/block/  # Generated animated textures + .mcmeta
+│   └── assets/lavainfused/textures/block/  # Generated animated block + furnace textures + .mcmeta
 ├── src/generated/resources/    # DataGen output (do not hand-edit)
-├── src/main/templates/META-INF/neoforge.mods.toml  # Metadata template
+├── src/main/templates/META-INF/neoforge.mods.toml  # Metadata template (+ optional jei/jade deps)
 ├── src/test/java/com/skylark193/lavainfused/
 │   ├── ModInfoTest.java
 │   ├── config/LavaInfusedConfigTest.java
+│   ├── furnace/                # Pure-logic LavaFurnaceMath and LavaFurnaceTier tests
 │   └── world/                  # Pure-logic vein planner and SavedData tests
 ├── build.gradle                # ModDevGradle build, JUnit 5, sources JAR, metadata expansion
 ├── gradle.properties           # Versions + mod metadata (mod_version is release-managed)
@@ -177,11 +192,28 @@ Key facts:
   (`runClient`, `runServer`, `runGameTestServer`, `runData`).
 - `lavainfused.mixins.json` is empty; mixins (when needed) go in
   `com.skylark193.lavainfused.mixin` and must be listed there.
-- Blocks, items, creative tab, config, worldgen features, retroactive
-  generation, and DataGen providers live in dedicated packages (`block/`,
-  `item/`, `creative/`, `config/`, `data/`, `client/data/`, `world/`). Keep the
-  `@Mod` constructors thin. `DataGenerators` registers listeners only for the
-  concrete `GatherDataEvent.Client` and `GatherDataEvent.Server` subtypes;
+- Blocks, block entities, items, menus, the creative tab, config, worldgen
+  features, retroactive generation, furnaces, and DataGen providers live in
+  dedicated packages (`block/`, `block/entity/`, `item/`, `inventory/`,
+  `creative/`, `config/`, `data/`, `furnace/`, `client/data/`, `client/screen/`,
+  `world/`). Keep the `@Mod` constructors thin.
+- `furnace/LavaFurnaceTier` and `furnace/LavaFurnaceMath` must stay free of
+  Minecraft registry/bootstrap classes so `./gradlew test` covers the furnace
+  mechanics without FML. Keep new pure furnace math there rather than in the
+  block entity.
+- Furnace mechanics in one line: 100 units per vanilla tick, `speed%` units
+  consumed and applied per active tick; fuel is only charged when a valid recipe
+  exists and the output slot has room, so idle/blocked furnaces pause without
+  wasting stored fuel. Speed and fuel-adjustment config values are read live
+  every tick (not cached at registration).
+- Optional compat mods: `build.gradle` adds the BlameJared maven (JEI
+  `mezz.jei:jei-26.1.2-neoforge:29.54.0.123`) and Modrinth maven (Jade
+  `maven.modrinth:nvQzSEkH:26.1.12+neoforge`), each as `compileOnly` +
+  `localRuntime` so they load in dev runs but never ship as dependencies.
+  `neoforge.mods.toml` declares `jei` (`[29.0.0,)`) and `jade` (`[26.0.0,)`) as
+  optional, CLIENT-side. Never promote these to `implementation`/required.
+- `DataGenerators` registers listeners only for the concrete
+  `GatherDataEvent.Client` and `GatherDataEvent.Server` subtypes;
   `ClientDataGenerators` is client-only and subscribed with `@EventBusSubscriber`.
 - Unit tests run on a plain JUnit classpath that reuses main's Minecraft and
   NeoForge classpath (`sourceSets.test.*Classpath += sourceSets.main.*Classpath`
@@ -233,15 +265,19 @@ Build outputs: `build/libs/lavainfused-<version>.jar` and
   generated files; regenerate with `./gradlew runData`.
 - **Mixins:** only when events/capabilities/attachments cannot solve the
   problem. Keep them minimal and listed in `lavainfused.mixins.json`.
-- **Resources:** namespace `lavainfused`; add translation keys to
-  `src/main/resources/assets/lavainfused/lang/en_us.json` for every
-  user-visible string.
-- **Textures:** inspect every new/changed PNG with `texture-inspector` before
-  committing; fix reported issues (seams, contrast, palette, tiling,
-  transparency).
-- **Tests:** add JUnit 5 tests for pure logic; add GameTests for in-game
-  behavior when appropriate. Run `./gradlew build` via `build-runner` before
-  opening a PR.
+- **Resources:** namespace `lavainfused`. Every user-visible string needs a
+  translation key; add it in `ModLanguageProvider`, which generates
+  `src/generated/resources/assets/lavainfused/lang/en_us.json` (there is no
+  hand-written lang file to edit).
+- **Textures:** generate them with `python3 tools/lava_vein_textures.py build`
+  (bases in `tools/textures/base/`, output to
+  `src/main/resources/assets/lavainfused/textures/block/`); never hand-paint
+  committed block textures. Inspect every new/changed PNG with
+  `texture-inspector` before committing; fix reported issues (seams, contrast,
+  palette, tiling, transparency).
+- **Tests:** add JUnit 5 tests for pure logic (furnace mechanics live in
+  `src/test/java/.../furnace/`); add GameTests for in-game behavior when
+  appropriate. Run `./gradlew build` via `build-runner` before opening a PR.
 - **No example/template leftovers:** do not reintroduce the MDK example block,
   item, creative tab, config, or "Example Mod" strings.
 - **Formatting:** 4-space indentation, UTF-8, LF line endings, no trailing

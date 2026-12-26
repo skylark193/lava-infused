@@ -17,10 +17,17 @@ generates in the Overworld, and can be added to existing worlds through an
 optional, off-by-default retroactive generation pass. Their animated lava-vein
 textures are produced by a bundled Python generator.
 
+Crafted from the cobbled blocks are four tiered **Lava-Infused Furnaces** — base,
+iron, gold, and diamond — that smelt faster than a vanilla furnace (150%, 175%,
+200%, and 225% by default, all configurable). Speeds and fuel burn time are read
+live, every furnace shows a live info panel in its GUI, and optional JEI and Jade
+integrations surface fuel and status details.
+
 ## Quick links
 
 - **Documentation:** <https://skylark193.github.io/lava-infused/>
 - **Blocks and items:** <https://skylark193.github.io/lava-infused/gameplay/blocks/>
+- **Lava-Infused furnaces:** <https://skylark193.github.io/lava-infused/gameplay/furnaces/>
 - **World generation:** <https://skylark193.github.io/lava-infused/gameplay/world-generation/>
 - **Releases (download the mod JAR):** <https://github.com/skylark193/lava-infused/releases/latest>
 - **Issue tracker:** <https://github.com/skylark193/lava-infused/issues>
@@ -35,6 +42,18 @@ textures are produced by a bundled Python generator.
 | NeoForge | 26.1.2.130 or newer compatible |
 | Java | 25 |
 | Gradle | 9.2.1 (via wrapper) |
+
+### Optional compatibility mods
+
+Both are optional; the mod installs and runs normally without them. JEI works
+entirely on the client. Jade's overlay is client-side, while its live furnace
+read-outs use Jade's server data channel, so a dedicated server needs Jade
+installed to send those stats to players.
+
+| Mod | Mod id | Version range | Side | Adds |
+| --- | --- | --- | --- | --- |
+| JEI | `jei` | 29.0.0 or newer | Client | Smelting catalysts plus per-tier fuel categories with live burn duration and smelt counts |
+| Jade | `jade` | 26.0.0 or newer | Client | Live furnace status, speed, fuel adjustment, progress, and fuel read-outs |
 
 ## Installation
 
@@ -70,8 +89,10 @@ main resource path and committed. Never hand-edit those files.
 
 ### Textures
 
-`tools/lava_vein_textures.py` (Python standard library only) generates the
+`tools/lava_vein_textures.py` (Python standard library only) generates 21
 animated lava-vein textures from the base textures in `tools/textures/base/`:
+five Lava-Infused block textures and 16 furnace textures (four tiers x front,
+lit front, side, and top).
 
 ```bash
 python3 tools/lava_vein_textures.py --help      # subcommand reference

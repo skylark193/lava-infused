@@ -28,5 +28,13 @@ public final class ModModelProvider extends ModelProvider {
         blockModels.createAxisAlignedPillarBlock(
                 ModBlocks.LAVA_INFUSED_DEEPSLATE.get(), TexturedModel.COLUMN);
         blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_COBBLED_DEEPSLATE.get());
+        blockModels.createFurnace(
+                ModBlocks.LAVA_INFUSED_FURNACE.get(), TexturedModel.ORIENTABLE_ONLY_TOP);
+        blockModels.createFurnace(
+                ModBlocks.IRON_LAVA_INFUSED_FURNACE.get(), TexturedModel.ORIENTABLE_ONLY_TOP);
+        blockModels.createFurnace(
+                ModBlocks.GOLD_LAVA_INFUSED_FURNACE.get(), TexturedModel.ORIENTABLE_ONLY_TOP);
+        blockModels.createFurnace(
+                ModBlocks.DIAMOND_LAVA_INFUSED_FURNACE.get(), TexturedModel.ORIENTABLE_ONLY_TOP);
     }
 }

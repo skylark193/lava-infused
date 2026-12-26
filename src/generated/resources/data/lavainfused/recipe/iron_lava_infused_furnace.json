@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": "lavainfused:lava_infused_furnace",
+    "I": "minecraft:iron_block"
+  },
+  "pattern": [
+    "III",
+    "IFI",
+    "III"
+  ],
+  "result": {
+    "id": "lavainfused:iron_lava_infused_furnace"
+  }
+}

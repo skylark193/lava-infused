@@ -8,6 +8,24 @@
 | NeoForge | 26.1.2.130 or newer compatible |
 | Java | 25 (bundled with the Minecraft launcher) |
 
+## Optional compatibility mods
+
+Lava-Infused needs nothing beyond NeoForge. Two mods enhance the
+[Lava-Infused Furnaces](../gameplay/furnaces.md) when present and are declared
+as optional dependencies in the mod metadata:
+
+| Mod | Mod id | Version range | Side | What it adds |
+| --- | --- | --- | --- | --- |
+| [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) | `jei` | 29.0.0 or newer | Client | Crafting-station catalysts for the vanilla smelting category, plus a per-tier fuel category showing live burn duration and smelted item counts |
+| [Jade](https://www.curseforge.com/minecraft/mc-mods/jade) | `jade` | 26.0.0 or newer | Client | Live furnace status, speed, fuel-adjustment, progress, and fuel read-outs in the Jade overlay |
+
+Both are optional dependencies declared client-side, so a dedicated server can
+run Lava-Infused without either mod installed. JEI is purely client-side. Jade's
+overlay is client-side, but its live furnace read-outs use Jade's server data
+channel; installing Jade on a dedicated server enables those extra stats for
+connected players. Installing Lava-Infused without either mod is fully
+supported; only the extra read-outs are missing.
+
 ## Install the mod
 
 1. Install Minecraft 26.1.2 and NeoForge 26.1.2.130 (or a compatible newer

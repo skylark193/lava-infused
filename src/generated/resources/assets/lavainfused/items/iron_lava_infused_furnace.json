@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "lavainfused:block/iron_lava_infused_furnace"
+  }
+}

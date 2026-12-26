@@ -22,6 +22,22 @@ java {
 
 repositories {
     mavenCentral()
+    maven {
+        name = 'BlameJared'
+        url = 'https://maven.blamejared.com/'
+        content {
+            includeGroup 'mezz.jei'
+            // JEI's POM pulls its config library from the same repository.
+            includeGroup 'net.mezzdev.config'
+        }
+    }
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content {
+            includeGroup 'maven.modrinth'
+        }
+    }
 }
 
 sourceSets.main.resources {
@@ -91,6 +107,12 @@ dependencies {
     testImplementation platform('org.junit:junit-bom:6.1.3')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+    // Optional compatibility mods: compile against them, load them in dev only.
+    compileOnly 'mezz.jei:jei-26.1.2-neoforge:29.54.0.123'
+    localRuntime 'mezz.jei:jei-26.1.2-neoforge:29.54.0.123'
+    compileOnly 'maven.modrinth:nvQzSEkH:26.1.12+neoforge'
+    localRuntime 'maven.modrinth:nvQzSEkH:26.1.12+neoforge'
 }
 
 // Expand declared properties in the metadata template (${} Groovy notation).
