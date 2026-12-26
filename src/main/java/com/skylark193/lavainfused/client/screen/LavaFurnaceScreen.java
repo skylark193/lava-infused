@@ -12,6 +12,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractFurnaceScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.gui.screens.recipebook.SearchRecipeBookCategory;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -30,6 +31,8 @@ public class LavaFurnaceScreen extends AbstractFurnaceScreen<LavaFurnaceMenu> {
             Identifier.withDefaultNamespace("container/furnace/lit_progress");
     private static final Identifier BURN_PROGRESS_SPRITE =
             Identifier.withDefaultNamespace("container/furnace/burn_progress");
+    private static final Identifier SLOT_SPRITE =
+            Identifier.withDefaultNamespace("container/slot");
     private static final Identifier TEXTURE =
             Identifier.withDefaultNamespace("textures/gui/container/furnace.png");
     private static final Component FILTER_NAME =
@@ -44,7 +47,7 @@ public class LavaFurnaceScreen extends AbstractFurnaceScreen<LavaFurnaceMenu> {
     public static final int INFO_PANEL_WIDTH = 146;
 
     /** Height of the info fly-out panel in GUI pixels. */
-    public static final int INFO_PANEL_HEIGHT = 104;
+    public static final int INFO_PANEL_HEIGHT = 116;
 
     /** Gap between the furnace GUI and the fly-out panel. */
     public static final int INFO_PANEL_GAP = 4;
@@ -132,6 +135,13 @@ public class LavaFurnaceScreen extends AbstractFurnaceScreen<LavaFurnaceMenu> {
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         super.extractBackground(graphics, mouseX, mouseY, a);
+        graphics.blitSprite(
+                RenderPipelines.GUI_TEXTURED,
+                SLOT_SPRITE,
+                this.leftPos + LavaFurnaceMenu.BONUS_SLOT_X - 1,
+                this.topPos + LavaFurnaceMenu.BONUS_SLOT_Y - 1,
+                18,
+                18);
         if (this.infoPanelOpen) {
             drawInfoPanel(graphics);
         }
@@ -161,6 +171,13 @@ public class LavaFurnaceScreen extends AbstractFurnaceScreen<LavaFurnaceMenu> {
         textY += LINE_HEIGHT;
 
         graphics.text(this.font, Component.translatable("gui.lavainfused.furnace.info.speed", this.menu.getSpeedPercent()),
+                textX, textY, PANEL_TEXT_COLOR, false);
+        textY += LINE_HEIGHT;
+
+        Component lavaCoalBonus = Component.translatable(this.menu.isLavaCoalBonusActive()
+                ? "gui.lavainfused.furnace.on"
+                : "gui.lavainfused.furnace.off");
+        graphics.text(this.font, Component.translatable("gui.lavainfused.furnace.info.lava_coal_bonus", lavaCoalBonus),
                 textX, textY, PANEL_TEXT_COLOR, false);
         textY += LINE_HEIGHT;
 

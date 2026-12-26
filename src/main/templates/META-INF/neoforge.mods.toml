@@ -15,8 +15,11 @@ credits="Developed with AI assistance (Claude Code by Anthropic). See AI_DISCLOS
 description='''
 Lava-Infused is a NeoForge mod for Minecraft 26.1.2.
 
-It adds Lava-Infused stone and deepslate blocks with world generation and
-tiered Lava-Infused furnaces with optional JEI and Jade integrations.
+It adds Lava-Infused stone and deepslate blocks with world generation,
+Lava-Infused coal, redstone, lapis lazuli, and diamond ores with matching
+items and storage blocks, tiered Lava-Infused furnaces and crushers, dusts,
+and Lava-Infused Coal fuel bonuses with a bonus output slot, plus optional
+JEI and Jade integrations.
 '''
 
 # Declare the mixin configuration so FML loads it.

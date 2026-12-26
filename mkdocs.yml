@@ -52,6 +52,7 @@ nav:
       - Development Setup: getting-started/development.md
   - Gameplay:
       - Blocks and Items: gameplay/blocks.md
+      - Ores and Lava-Infused Coal: gameplay/ores.md
       - Lava-Infused Furnaces: gameplay/furnaces.md
       - Lava-Infused Crushers: gameplay/crushers.md
       - Raw-Ore Dusts: gameplay/dusts.md

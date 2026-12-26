@@ -26,6 +26,8 @@ public class LavaCrusherScreen extends AbstractContainerScreen<LavaCrusherMenu> 
             Identifier.withDefaultNamespace("container/furnace/lit_progress");
     private static final Identifier BURN_PROGRESS_SPRITE =
             Identifier.withDefaultNamespace("container/furnace/burn_progress");
+    private static final Identifier SLOT_SPRITE =
+            Identifier.withDefaultNamespace("container/slot");
     private static final Identifier TEXTURE =
             Identifier.withDefaultNamespace("textures/gui/container/furnace.png");
 
@@ -33,7 +35,7 @@ public class LavaCrusherScreen extends AbstractContainerScreen<LavaCrusherMenu> 
     public static final int INFO_PANEL_WIDTH = 146;
 
     /** Height of the info fly-out panel in GUI pixels. */
-    public static final int INFO_PANEL_HEIGHT = 104;
+    public static final int INFO_PANEL_HEIGHT = 116;
 
     /** Gap between the crusher GUI and the fly-out panel. */
     public static final int INFO_PANEL_GAP = 4;
@@ -120,6 +122,13 @@ public class LavaCrusherScreen extends AbstractContainerScreen<LavaCrusherMenu> 
         int yo = this.topPos;
         graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, xo, yo, 0.0F, 0.0F,
                 this.imageWidth, this.imageHeight, 256, 256);
+        graphics.blitSprite(
+                RenderPipelines.GUI_TEXTURED,
+                SLOT_SPRITE,
+                xo + LavaCrusherMenu.BONUS_SLOT_X - 1,
+                yo + LavaCrusherMenu.BONUS_SLOT_Y - 1,
+                18,
+                18);
         if (this.menu.isLit()) {
             int litProgressHeight = Mth.ceil(this.menu.getLitProgress() * 13.0F) + 1;
             graphics.blitSprite(
@@ -175,6 +184,13 @@ public class LavaCrusherScreen extends AbstractContainerScreen<LavaCrusherMenu> 
         textY += LINE_HEIGHT;
 
         graphics.text(this.font, Component.translatable("gui.lavainfused.crusher.info.speed", this.menu.getSpeedPercent()),
+                textX, textY, PANEL_TEXT_COLOR, false);
+        textY += LINE_HEIGHT;
+
+        Component lavaCoalBonus = Component.translatable(this.menu.isLavaCoalBonusActive()
+                ? "gui.lavainfused.crusher.on"
+                : "gui.lavainfused.crusher.off");
+        graphics.text(this.font, Component.translatable("gui.lavainfused.crusher.info.lava_coal_bonus", lavaCoalBonus),
                 textX, textY, PANEL_TEXT_COLOR, false);
         textY += LINE_HEIGHT;
 

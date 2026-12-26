@@ -2,12 +2,15 @@ package com.skylark193.lavainfused.block.entity;
 
 import com.skylark193.lavainfused.block.LavaCrusherBlock;
 import com.skylark193.lavainfused.config.LavaInfusedConfig;
+import com.skylark193.lavainfused.crusher.CrusherRecipes;
 import com.skylark193.lavainfused.crusher.LavaCrusherMath;
 import com.skylark193.lavainfused.crusher.LavaCrusherTier;
-import com.skylark193.lavainfused.dust.DustCatalog;
+import com.skylark193.lavainfused.fuel.LavaCoalBonus;
 import com.skylark193.lavainfused.inventory.LavaCrusherMenu;
+import com.skylark193.lavainfused.item.ModItems;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -29,19 +32,30 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
  * Block entity for all tiered Lava-Infused crushers.
  *
  * <p>Extends the vanilla furnace block entity for inventory, hopper, loot, and
- * fuel-slot behaviour while replacing the cooking loop with raw-ore detection
- * through {@link DustCatalog} and a configurable units-based accelerator. Every
- * raw ore maps to one dust item and yields
- * {@link LavaCrusherMath#OUTPUT_COUNT} dusts per ore.</p>
+ * fuel-slot behaviour while replacing the cooking loop with a configurable
+ * units-based accelerator. Lava-Infused ores crush into
+ * {@link LavaCrusherMath#LAVA_ORE_OUTPUT_COUNT} material items and raw ores
+ * crush into {@link LavaCrusherMath#OUTPUT_COUNT} dusts through
+ * {@link CrusherRecipes}.</p>
  */
 public class LavaCrusherBlockEntity extends AbstractFurnaceBlockEntity {
+    /** Container slot holding extra outputs produced by the Lava-Infused Coal bonus. */
+    public static final int SLOT_BONUS_RESULT = 3;
+
+    private static final int[] SLOTS_FOR_UP = {SLOT_INPUT};
+    private static final int[] SLOTS_FOR_DOWN = {SLOT_RESULT, SLOT_BONUS_RESULT, SLOT_FUEL};
+    private static final int[] SLOTS_FOR_SIDES = {SLOT_FUEL};
+
     private static final String TAG_PROGRESS_UNITS = "lava_crusher_progress_units";
     private static final String TAG_FUEL_REMAINING_UNITS = "lava_crusher_fuel_remaining_units";
     private static final String TAG_FUEL_TOTAL_UNITS = "lava_crusher_fuel_total_units";
+    private static final String TAG_LAVA_COAL_FUEL = "lava_crusher_lava_coal_fuel";
 
     private long cookingProgressUnits;
     private long fuelRemainingUnits;
     private long fuelTotalUnits;
+    /** Whether the current fuel charge came from Lava-Infused Coal. */
+    private boolean lavaCoalFuel;
     private boolean active;
 
     /** Set when the input changes inside a transfer transaction; flushed on root commit. */
@@ -81,13 +95,14 @@ public class LavaCrusherBlockEntity extends AbstractFurnaceBlockEntity {
                         Math.min(cookingProgressUnits / LavaCrusherMath.UNITS_PER_TICK,
                                 LavaCrusherMath.DEFAULT_CRUSH_TIME_TICKS));
                 case LavaCrusherMenu.DATA_COOKING_TOTAL -> LavaCrusherMath.DEFAULT_CRUSH_TIME_TICKS;
-                case LavaCrusherMenu.DATA_SPEED_PERCENT -> getConfiguredSpeedPercent();
+                case LavaCrusherMenu.DATA_SPEED_PERCENT -> getCurrentSpeedPercent();
                 case LavaCrusherMenu.DATA_FUEL_ADJUSTMENT -> isFuelAdjustmentEnabled() ? 1 : 0;
                 case LavaCrusherMenu.DATA_ITEMS_LEFT_TENTHS -> clampShort(getItemsLeftTenths());
                 case LavaCrusherMenu.DATA_FUEL_REMAINING_TENTHS -> clampShort(getFuelRemainingTenthsSeconds());
                 case LavaCrusherMenu.DATA_FUEL_TOTAL_TENTHS -> clampShort(getFuelTotalTenthsSeconds());
                 case LavaCrusherMenu.DATA_ACTIVE -> active ? 1 : 0;
                 case LavaCrusherMenu.DATA_TIER -> tier().ordinal();
+                case LavaCrusherMenu.DATA_LAVA_COAL_BONUS -> isLavaCoalBonusActive() ? 1 : 0;
                 default -> 0;
             };
         }
@@ -105,6 +120,7 @@ public class LavaCrusherBlockEntity extends AbstractFurnaceBlockEntity {
 
     public LavaCrusherBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.LAVA_CRUSHER.get(), pos, state, RecipeType.SMELTING);
+        this.items = NonNullList.withSize(SLOT_BONUS_RESULT + 1, ItemStack.EMPTY);
     }
 
     /** Tier of this crusher, derived from the block instance. */
@@ -117,6 +133,16 @@ public class LavaCrusherBlockEntity extends AbstractFurnaceBlockEntity {
     /** Live configured crushing speed percentage for this tier. */
     public int getConfiguredSpeedPercent() {
         return LavaInfusedConfig.getCrusherSpeedPercent(tier());
+    }
+
+    /** Whether the current fuel charge is Lava-Infused Coal and still burning. */
+    public boolean isLavaCoalBonusActive() {
+        return lavaCoalFuel && fuelRemainingUnits > 0L;
+    }
+
+    /** Effective speed percentage including the Lava-Infused Coal bonus while it burns. */
+    public int getCurrentSpeedPercent() {
+        return LavaCoalBonus.effectiveSpeedPercent(getConfiguredSpeedPercent(), isLavaCoalBonusActive());
     }
 
     /** Whether fuel burn time is currently adjusted for speed. */
@@ -137,12 +163,12 @@ public class LavaCrusherBlockEntity extends AbstractFurnaceBlockEntity {
 
     /** Remaining fuel duration in tenths of a second at current speed. */
     public long getFuelRemainingTenthsSeconds() {
-        return LavaCrusherMath.fuelDurationTenthsSeconds(fuelRemainingUnits, getConfiguredSpeedPercent());
+        return LavaCrusherMath.fuelDurationTenthsSeconds(fuelRemainingUnits, getCurrentSpeedPercent());
     }
 
     /** Total duration of the current fuel charge in tenths of a second at current speed. */
     public long getFuelTotalTenthsSeconds() {
-        return LavaCrusherMath.fuelDurationTenthsSeconds(fuelTotalUnits, getConfiguredSpeedPercent());
+        return LavaCrusherMath.fuelDurationTenthsSeconds(fuelTotalUnits, getCurrentSpeedPercent());
     }
 
     /** Crushing progress in permille (0..1000). */
@@ -169,11 +195,11 @@ public class LavaCrusherBlockEntity extends AbstractFurnaceBlockEntity {
 
     @Override
     public boolean canPlaceItem(int slot, ItemStack itemStack) {
-        if (slot == SLOT_RESULT) {
+        if (slot == SLOT_RESULT || slot == SLOT_BONUS_RESULT) {
             return false;
         }
         if (slot == SLOT_INPUT) {
-            return DustCatalog.entryForRawOre(itemStack.getItem()) != null;
+            return CrusherRecipes.isCrushable(itemStack.getItem());
         }
         if (slot == SLOT_FUEL) {
             return this.level != null
@@ -183,11 +209,20 @@ public class LavaCrusherBlockEntity extends AbstractFurnaceBlockEntity {
     }
 
     @Override
+    public int[] getSlotsForFace(Direction direction) {
+        if (direction == Direction.DOWN) {
+            return SLOTS_FOR_DOWN;
+        }
+        return direction == Direction.UP ? SLOTS_FOR_UP : SLOTS_FOR_SIDES;
+    }
+
+    @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         this.cookingProgressUnits = Math.max(0L, input.getLongOr(TAG_PROGRESS_UNITS, 0L));
         this.fuelRemainingUnits = Math.max(0L, input.getLongOr(TAG_FUEL_REMAINING_UNITS, 0L));
         this.fuelTotalUnits = Math.max(this.fuelRemainingUnits, input.getLongOr(TAG_FUEL_TOTAL_UNITS, 0L));
+        this.lavaCoalFuel = input.getBooleanOr(TAG_LAVA_COAL_FUEL, false) && this.fuelRemainingUnits > 0L;
         this.active = false;
         this.syncProgressMirror();
     }
@@ -198,6 +233,7 @@ public class LavaCrusherBlockEntity extends AbstractFurnaceBlockEntity {
         output.putLong(TAG_PROGRESS_UNITS, this.cookingProgressUnits);
         output.putLong(TAG_FUEL_REMAINING_UNITS, this.fuelRemainingUnits);
         output.putLong(TAG_FUEL_TOTAL_UNITS, this.fuelTotalUnits);
+        output.putBoolean(TAG_LAVA_COAL_FUEL, this.lavaCoalFuel);
     }
 
     @Override
@@ -253,28 +289,27 @@ public class LavaCrusherBlockEntity extends AbstractFurnaceBlockEntity {
     /**
      * Server tick for a Lava-Infused crusher.
      *
-     * <p>Fuel is only charged when the input is a crushable raw ore and the
-     * output slot has room, and stored fuel pauses while idle or blocked so no
-     * fuel is wasted.</p>
+     * <p>Fuel is only charged when the input has a crushing result and both the
+     * normal and bonus output slots have room, and stored fuel pauses while
+     * idle or blocked so no fuel is wasted. While a Lava-Infused Coal charge
+     * burns, speed is boosted and finished items roll for an extra bonus
+     * output.</p>
      */
     public static void serverTick(
             ServerLevel level, BlockPos pos, BlockState state, LavaCrusherBlockEntity entity) {
         boolean changed = false;
-        int speed = entity.getConfiguredSpeedPercent();
+        int configuredSpeed = entity.getConfiguredSpeedPercent();
         boolean adjustFuel = entity.isFuelAdjustmentEnabled();
 
         ItemStack input = entity.items.get(SLOT_INPUT);
         ItemStack fuel = entity.items.get(SLOT_FUEL);
 
-        DustCatalog.DustEntry dustEntry = input.isEmpty()
-                ? null
-                : DustCatalog.entryForRawOre(input.getItem());
-        ItemStack crushResult = dustEntry == null
+        ItemStack crushResult = input.isEmpty()
                 ? ItemStack.EMPTY
-                : new ItemStack(dustEntry.dustItem(), LavaCrusherMath.OUTPUT_COUNT);
+                : CrusherRecipes.resultFor(input.getItem());
 
-        if (dustEntry == null || crushResult.isEmpty() || !entity.isOutputCompatible(crushResult)) {
-            // No valid raw ore recipe: clear partial progress but keep stored fuel.
+        if (crushResult.isEmpty() || !entity.isOutputCompatible(crushResult)) {
+            // No valid crushing recipe: clear partial progress but keep stored fuel.
             if (entity.cookingProgressUnits != 0L) {
                 entity.cookingProgressUnits = 0L;
                 changed = true;
@@ -283,23 +318,28 @@ public class LavaCrusherBlockEntity extends AbstractFurnaceBlockEntity {
         } else {
             long targetUnits = LavaCrusherMath.targetUnits(LavaCrusherMath.DEFAULT_CRUSH_TIME_TICKS);
 
-            // Only actively process when the output can accept one full result.
+            // Both output slots must have room for a result before processing starts.
             if (!entity.canAcceptResult(crushResult)) {
                 entity.active = false;
             } else {
                 if (entity.fuelRemainingUnits <= 0L && !fuel.isEmpty()) {
-                    int burnTicks = entity.getBurnDuration(level.fuelValues(), fuel);
-                    long newFuelUnits = LavaCrusherMath.fuelUnits(burnTicks, speed, adjustFuel);
+                    boolean lavaCoal = fuel.is(ModItems.LAVA_INFUSED_COAL.get());
+                    int burnTicks = LavaCoalBonus.machineBurnTicks(
+                            entity.getBurnDuration(level.fuelValues(), fuel), lavaCoal);
+                    long newFuelUnits = LavaCrusherMath.fuelUnits(burnTicks, configuredSpeed, adjustFuel);
                     if (newFuelUnits > 0L) {
                         consumeFuel(entity.items, fuel);
                         entity.fuelRemainingUnits = newFuelUnits;
                         entity.fuelTotalUnits = newFuelUnits;
+                        entity.lavaCoalFuel = lavaCoal;
                         changed = true;
                     }
                 }
 
                 if (entity.fuelRemainingUnits > 0L) {
-                    long step = Math.min((long) speed, entity.fuelRemainingUnits);
+                    boolean lavaCoalBonus = entity.lavaCoalFuel;
+                    int activeSpeed = LavaCoalBonus.effectiveSpeedPercent(configuredSpeed, lavaCoalBonus);
+                    long step = Math.min((long) activeSpeed, entity.fuelRemainingUnits);
                     entity.fuelRemainingUnits -= step;
                     entity.cookingProgressUnits += step;
                     entity.active = true;
@@ -313,7 +353,9 @@ public class LavaCrusherBlockEntity extends AbstractFurnaceBlockEntity {
                         if (!entity.canAcceptResult(crushResult)) {
                             break;
                         }
-                        burn(entity.items, input, crushResult);
+                        boolean doubleOutput = lavaCoalBonus
+                                && LavaCoalBonus.shouldDoubleOutput(level.getRandom().nextFloat());
+                        burn(entity.items, input, crushResult, doubleOutput);
                         entity.cookingProgressUnits -= targetUnits;
                         changed = true;
                         if (input.isEmpty()) {
@@ -324,6 +366,10 @@ public class LavaCrusherBlockEntity extends AbstractFurnaceBlockEntity {
 
                     if (entity.fuelRemainingUnits <= 0L) {
                         entity.fuelTotalUnits = 0L;
+                        if (entity.lavaCoalFuel) {
+                            entity.lavaCoalFuel = false;
+                            changed = true;
+                        }
                     }
                 } else {
                     entity.active = false;
@@ -347,12 +393,20 @@ public class LavaCrusherBlockEntity extends AbstractFurnaceBlockEntity {
     }
 
     private boolean isOutputCompatible(ItemStack crushResult) {
-        ItemStack resultStack = this.items.get(SLOT_RESULT);
+        return isSlotCompatible(SLOT_RESULT, crushResult) && isSlotCompatible(SLOT_BONUS_RESULT, crushResult);
+    }
+
+    private boolean isSlotCompatible(int slot, ItemStack crushResult) {
+        ItemStack resultStack = this.items.get(slot);
         return resultStack.isEmpty() || ItemStack.isSameItemSameComponents(resultStack, crushResult);
     }
 
     private boolean canAcceptResult(ItemStack crushResult) {
-        ItemStack resultStack = this.items.get(SLOT_RESULT);
+        return canAcceptInSlot(SLOT_RESULT, crushResult) && canAcceptInSlot(SLOT_BONUS_RESULT, crushResult);
+    }
+
+    private boolean canAcceptInSlot(int slot, ItemStack crushResult) {
+        ItemStack resultStack = this.items.get(slot);
         if (resultStack.isEmpty()) {
             return true;
         }
@@ -372,13 +426,24 @@ public class LavaCrusherBlockEntity extends AbstractFurnaceBlockEntity {
         }
     }
 
-    private static void burn(NonNullList<ItemStack> items, ItemStack inputItemStack, ItemStack result) {
+    private static void burn(NonNullList<ItemStack> items, ItemStack inputItemStack, ItemStack result,
+            boolean doubleOutput) {
         ItemStack resultItemStack = items.get(SLOT_RESULT);
         if (resultItemStack.isEmpty()) {
             items.set(SLOT_RESULT, result.copy());
         } else {
             resultItemStack.grow(result.getCount());
         }
+
+        if (doubleOutput) {
+            ItemStack bonusStack = items.get(SLOT_BONUS_RESULT);
+            if (bonusStack.isEmpty()) {
+                items.set(SLOT_BONUS_RESULT, result.copy());
+            } else {
+                bonusStack.grow(result.getCount());
+            }
+        }
+
         inputItemStack.shrink(1);
     }
 }

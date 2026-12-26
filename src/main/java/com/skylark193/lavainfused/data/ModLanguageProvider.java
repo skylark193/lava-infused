@@ -5,6 +5,7 @@ import com.skylark193.lavainfused.block.ModBlocks;
 import com.skylark193.lavainfused.config.LavaInfusedConfig;
 import com.skylark193.lavainfused.creative.ModCreativeTabs;
 import com.skylark193.lavainfused.crusher.LavaCrusherTier;
+import com.skylark193.lavainfused.item.ModItems;
 
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
@@ -24,6 +25,14 @@ public final class ModLanguageProvider extends LanguageProvider {
         this.addBlock(ModBlocks.LAVA_INFUSED_COBBLESTONE, "Lava-Infused Cobblestone");
         this.addBlock(ModBlocks.LAVA_INFUSED_DEEPSLATE, "Lava-Infused Deepslate");
         this.addBlock(ModBlocks.LAVA_INFUSED_COBBLED_DEEPSLATE, "Lava-Infused Cobbled Deepslate");
+        this.addBlock(ModBlocks.LAVA_INFUSED_COAL_ORE, "Lava-Infused Coal Ore");
+        this.addBlock(ModBlocks.LAVA_INFUSED_REDSTONE_ORE, "Lava-Infused Redstone Ore");
+        this.addBlock(ModBlocks.LAVA_INFUSED_LAPIS_ORE, "Lava-Infused Lapis Lazuli Ore");
+        this.addBlock(ModBlocks.LAVA_INFUSED_DIAMOND_ORE, "Lava-Infused Diamond Ore");
+        this.addBlock(ModBlocks.LAVA_INFUSED_COAL_BLOCK, "Lava-Infused Coal Block");
+        this.addBlock(ModBlocks.LAVA_INFUSED_REDSTONE_BLOCK, "Lava-Infused Redstone Block");
+        this.addBlock(ModBlocks.LAVA_INFUSED_LAPIS_BLOCK, "Lava-Infused Lapis Lazuli Block");
+        this.addBlock(ModBlocks.LAVA_INFUSED_DIAMOND_BLOCK, "Lava-Infused Diamond Block");
         this.addBlock(ModBlocks.LAVA_INFUSED_FURNACE, "Lava-Infused Furnace");
         this.addBlock(ModBlocks.IRON_LAVA_INFUSED_FURNACE, "Iron Lava-Infused Furnace");
         this.addBlock(ModBlocks.GOLD_LAVA_INFUSED_FURNACE, "Gold Lava-Infused Furnace");
@@ -36,6 +45,11 @@ public final class ModLanguageProvider extends LanguageProvider {
                 case DIAMOND -> "Diamond Lava-Infused Crusher";
             });
         }
+
+        this.addItem(ModItems.LAVA_INFUSED_COAL, "Lava-Infused Coal");
+        this.addItem(ModItems.LAVA_INFUSED_REDSTONE, "Lava-Infused Redstone");
+        this.addItem(ModItems.LAVA_INFUSED_LAPIS_LAZULI, "Lava-Infused Lapis Lazuli");
+        this.addItem(ModItems.LAVA_INFUSED_DIAMOND, "Lava-Infused Diamond");
 
         this.add(ModCreativeTabs.LAVA_INFUSED_TITLE_KEY, "Lava-Infused");
 
@@ -77,6 +91,7 @@ public final class ModLanguageProvider extends LanguageProvider {
         this.add("gui.lavainfused.furnace.info.time_per_item", "Time per item: %s");
         this.add("gui.lavainfused.furnace.info.items_left", "Items left in fuel: %s");
         this.add("gui.lavainfused.furnace.info.fuel", "Fuel: %s / %s");
+        this.add("gui.lavainfused.furnace.info.lava_coal_bonus", "Lava-Infused Coal bonus: %s");
         this.add("gui.lavainfused.furnace.status.smelting", "Smelting");
         this.add("gui.lavainfused.furnace.status.paused", "Paused (fuel stored)");
         this.add("gui.lavainfused.furnace.status.idle", "Idle");
@@ -97,6 +112,7 @@ public final class ModLanguageProvider extends LanguageProvider {
         this.add("gui.lavainfused.crusher.info.time_per_item", "Time per item: %s");
         this.add("gui.lavainfused.crusher.info.items_left", "Items left in fuel: %s");
         this.add("gui.lavainfused.crusher.info.fuel", "Fuel: %s / %s");
+        this.add("gui.lavainfused.crusher.info.lava_coal_bonus", "Lava-Infused Coal bonus: %s");
 
         this.add("pack.lavainfused.dynamic_dusts", "Lava-Infused Dynamic Dusts");
         this.add("pack.lavainfused.dynamic_dusts.description",
@@ -107,6 +123,8 @@ public final class ModLanguageProvider extends LanguageProvider {
         this.add("gui.lavainfused.jei.fuel.smelt_count", "At %s%% speed: %s items");
         this.add("gui.lavainfused.jei.fuel.tooltip.duration", "Lasts %s at current speed");
         this.add("gui.lavainfused.jei.fuel.tooltip.adjustment", "Speed-adjusted fuel: %s");
+        this.add("gui.lavainfused.jei.fuel.lava_coal_bonus",
+                "Lava-Infused Coal bonus: +25% speed, 10% double output");
         this.add("gui.lavainfused.jei.clickable.smelting", "Show smelting recipes");
         this.add("gui.lavainfused.jei.clickable.fuel", "Show fuels for %s");
 
@@ -121,5 +139,7 @@ public final class ModLanguageProvider extends LanguageProvider {
         this.add("tooltip.lavainfused.jade.progress", "Progress: %s%%");
         this.add("tooltip.lavainfused.jade.items_left", "Items left in fuel: %s");
         this.add("tooltip.lavainfused.jade.fuel", "Fuel: %s / %s");
+        this.add("tooltip.lavainfused.jade.lava_coal_bonus",
+                "Lava-Infused Coal bonus: +25% speed, 10% double output");
     }
 }

@@ -25,8 +25,8 @@ layers.
 | `com.skylark193.lavainfused.LavaInfused` | Both | `@Mod` common entry point; holds `MODID`, `NAME`, and the shared SLF4J logger |
 | `com.skylark193.lavainfused.LavaInfusedClient` | Client only | `@Mod(dist = Dist.CLIENT)` client entry point for renderers, key mappings, and screens |
 
-The common constructor is deliberately thin: it registers the block, item,
-block entity, menu, and creative tab deferred registers on the mod event bus,
+The common constructor is deliberately thin: it registers the block, item, block
+entity, menu, feature, and creative tab deferred registers on the mod event bus,
 subscribes the dust catalog to the item `RegisterEvent` at
 `EventPriority.LOWEST` and the dynamic dust packs to `AddPackFindersEvent`,
 registers the common config spec, wires the `GatherDataEvent` listeners, and
@@ -37,22 +37,23 @@ subscribes the dust recipe injector and the retroactive generation handlers to
 
 | Package | Responsibility |
 | --- | --- |
-| `block` | `ModBlocks` — block registrations and light-level properties; `LavaFurnaceBlock` — the tiered furnace block; `LavaCrusherBlock` — the tiered crusher block |
-| `block.entity` | `ModBlockEntities` — furnace and crusher block entity types; `LavaFurnaceBlockEntity` — units-based cooking loop; `LavaCrusherBlockEntity` — units-based crushing loop |
-| `item` | `ModItems` — `BlockItem` registrations |
-| `inventory` | `ModMenus` — menu type registration; `LavaFurnaceMenu` — furnace menu and live container data; `LavaCrusherMenu` — crusher menu and live container data |
+| `block` | `ModBlocks` — block registrations and light-level properties (stone-type blocks, ores, storage blocks, machines); `LavaFurnaceBlock` — the tiered furnace block; `LavaCrusherBlock` — the tiered crusher block |
+| `block.entity` | `ModBlockEntities` — furnace and crusher block entity types; `LavaFurnaceBlockEntity` — units-based cooking loop, bonus output slot, Lava-Infused Coal fuel state; `LavaCrusherBlockEntity` — units-based crushing loop with the same bonus slot and fuel state |
+| `item` | `ModItems` — `BlockItem` registrations plus the four Lava-Infused material items |
+| `inventory` | `ModMenus` — menu type registration; `LavaFurnaceMenu` — furnace menu, bonus output slot, and live container data; `LavaCrusherMenu` — crusher menu, bonus output slot, and live container data |
 | `creative` | `ModCreativeTabs` — the Lava-Infused creative tab, including runtime-generated dust items |
 | `config` | `LavaInfusedConfig` — common config spec, retroactive-generation toggles, furnace and crusher speeds and fuel adjustment |
 | `furnace` | `LavaFurnaceTier` — the four tiers and their ids/defaults; `LavaFurnaceMath` — pure progress and fuel arithmetic |
-| `crusher` | `LavaCrusherTier` — the four crusher tiers and their ids/defaults; `LavaCrusherMath` — pure crushing and fuel arithmetic |
+| `crusher` | `LavaCrusherTier` — the four crusher tiers and their ids/defaults; `LavaCrusherMath` — pure crushing and fuel arithmetic; `CrusherRecipes` — resolves the crusher output for Lava-Infused ores and raw-ore dusts |
+| `fuel` | `LavaCoalBonus` — pure Lava-Infused Coal constants and helpers (burn ticks, additive speed bonus, double-output roll) |
 | `dust` | `DustRegistry` — late item-`RegisterEvent` hook; `DustCatalog` — raw-ore/dust/ingot catalog and dynamic dust registration; `DustMaterials` — pure name/tint rules; `DynamicDustPack` — hidden virtual packs for dust assets and tags; `DustRecipeMatcher` and `DustRecipeInjector` — dust-to-ingot recipe guarantee |
-| `world` | `ModWorldgen`, `LavaVeinPlacer`, `RetroactiveGeneration`, `RetroactiveGenerationData` |
-| `data` | Server-side DataGen providers and the `DataGenerators` wiring |
+| `world` | `ModWorldgen` — stone/deepslate features and the ore vein replacement wrappers plus biome modifiers; `ModFeatures` — custom feature registry; `LavaVeinReplacementFeature` and `LavaVeinReplacementConfig` — the per-vein replacement feature; `LavaVeinReplacementRule` — pure replacement roll; `LavaVeinPlacer`, `RetroactiveGeneration`, `RetroactiveGenerationData` |
+| `data` | Server-side DataGen providers — tags, loot, recipes, language, the furnace-fuel data map — and the `DataGenerators` wiring |
 | `client.data` | Client-only DataGen wiring and the block/item model provider |
 | `client.event` | `ClientScreenEvents` — client-only menu screen registration |
-| `client.screen` | `LavaFurnaceScreen` — furnace GUI with the live info fly-out panel; `LavaCrusherScreen` — crusher GUI with the same panel |
-| `client.compat.jei` | Optional JEI plugin: per-tier fuel categories, clickable GUI areas, extra GUI areas |
-| `compat.jade` | Optional Jade plugin: server data provider and client tooltip component for furnaces |
+| `client.screen` | `LavaFurnaceScreen` — furnace GUI with the bonus output slot and live info fly-out panel; `LavaCrusherScreen` — crusher GUI with the same additions |
+| `client.compat.jei` | Optional JEI plugin: per-tier fuel categories (with Lava-Infused Coal entries), clickable GUI areas, extra GUI areas |
+| `compat.jade` | Optional Jade plugin: server data provider and client tooltip component for furnaces, including the Lava-Infused Coal bonus line |
 
 Both compat packages are loaded only through their annotations
 (`@JeiPlugin`, `@WailaPlugin`) and are optional at runtime, so Lava-Infused
@@ -73,13 +74,13 @@ src/
 │   │   │   └── LavaCrusherBlock.java     # tiered crusher block (AbstractFurnaceBlock)
 │   │   ├── block/entity/
 │   │   │   ├── ModBlockEntities.java     # furnace + crusher BlockEntityType registration
-│   │   │   ├── LavaFurnaceBlockEntity.java # units-based cooking loop + NBT
-│   │   │   └── LavaCrusherBlockEntity.java # units-based crushing loop + NBT
-│   │   ├── item/ModItems.java
+│   │   │   ├── LavaFurnaceBlockEntity.java # units-based cooking loop + NBT + bonus slot
+│   │   │   └── LavaCrusherBlockEntity.java # units-based crushing loop + NBT + bonus slot
+│   │   ├── item/ModItems.java            # block items + four material items
 │   │   ├── inventory/
 │   │   │   ├── ModMenus.java             # furnace + crusher MenuType registration
-│   │   │   ├── LavaFurnaceMenu.java      # furnace menu + live container data
-│   │   │   └── LavaCrusherMenu.java      # crusher menu + live container data
+│   │   │   ├── LavaFurnaceMenu.java      # furnace menu + bonus output slot + data
+│   │   │   └── LavaCrusherMenu.java      # crusher menu + bonus output slot + data
 │   │   ├── creative/ModCreativeTabs.java
 │   │   ├── config/LavaInfusedConfig.java
 │   │   ├── furnace/
@@ -87,7 +88,9 @@ src/
 │   │   │   └── LavaFurnaceMath.java      # pure progress/fuel arithmetic
 │   │   ├── crusher/
 │   │   │   ├── LavaCrusherTier.java      # tier ids, defaults, codec (no MC registries)
-│   │   │   └── LavaCrusherMath.java      # pure crushing/fuel arithmetic
+│   │   │   ├── LavaCrusherMath.java      # pure crushing/fuel arithmetic
+│   │   │   └── CrusherRecipes.java       # lava-ore + raw-ore output resolution
+│   │   ├── fuel/LavaCoalBonus.java       # pure Lava-Infused Coal fuel/bonus rules
 │   │   ├── dust/
 │   │   │   ├── DustRegistry.java         # item RegisterEvent hook (LOWEST priority)
 │   │   │   ├── DustCatalog.java          # raw ore/dust/ingot scan + dynamic dust items
@@ -96,7 +99,11 @@ src/
 │   │   │   ├── DustRecipeMatcher.java    # pure JSON checks for existing recipes
 │   │   │   └── DustRecipeInjector.java   # ModifyRecipeJsonsEvent recipe injection
 │   │   ├── world/
-│   │   │   ├── ModWorldgen.java          # configured/placed features + biome modifier
+│   │   │   ├── ModWorldgen.java          # stone/deepslate features + ore vein wrappers
+│   │   │   ├── ModFeatures.java          # custom Feature<?> DeferredRegister
+│   │   │   ├── LavaVeinReplacementFeature.java # delegates to Feature.ORE per vein
+│   │   │   ├── LavaVeinReplacementConfig.java  # vanilla + replacement ore configs
+│   │   │   ├── LavaVeinReplacementRule.java    # pure replacement roll (no registries)
 │   │   │   ├── LavaVeinPlacer.java       # deterministic retroactive vein planner
 │   │   │   ├── RetroactiveGeneration.java # chunk load / server tick handlers
 │   │   │   └── RetroactiveGenerationData.java # SavedData per chunk and type
@@ -105,6 +112,7 @@ src/
 │   │   │   ├── ModBlockTagsProvider.java
 │   │   │   ├── ModBlockLootProvider.java
 │   │   │   ├── ModRecipeProvider.java
+│   │   │   ├── ModFuelDataMapProvider.java # NeoForge furnace_fuels data map
 │   │   │   └── ModLanguageProvider.java
 │   │   ├── compat/jade/                  # optional Jade integration (@WailaPlugin)
 │   │   │   ├── LavaFurnaceJadePlugin.java
@@ -116,8 +124,8 @@ src/
 │   │       │   └── ModModelProvider.java     # blockstates + block/item models
 │   │       ├── event/ClientScreenEvents.java  # menu screen registration
 │   │       ├── screen/
-│   │       │   ├── LavaFurnaceScreen.java  # furnace GUI + info fly-out
-│   │       │   └── LavaCrusherScreen.java  # crusher GUI + info fly-out
+│   │       │   ├── LavaFurnaceScreen.java  # furnace GUI + bonus slot + info fly-out
+│   │       │   └── LavaCrusherScreen.java  # crusher GUI + bonus slot + info fly-out
 │   │       └── compat/jei/                 # optional JEI integration (@JeiPlugin)
 │   │           ├── LavaInfusedJeiPlugin.java
 │   │           ├── LavaFurnaceFuelCategory.java
@@ -126,8 +134,8 @@ src/
 │   ├── resources/
 │   │   ├── lavainfused.mixins.json       # mixin configuration (currently empty)
 │   │   └── assets/lavainfused/textures/
-│   │       ├── block/                    # animated vein + furnace + crusher textures + .mcmeta
-│   │       └── item/generic_dust.png     # grayscale dust icon, tinted per material
+│   │       ├── block/                    # animated vein + furnace + crusher + ore + storage textures + .mcmeta
+│   │       └── item/                     # 4 animated material icons + grayscale generic_dust.png
 │   └── templates/META-INF/
 │       └── neoforge.mods.toml            # metadata template expanded at build time
 ├── generated/resources/                  # DataGen output (committed)
@@ -140,19 +148,24 @@ src/
     ├── crusher/
     │   ├── LavaCrusherMathTest.java
     │   └── LavaCrusherTierTest.java
+    ├── fuel/LavaCoalBonusTest.java
     ├── dust/
     │   ├── DustMaterialsTest.java
     │   └── DustRecipeMatcherTest.java
     └── world/
         ├── LavaVeinPlacerTest.java
+        ├── LavaVeinReplacementRuleTest.java
         └── RetroactiveGenerationDataTest.java
 ```
 
 `furnace/LavaFurnaceTier`, `furnace/LavaFurnaceMath`,
-`crusher/LavaCrusherTier`, `crusher/LavaCrusherMath`,
-`dust/DustMaterials`, and `dust/DustRecipeMatcher` deliberately avoid Minecraft
-registry and game-bootstrap classes so they can be unit-tested on the plain test
-classpath.
+`crusher/LavaCrusherTier`, `crusher/LavaCrusherMath`, `fuel/LavaCoalBonus`,
+`dust/DustMaterials`, `dust/DustRecipeMatcher`, and
+`world/LavaVeinReplacementRule` deliberately avoid Minecraft registry and
+game-bootstrap classes so they can be unit-tested on the plain test classpath.
+`crusher/CrusherRecipes` is the exception: it resolves outputs by comparing
+against `ModItems`, so it is exercised indirectly through `LavaCrusherMath`'s
+output-count constants rather than tested directly.
 
 `build.gradle` adds `src/generated/resources` as an additional main resource
 directory and excludes `src/generated/**/.cache`, so generated blockstates,
@@ -249,9 +262,9 @@ Never edit `mod_version` or `CHANGELOG.md` by hand in feature work.
 The existing packages establish the conventions to follow:
 
 - **Registries:** one `DeferredRegister` per registry in a content package
-  (`block`, `block.entity`, `item`, `inventory`, `creative`); register all of
-  them on the mod event bus from the common constructor and keep entry-point
-  classes thin.
+  (`block`, `block.entity`, `item`, `inventory`, `creative`, and `world` for
+  `Registries.FEATURE`); register all of them on the mod event bus from the
+  common constructor and keep entry-point classes thin.
 - **Events:** subscribe on the mod bus for registration-adjacent work
   (`GatherDataEvent`, `AddPackFindersEvent`, and the dust `RegisterEvent` hook)
   and on `NeoForge.EVENT_BUS` for game-time and datapack work (`ModifyRecipeJsonsEvent`,
@@ -267,7 +280,12 @@ The existing packages establish the conventions to follow:
 - **Tiered machines:** keep the tier enum and the arithmetic in their own
   registry-free packages (`furnace`, `crusher`), share the vanilla
   furnace-derived block properties in `ModBlocks`, and give each machine its own
-  `DeferredBlock`/`DeferredItem`/`BlockEntityType`/`MenuType` plus screen.
+  `DeferredBlock`/`DeferredItem`/`BlockEntityType`/`MenuType` plus screen. Rules
+  shared by more than one machine (the Lava-Infused Coal bonus, for example) live
+  in a separate registry-free package — `fuel/LavaCoalBonus` — rather than being
+  duplicated in each block entity.
+- **Block-derived items:** give every block a matching `BlockItem` in `ModItems`
+  and add it, plus any pure material items, to the creative tab in `ModCreativeTabs`.
 - **Client code:** keep client-only classes under `client` (for example
   `client.data`, `client.screen`, `client.compat.jei`) and never reference them
   from common code on a dedicated server.
@@ -282,7 +300,15 @@ The existing packages establish the conventions to follow:
 - **Data generation:** server-safe providers live in `data` and are registered
   by `DataGenerators`; client-only providers (models) live in `client.data` and
   are wired by `ClientDataGenerators`. Output goes to
-  `src/generated/resources/`.
+  `src/generated/resources/`. Mod-specific datapath behaviour — fuel values, for
+  example — belongs in its own `DataMapProvider` (`ModFuelDataMapProvider`)
+  rather than hardcoded constants.
+- **Worldgen:** custom feature types are registered in `ModFeatures` and wired
+  into `ModWorldgen.DATAPACK_REGISTRIES`. Wrapping a vanilla feature is preferred
+  over re-implementing its geometry: read the vanilla configured/placed feature
+  through a lazily built `VanillaRegistries` lookup so the wrapper reuses the
+  vanilla config and placement modifiers, and gate the swap with a pair of biome
+  modifiers. Keep the pure decision rule in its own class so it stays unit-testable.
 - **Assets:** use namespace `lavainfused` under
   `src/main/resources/assets/lavainfused/`; every user-visible string gets a
   translation key emitted by `ModLanguageProvider`. Items whose existence is
@@ -299,12 +325,13 @@ produces:
 
 | Provider | Output |
 | --- | --- |
-| `ModWorldgen.DATAPACK_REGISTRIES` via `event.createDatapackRegistryObjects` | configured features, placed features, biome modifier |
-| `ModBlockTagsProvider` | `minecraft:mineable/pickaxe`, `minecraft:needs_stone_tool` (all twelve blocks) |
-| `ModBlockLootProvider` (via `LootTableProvider`) | block loot tables, including self-dropping furnaces and crushers |
-| `ModRecipeProvider.Runner` | smelting recipes, the four shaped furnace and four shaped crusher crafting recipes, and their unlocking advancements |
-| `ModLanguageProvider` | `assets/lavainfused/lang/en_us.json`, including GUI, JEI, Jade, crusher, and dynamic-dust pack strings |
-| `ModModelProvider` (client only) | blockstates, block models, item model definitions — furnaces and crushers via `createFurnace(...)` with `TexturedModel.ORIENTABLE_ONLY_TOP`, plus the shared `item/generic_dust` flat item model |
+| `ModWorldgen.DATAPACK_REGISTRIES` via `event.createDatapackRegistryObjects` | stone/deepslate configured and placed features, the ten `lava_vein_*` replacement configured/placed feature pairs, and the three biome modifiers |
+| `ModBlockTagsProvider` | `minecraft:mineable/pickaxe` (all twenty blocks), `minecraft:needs_stone_tool` and `minecraft:needs_iron_tool` tool tiers, the four vanilla ore family tags, and `minecraft:beacon_base_blocks` |
+| `ModBlockLootProvider` (via `LootTableProvider`) | block loot tables, including ore drops with vanilla Fortune and explosion-decay rules plus self-dropping storage blocks, furnaces, and crushers |
+| `ModRecipeProvider.Runner` | cobbled-form and ore smelting recipes, the four 3x3 condensing recipes, the four shaped furnace and four shaped crusher crafting recipes, and their unlocking advancements |
+| `ModFuelDataMapProvider` | `data/neoforge/data_maps/item/furnace_fuels.json` — Lava-Infused Coal at 2400 burn ticks |
+| `ModLanguageProvider` | `assets/lavainfused/lang/en_us.json`, including GUI, JEI, Jade, crusher, ore, and dynamic-dust pack strings |
+| `ModModelProvider` (client only) | blockstates, block models, item model definitions — trivial cubes for the stone-type blocks, ores, and storage blocks; furnaces and crushers via `createFurnace(...)` with `TexturedModel.ORIENTABLE_ONLY_TOP`; flat item models for the four materials plus the shared `item/generic_dust` model |
 
 Regenerate after any registry, tag, recipe, or translation change and commit the
 result; generated JSON must never be hand-edited.
@@ -330,9 +357,12 @@ content at runtime, and datagen must stay out of its way:
   `src/test/java`, executed by `./gradlew test`. Coverage includes the furnace
   mechanics (`furnace/LavaFurnaceMathTest`, `furnace/LavaFurnaceTierTest`), the
   crusher mechanics (`crusher/LavaCrusherMathTest`,
-  `crusher/LavaCrusherTierTest`), the raw-ore dust rules
+  `crusher/LavaCrusherTierTest`), the Lava-Infused Coal fuel and bonus rules
+  (`fuel/LavaCoalBonusTest`), the raw-ore dust rules
   (`dust/DustMaterialsTest`, `dust/DustRecipeMatcherTest`), the config spec, the
-  vein planner, retroactive `SavedData`, and mod metadata.
+  vein planner, the ore vein replacement roll
+  (`world/LavaVeinReplacementRuleTest`), retroactive `SavedData`, and mod
+  metadata.
 - **Classpath:** `build.gradle` deliberately does not use ModDevGradle's
   `unitTest` support. The test source set reuses the main source set's
   Minecraft/NeoForge compile and runtime classpath, and tests run on that plain
@@ -342,7 +372,8 @@ content at runtime, and datagen must stay out of its way:
   `build/classes/java/test`, so test classes fail with `ClassNotFoundException`.
   Do not add `neoForge { unitTest { ... } }` to the build.
   Put Minecraft-free mechanics in a plain class (like `LavaFurnaceMath`,
-  `LavaCrusherMath`, or `DustMaterials`) so they stay testable this way.
+  `LavaCrusherMath`, `LavaCoalBonus`, or `DustMaterials`) so they stay testable
+  this way.
 - **Game tests:** use NeoForge's GameTest framework and run them with
   `./gradlew runGameTestServer` once game tests exist. (The task is configured
   in the build; it is expected to fail until at least one game test is

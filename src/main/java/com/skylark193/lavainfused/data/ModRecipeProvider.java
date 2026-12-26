@@ -18,8 +18,9 @@ import net.minecraft.world.level.ItemLike;
 
 /**
  * Recipes for Lava-Infused blocks: smelting cobbled forms back into their
- * smooth forms, mirroring vanilla stone and deepslate, and tiered crafting
- * recipes for the Lava-Infused furnaces and crushers.
+ * smooth forms, mirroring vanilla stone and deepslate, smelting Lava-Infused
+ * ores into their items, condensing nine items into storage blocks, and
+ * tiered crafting recipes for the Lava-Infused furnaces and crushers.
  */
 public final class ModRecipeProvider extends RecipeProvider {
     public ModRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
@@ -32,6 +33,20 @@ public final class ModRecipeProvider extends RecipeProvider {
         this.smelt(
                 ModBlocks.LAVA_INFUSED_COBBLED_DEEPSLATE.get(),
                 ModBlocks.LAVA_INFUSED_DEEPSLATE.get());
+
+        this.smelt(ModBlocks.LAVA_INFUSED_COAL_ORE.get(), ModItems.LAVA_INFUSED_COAL.get(),
+                RecipeCategory.MISC, CookingBookCategory.MISC, 0.1F);
+        this.smelt(ModBlocks.LAVA_INFUSED_REDSTONE_ORE.get(), ModItems.LAVA_INFUSED_REDSTONE.get(),
+                RecipeCategory.MISC, CookingBookCategory.MISC, 0.7F);
+        this.smelt(ModBlocks.LAVA_INFUSED_LAPIS_ORE.get(), ModItems.LAVA_INFUSED_LAPIS_LAZULI.get(),
+                RecipeCategory.MISC, CookingBookCategory.MISC, 0.2F);
+        this.smelt(ModBlocks.LAVA_INFUSED_DIAMOND_ORE.get(), ModItems.LAVA_INFUSED_DIAMOND.get(),
+                RecipeCategory.MISC, CookingBookCategory.MISC, 1.0F);
+
+        this.compress(ModItems.LAVA_INFUSED_COAL.get(), ModBlocks.LAVA_INFUSED_COAL_BLOCK.get());
+        this.compress(ModItems.LAVA_INFUSED_REDSTONE.get(), ModBlocks.LAVA_INFUSED_REDSTONE_BLOCK.get());
+        this.compress(ModItems.LAVA_INFUSED_LAPIS_LAZULI.get(), ModBlocks.LAVA_INFUSED_LAPIS_BLOCK.get());
+        this.compress(ModItems.LAVA_INFUSED_DIAMOND.get(), ModBlocks.LAVA_INFUSED_DIAMOND_BLOCK.get());
 
         // Mirror vanilla's misc category for furnaces.
         this.shaped(RecipeCategory.MISC, ModBlocks.LAVA_INFUSED_FURNACE.get())
@@ -116,14 +131,33 @@ public final class ModRecipeProvider extends RecipeProvider {
     }
 
     private void smelt(ItemLike input, ItemLike result) {
+        this.smelt(input, result, RecipeCategory.BUILDING_BLOCKS, CookingBookCategory.BLOCKS, 0.1F);
+    }
+
+    private void smelt(
+            ItemLike input,
+            ItemLike result,
+            RecipeCategory category,
+            CookingBookCategory cookingCategory,
+            float experience) {
         SimpleCookingRecipeBuilder.smelting(
                         Ingredient.of(input),
-                        RecipeCategory.BUILDING_BLOCKS,
-                        CookingBookCategory.BLOCKS,
+                        category,
+                        cookingCategory,
                         result,
-                        0.1F,
+                        experience,
                         200)
                 .unlockedBy(getHasName(input), this.has(input))
+                .save(this.output);
+    }
+
+    private void compress(ItemLike ingredient, ItemLike result) {
+        this.shaped(RecipeCategory.BUILDING_BLOCKS, result)
+                .define('#', ingredient)
+                .pattern("###")
+                .pattern("###")
+                .pattern("###")
+                .unlockedBy(getHasName(ingredient), this.has(ingredient))
                 .save(this.output);
     }
 

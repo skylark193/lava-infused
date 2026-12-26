@@ -11,7 +11,8 @@ import net.minecraft.tags.BlockTags;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
 
 /**
- * Block tags for Lava-Infused blocks: pickaxe-mineable and stone tool tier.
+ * Block tags for Lava-Infused blocks: pickaxe-mineable, tool tier, ore
+ * families, and beacon base blocks.
  */
 public final class ModBlockTagsProvider extends BlockTagsProvider {
     public ModBlockTagsProvider(
@@ -26,6 +27,14 @@ public final class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.LAVA_INFUSED_COBBLESTONE.get(),
                 ModBlocks.LAVA_INFUSED_DEEPSLATE.get(),
                 ModBlocks.LAVA_INFUSED_COBBLED_DEEPSLATE.get(),
+                ModBlocks.LAVA_INFUSED_COAL_ORE.get(),
+                ModBlocks.LAVA_INFUSED_REDSTONE_ORE.get(),
+                ModBlocks.LAVA_INFUSED_LAPIS_ORE.get(),
+                ModBlocks.LAVA_INFUSED_DIAMOND_ORE.get(),
+                ModBlocks.LAVA_INFUSED_COAL_BLOCK.get(),
+                ModBlocks.LAVA_INFUSED_REDSTONE_BLOCK.get(),
+                ModBlocks.LAVA_INFUSED_LAPIS_BLOCK.get(),
+                ModBlocks.LAVA_INFUSED_DIAMOND_BLOCK.get(),
                 ModBlocks.LAVA_INFUSED_FURNACE.get(),
                 ModBlocks.IRON_LAVA_INFUSED_FURNACE.get(),
                 ModBlocks.GOLD_LAVA_INFUSED_FURNACE.get(),
@@ -39,6 +48,8 @@ public final class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.LAVA_INFUSED_COBBLESTONE.get(),
                 ModBlocks.LAVA_INFUSED_DEEPSLATE.get(),
                 ModBlocks.LAVA_INFUSED_COBBLED_DEEPSLATE.get(),
+                ModBlocks.LAVA_INFUSED_LAPIS_ORE.get(),
+                ModBlocks.LAVA_INFUSED_LAPIS_BLOCK.get(),
                 ModBlocks.LAVA_INFUSED_FURNACE.get(),
                 ModBlocks.IRON_LAVA_INFUSED_FURNACE.get(),
                 ModBlocks.GOLD_LAVA_INFUSED_FURNACE.get(),
@@ -47,5 +58,14 @@ public final class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.IRON_LAVA_INFUSED_CRUSHER.get(),
                 ModBlocks.GOLD_LAVA_INFUSED_CRUSHER.get(),
                 ModBlocks.DIAMOND_LAVA_INFUSED_CRUSHER.get());
+        this.tag(BlockTags.NEEDS_IRON_TOOL).add(
+                ModBlocks.LAVA_INFUSED_REDSTONE_ORE.get(),
+                ModBlocks.LAVA_INFUSED_DIAMOND_ORE.get(),
+                ModBlocks.LAVA_INFUSED_DIAMOND_BLOCK.get());
+        this.tag(BlockTags.COAL_ORES).add(ModBlocks.LAVA_INFUSED_COAL_ORE.get());
+        this.tag(BlockTags.REDSTONE_ORES).add(ModBlocks.LAVA_INFUSED_REDSTONE_ORE.get());
+        this.tag(BlockTags.LAPIS_ORES).add(ModBlocks.LAVA_INFUSED_LAPIS_ORE.get());
+        this.tag(BlockTags.DIAMOND_ORES).add(ModBlocks.LAVA_INFUSED_DIAMOND_ORE.get());
+        this.tag(BlockTags.BEACON_BASE_BLOCKS).add(ModBlocks.LAVA_INFUSED_DIAMOND_BLOCK.get());
     }
 }

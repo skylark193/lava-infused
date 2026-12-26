@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "lavainfused:item/lava_infused_lapis_lazuli"
+  }
+}

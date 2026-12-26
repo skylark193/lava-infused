@@ -25,6 +25,9 @@ public final class LavaCrusherMath {
     /** Dust items produced per crushed raw ore. */
     public static final int OUTPUT_COUNT = 2;
 
+    /** Lava-Infused material items produced per crushed Lava-Infused ore. */
+    public static final int LAVA_ORE_OUTPUT_COUNT = 3;
+
     private LavaCrusherMath() {}
 
     /** Clamps a configured speed percentage into the supported range. */

@@ -45,8 +45,8 @@ Build outputs:
 
 `./gradlew runData` regenerates everything in `src/generated/resources/`:
 blockstates, block and item models, block tags, loot tables, recipes and their
-advancements, worldgen configured/placed features and the biome modifier, and
-`assets/lavainfused/lang/en_us.json`.
+advancements, the NeoForge `furnace_fuels` data map, worldgen configured/placed
+features and biome modifiers, and `assets/lavainfused/lang/en_us.json`.
 
 Furnace and crusher content is included: `ModRecipeProvider` emits the four
 furnace and four crusher crafting recipes (and their `misc`-category
@@ -55,6 +55,14 @@ pickaxe/stone-tool tags, `ModBlockLootProvider` gives each a self-drop table,
 and `ModModelProvider` emits the orientable furnace-style models. The furnace
 and crusher speed and fuel-adjustment strings, the crusher GUI strings, and the
 dynamic-dust pack title are emitted by `ModLanguageProvider`.
+
+Ore and fuel content is included too: `ModBlockLootProvider` gives each Lava-Infused
+ore a vanilla-style drop table, `ModBlockTagsProvider` adds the ores and storage
+blocks to the pickaxe and tool-tier tags (plus the four vanilla ore family tags
+and `minecraft:beacon_base_blocks`), `ModRecipeProvider` emits the four ore
+smelting and four 3x3 condensing recipes, and `ModFuelDataMapProvider` writes
+`data/neoforge/data_maps/item/furnace_fuels.json` with Lava-Infused Coal at 2400
+burn ticks.
 
 Runtime-generated raw-ore dust items are **not** datagen output:
 `ModModelProvider` filters them out of item-definition validation, and
@@ -99,16 +107,18 @@ Repository inputs and outputs:
 
 | Path | Contents |
 | --- | --- |
-| `tools/textures/base/` | Block bases: `stone`, `cobblestone`, `deepslate`, `deepslate_top`, `cobbled_deepslate`. Furnace bases: `furnace_{base,iron,gold,diamond}_{front,front_on,side,top}.png`. Crusher bases: `crusher_{base,iron,gold,diamond}_{front,front_on,side,top}.png` |
-| `src/main/resources/assets/lavainfused/textures/block/` | Generated textures: `lava_infused_stone`, `lava_infused_cobblestone`, `lava_infused_deepslate_side`, `lava_infused_deepslate_top`, `lava_infused_cobbled_deepslate`, 16 furnace textures — `{lava_infused,iron_lava_infused,gold_lava_infused,diamond_lava_infused}_furnace_{front,front_on,side,top}.png` — and 16 crusher textures — `{lava_infused,iron_lava_infused,gold_lava_infused,diamond_lava_infused}_crusher_{front,front_on,side,top}.png` (each with a `.png.mcmeta`) |
-| `src/main/resources/assets/lavainfused/textures/item/` | `generic_dust.png`, the grayscale dust icon tinted per material by the generated dust item definitions |
+| `tools/textures/base/` | Block bases: `stone`, `cobblestone`, `deepslate`, `deepslate_top`, `cobbled_deepslate`. Ore bases: `ore_{coal,redstone,lapis,diamond}.png`. Storage-block bases: `block_{coal,redstone,lapis,diamond}.png`. Item bases: `item_{coal,redstone,lapis,diamond}.png`. Furnace bases: `furnace_{base,iron,gold,diamond}_{front,front_on,side,top}.png`. Crusher bases: `crusher_{base,iron,gold,diamond}_{front,front_on,side,top}.png` |
+| `src/main/resources/assets/lavainfused/textures/block/` | Generated textures: `lava_infused_stone`, `lava_infused_cobblestone`, `lava_infused_deepslate_side`, `lava_infused_deepslate_top`, `lava_infused_cobbled_deepslate`, the four `lava_infused_*_ore` and four `lava_infused_*_block` textures, 16 furnace textures — `{lava_infused,iron_lava_infused,gold_lava_infused,diamond_lava_infused}_furnace_{front,front_on,side,top}.png` — and 16 crusher textures — `{lava_infused,iron_lava_infused,gold_lava_infused,diamond_lava_infused}_crusher_{front,front_on,side,top}.png` (each with a `.png.mcmeta`) |
+| `src/main/resources/assets/lavainfused/textures/item/` | `lava_infused_{coal,redstone,lapis_lazuli,diamond}.png`, the animated material icons (each with a `.png.mcmeta`), and `generic_dust.png`, the grayscale dust icon tinted per material by the generated dust item definitions |
 
 The `build` subcommand writes all groups: five Lava-Infused block textures,
-16 animated furnace textures, and 16 animated crusher textures (4 tiers x
-`_front`, `_front_on`, `_side`, `_top`), plus the grayscale generic dust icon.
-The base tier of each machine uses a stone body base, while the iron, gold, and
-diamond tiers use Block of Iron, Block of Gold, and Block of Diamond bases with
-machine faces, each overlaid with lava veins.
+16 animated furnace textures, 16 animated crusher textures (4 tiers x
+`_front`, `_front_on`, `_side`, `_top`), the four ore and four storage-block
+textures, the four animated material item textures, and the grayscale generic
+dust icon. The base tier of each machine uses a stone body base, while the iron,
+gold, and diamond tiers use Block of Iron, Block of Gold, and Block of Diamond
+bases with machine faces, each overlaid with lava veins. The item bases are
+alpha-masked, so the veins stay inside the material silhouette.
 
 Each generated texture has a fixed seed and vein-width override declared in the
 script's `ASSET_SPECS` table, so rerunning the build reproduces the committed
@@ -122,7 +132,7 @@ option list. The subcommands are:
 | Subcommand | Purpose |
 | --- | --- |
 | `bases` | Regenerate the bundled procedural base textures into `tools/textures/base` (`--out`) |
-| `build` | Regenerate the bundled bases and every committed texture: the five Lava-Infused blocks, the 16 furnace textures, the 16 crusher textures, and the grayscale generic dust icon (`--base-dir`, `--out-dir`, `--preview-dir`) |
+| `build` | Regenerate the bundled bases and every committed texture: the five Lava-Infused blocks, the 16 furnace textures, the 16 crusher textures, the four ore and four storage-block textures, the four material item textures, and the grayscale generic dust icon (`--base-dir`, `--out-dir`, `--preview-dir`) |
 | `generate` | Overlay veins on a single base texture (`--base`, `--out`, `--seed`, plus width/speed/frame options) |
 | `preview` | Write a scaled 2x2 contact sheet that tiles one frame in both axes at four animation stages |
 | `stats` | Print frame count, opaque pixel share, and hot-pixel share for one or more textures |
@@ -165,9 +175,9 @@ used — it boots NeoForge inside the test JVM, and on NeoForge 26.1
 (`noLegacyClasspath`) FML's module loader cannot see `build/classes/java/test`,
 so every test class would fail with `ClassNotFoundException`.
 
-This is why the furnace and crusher mechanics and the raw-ore dust rules were
-split into pure-logic classes that neither touch registries nor bootstrap
-Minecraft:
+This is why the furnace and crusher mechanics, the Lava-Infused Coal bonus
+rules, the lava-vein replacement roll, and the raw-ore dust rules were split
+into pure-logic classes that neither touch registries nor bootstrap Minecraft:
 
 | Test | Covers |
 | --- | --- |
@@ -175,9 +185,11 @@ Minecraft:
 | `furnace/LavaFurnaceTierTest` | Tier ids, 150/175/200/225 defaults, the 25-point step between tiers, naming scheme, and codec round-trips |
 | `crusher/LavaCrusherMathTest` | Crushing-cycle units, two-dust output, fuel units, cycles per fuel, and display formatting |
 | `crusher/LavaCrusherTierTest` | Crusher tier ids, defaults, the 25-point step, config/translation naming, and codec round-trips |
+| `fuel/LavaCoalBonusTest` | Bonus constants, 2400 vs 3200 machine burn ticks, the additive percentage-point speed bonus with its 400% clamp, the ten percent double-output roll window, and 16 smelted items per Lava-Infused Coal with fuel adjustment |
 | `dust/DustMaterialsTest` | Raw-ore/dust/ingot path parsing, canonical path selection, display names, and tint stability |
 | `dust/DustRecipeMatcherTest` | Detecting existing dust-to-ingot smelting recipes through direct ids and common dust tags |
 | `config/LavaInfusedConfigTest` | Retroactive-generation toggle logic |
+| `world/LavaVeinReplacementRuleTest` | The vein-replacement roll boundary at the 0.25 chance, extreme 0.0/1.0 chances, and out-of-range or `NaN` rolls |
 | `world/LavaVeinPlacerTest`, `world/RetroactiveGenerationDataTest` | Deterministic vein planning and per-chunk `SavedData` |
 | `ModInfoTest` | Metadata expansion properties |
 

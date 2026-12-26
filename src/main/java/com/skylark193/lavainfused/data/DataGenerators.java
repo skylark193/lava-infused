@@ -48,5 +48,6 @@ public final class DataGenerators {
                 lookupProvider));
         event.addProvider(new ModRecipeProvider.Runner(output, lookupProvider));
         event.addProvider(new ModLanguageProvider(output));
+        event.addProvider(new ModFuelDataMapProvider(output, lookupProvider));
     }
 }

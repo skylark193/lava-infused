@@ -31,6 +31,18 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.LAVA_INFUSED_COBBLESTONE.get());
                         output.accept(ModItems.LAVA_INFUSED_DEEPSLATE.get());
                         output.accept(ModItems.LAVA_INFUSED_COBBLED_DEEPSLATE.get());
+                        output.accept(ModItems.LAVA_INFUSED_COAL_ORE.get());
+                        output.accept(ModItems.LAVA_INFUSED_REDSTONE_ORE.get());
+                        output.accept(ModItems.LAVA_INFUSED_LAPIS_ORE.get());
+                        output.accept(ModItems.LAVA_INFUSED_DIAMOND_ORE.get());
+                        output.accept(ModItems.LAVA_INFUSED_COAL_BLOCK.get());
+                        output.accept(ModItems.LAVA_INFUSED_REDSTONE_BLOCK.get());
+                        output.accept(ModItems.LAVA_INFUSED_LAPIS_BLOCK.get());
+                        output.accept(ModItems.LAVA_INFUSED_DIAMOND_BLOCK.get());
+                        output.accept(ModItems.LAVA_INFUSED_COAL.get());
+                        output.accept(ModItems.LAVA_INFUSED_REDSTONE.get());
+                        output.accept(ModItems.LAVA_INFUSED_LAPIS_LAZULI.get());
+                        output.accept(ModItems.LAVA_INFUSED_DIAMOND.get());
                         output.accept(ModItems.LAVA_INFUSED_FURNACE.get());
                         output.accept(ModItems.IRON_LAVA_INFUSED_FURNACE.get());
                         output.accept(ModItems.GOLD_LAVA_INFUSED_FURNACE.get());
