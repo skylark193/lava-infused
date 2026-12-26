@@ -3,15 +3,23 @@ package com.skylark193.lavainfused;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
+import com.skylark193.lavainfused.block.ModBlocks;
+import com.skylark193.lavainfused.config.LavaInfusedConfig;
+import com.skylark193.lavainfused.creative.ModCreativeTabs;
+import com.skylark193.lavainfused.data.DataGenerators;
+import com.skylark193.lavainfused.item.ModItems;
+import com.skylark193.lavainfused.world.RetroactiveGeneration;
 
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
 
 /**
  * Common entry point for Lava-Infused.
  *
- * <p>This is a clean NeoForge mod skeleton: gameplay registries, events, and
- * content live in dedicated packages as they are added.</p>
+ * <p>Registries, configuration, data generation, and world events are wired
+ * here while content lives in dedicated packages.</p>
  */
 @Mod(LavaInfused.MODID)
 public final class LavaInfused {
@@ -24,7 +32,20 @@ public final class LavaInfused {
     /** Shared SLF4J logger. */
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    public LavaInfused(IEventBus modEventBus) {
+    public LavaInfused(IEventBus modEventBus, ModContainer modContainer) {
+        ModBlocks.BLOCKS.register(modEventBus);
+        ModItems.ITEMS.register(modEventBus);
+        ModCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
+
+        modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, LavaInfusedConfig.SPEC);
+
+        modEventBus.addListener(DataGenerators::gatherClientData);
+        modEventBus.addListener(DataGenerators::gatherServerData);
+
+        NeoForge.EVENT_BUS.addListener(RetroactiveGeneration::onChunkLoad);
+        NeoForge.EVENT_BUS.addListener(RetroactiveGeneration::onServerTick);
+        NeoForge.EVENT_BUS.addListener(RetroactiveGeneration::onServerStopping);
+
         LOGGER.info("Initializing {} ({})", NAME, MODID);
     }
 }

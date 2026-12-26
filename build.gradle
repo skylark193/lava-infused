@@ -73,6 +73,14 @@ neoForge {
     }
 }
 
+// Run unit tests on a plain classpath that reuses main's Minecraft/NeoForge
+// compile and runtime classpath. ModDevGradle's unitTest support boots
+// NeoForge inside the test JVM; on NeoForge 26.1 (noLegacyClasspath), FML's
+// ModuleClassLoader cannot see build/classes/java/test, so every test class
+// fails with ClassNotFoundException.
+sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
+sourceSets.test.runtimeClasspath += sourceSets.main.runtimeClasspath
+
 // Optional dependencies that should be present at runtime during development
 // but must not become transitive dependencies of this mod.
 configurations {
