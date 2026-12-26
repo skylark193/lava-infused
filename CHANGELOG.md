@@ -2,6 +2,12 @@
 
 All notable changes to Lava-Infused are documented in this file. It is generated automatically by semantic-release from Conventional Commit messages and must not be edited by hand.
 
+## [1.3.0](https://github.com/skylark193/lava-infused/compare/v1.2.0...v1.3.0) (2026-12-26)
+
+### Features
+
+* **crusher:** add auto dust system and tiered lava-infused crushers ([#12](https://github.com/skylark193/lava-infused/issues/12)) ([0d1a2d0](https://github.com/skylark193/lava-infused/commit/0d1a2d06a11be5e57cc1c7902d1ce2500beb7ad2))
+
 ## [1.2.0](https://github.com/skylark193/lava-infused/compare/v1.1.0...v1.2.0) (2026-12-26)
 
 ### Features
