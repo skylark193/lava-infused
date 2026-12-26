@@ -8,9 +8,15 @@
 **Lava-Infused** is a NeoForge mod for **Minecraft 26.1.2**, built on **Java 25**
 with the NeoForge ModDevGradle toolchain.
 
-!!! warning "Project status: clean initial template"
-    The repository currently contains the mod skeleton, automated delivery
-    pipeline, and documentation site. Gameplay content has not been added yet.
+It adds four glowing stone-type blocks — Lava-Infused Stone, Cobblestone,
+Deepslate, and Cobbled Deepslate — that emit light level 4, generate in the
+Overworld, and can be added to existing worlds through an optional, off-by-default
+retroactive generation pass.
+
+- [Blocks and Items](gameplay/blocks.md) — block properties, drops, smelting,
+  creative tab, and animated textures.
+- [World Generation](gameplay/world-generation.md) — chunk-generation features,
+  biome modifier, and retroactive generation configuration.
 
 ## Requirements
 
@@ -38,7 +44,7 @@ git clone https://github.com/skylark193/lava-infused.git
 cd lava-infused
 ./gradlew build          # compile, test, and package the mod
 ./gradlew runClient      # launch a development client
-./gradlew runData        # run NeoForge data generation
+./gradlew runData        # regenerate src/generated/resources
 ```
 
 See [Development Setup](getting-started/development.md) for the full toolchain
@@ -73,10 +79,12 @@ Read more in [Repository Automation](project/automation.md) and
 ├── .github/workflows/     # CI, release, docs, security automation
 ├── docs/                  # MkDocs Material documentation site
 ├── scripts/               # Versioning, build, upload, and lint helpers
+├── tools/                 # Standalone texture generator and base textures
 ├── vendor/                # No-op stub for the unused @semantic-release/npm plugin
 ├── src/main/java/         # Mod sources (com.skylark193.lavainfused)
-├── src/main/resources/    # Mod resources and mixin configuration
+├── src/main/resources/    # Mod assets, textures, and mixin configuration
 ├── src/main/templates/    # Metadata templates expanded at build time
+├── src/generated/resources/  # DataGen output, committed and on the resource path
 ├── src/test/java/         # JUnit 5 tests
 ├── build.gradle           # Gradle + NeoForge ModDevGradle build
 ├── gradle.properties      # Versions and mod metadata
