@@ -2,6 +2,12 @@
 
 All notable changes to Lava-Infused are documented in this file. It is generated automatically by semantic-release from Conventional Commit messages and must not be edited by hand.
 
+## [1.2.0](https://github.com/skylark193/lava-infused/compare/v1.1.0...v1.2.0) (2026-12-26)
+
+### Features
+
+* **furnace:** add tiered lava-infused furnaces with JEI and Jade ([#11](https://github.com/skylark193/lava-infused/issues/11)) ([6a8cfb2](https://github.com/skylark193/lava-infused/commit/6a8cfb229878429567ac9b5ecd02c6162f1462ef)), references [#10](https://github.com/skylark193/lava-infused/issues/10)
+
 ## [1.1.0](https://github.com/skylark193/lava-infused/compare/v1.0.1...v1.1.0) (2026-12-26)
 
 ### Features
