@@ -78,7 +78,7 @@ Releases are fully automated on `main`:
 4. It publishes a GitHub Release with the JAR attached and triggers a docs rebuild.
 5. Auto-merged pull requests dispatch the main-branch CI/release and docs workflows explicitly, because merges performed with `GITHUB_TOKEN` do not emit `push` events to other workflows.
 
-To see the current automation status, check the [Actions tab](https://github.com/skylark193/lava-infused/actions).
+To see the current automation status, check the [Actions tab](https://github.com/skylark193/lava-infused/actions). See the [Automation Reference](automation.md) for workflow details, repository settings, and recovery commands.
 
 ## Documentation
 
