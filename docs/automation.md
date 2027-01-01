@@ -16,7 +16,7 @@ This repository aims to run its GitHub workflow with minimal manual input. The t
 2. `pr-meta` verifies the PR title uses Conventional Commits and the branch matches `<type>/<kebab-case-summary>` (Dependabot branches are exempt).
 3. When the PR has the `automerge` label (or was opened by Dependabot), `auto-merge` waits for both jobs above, squash-merges the PR through the GitHub API, and dispatches `ci.yml` and `docs.yml` on `main`.
    - GitHub suppresses `push` events from merges performed with `GITHUB_TOKEN`, so these explicit dispatches are required for post-merge automation.
-4. Branches are deleted automatically after merge.
+4. The auto-merge job deletes the merged head branch after merging (manual UI merges use the repository's delete-branch-on-merge setting).
 
 ## Main-branch release flow
 
