@@ -88,7 +88,7 @@ Output JAR: `build/libs/lavainfused-<version>.jar`.
   3. Runs `publish_release.sh`, which refreshes `origin/main`, rebuilds the JAR, creates commit `chore(release): vX.Y.Z [skip ci]`, tags `vX.Y.Z`, pushes commit + tag atomically (retrying up to 3 times if `main` races), publishes a GitHub Release with the JAR and generated notes, and dispatches `docs.yml`.
 - GitHub Pages is configured with `build_type=workflow`; `docs.yml` builds docs on PRs and deploys on `main` pushes and workflow dispatches.
 - Docs deploy automatically to GitHub Pages on relevant pushes to `main` and via `workflow_dispatch`; PRs only build docs with `mkdocs build --strict`.
-- Repository automation relies on repo settings: squash-only merges, auto-merge enabled, delete branch on merge, linear history, and a `build` required status check on `main`. If a release/manual change is needed, use `gh` CLI or update workflows accordingly; do not silently bypass automation.
+- Repository automation relies on repo settings: squash-only merges, auto-merge enabled, delete branch on merge, linear history, and protection against force pushes/deletions on `main`. Because the release job pushes a version commit directly to `main`, branch protection does not enforce a required status check; the `auto-merge` job gates automated PR merges on `build` and `pr-meta` succeeding in the same workflow run. If a release/manual change is needed, use `gh` CLI or update workflows accordingly; do not silently bypass automation.
 
 ## Documentation and Disclosure Requirements
 
