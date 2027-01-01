@@ -14,7 +14,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | Minecraft | 26.1.2 |
 | NeoForge | 26.1.2.130 |
 | Java | 25 |
-| Gradle | 9.2.1 (wrapper) |
+| Gradle | 9.9.4 (wrapper) |
+| ModDevGradle | 2.0.152 |
 | License | MIT (`LICENSE`; template attribution in `TEMPLATE_LICENSE.txt`) |
 | Repository | https://github.com/skylark193/lava-infused |
 | Docs site | https://skylark193.github.io/lava-infused/ |
