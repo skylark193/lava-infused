@@ -1,0 +1,31 @@
+# Mod metadata for Lava-Infused. Placeholders are expanded by the generateModMetadata Gradle task.
+license="${mod_license}"
+issueTrackerURL="${mod_repo_url}/issues"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+displayURL="${mod_repo_url}"
+authors="${mod_authors}"
+description='''
+Lava-Infused is a NeoForge mod for Minecraft ${minecraft_version}.
+This is the clean initial template; gameplay content will be added in upcoming releases.
+'''
+
+[[mixins]]
+config="${mod_id}.mixins.json"
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[${neo_version},)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
