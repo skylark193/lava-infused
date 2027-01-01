@@ -63,19 +63,20 @@ Types that trigger releases:
 2. Commit with Conventional Commit messages.
 3. Open a pull request with a Conventional Commit title.
 4. CI builds the project and validates the pull request title and branch name.
-5. Add the `automerge` label (or enable auto-merge) to merge automatically once required checks pass.
+5. Add the `automerge` label to squash-merge automatically once CI and validation pass. The auto-merge job also starts main-branch CI/release and docs deployment after merging.
 6. Branches are deleted automatically after merge.
 
-Pull requests from Dependabot are auto-merged when they pass CI.
+Dependabot pull requests use the same automatic merge path. You can also merge a pull request manually with `gh pr merge --squash`; direct pushes to `main` by the maintainer trigger CI, release, and docs automation normally.
 
 ## Releases
 
 Releases are fully automated on `main`:
 
 1. CI verifies the build.
-2. The release workflow inspects Conventional Commits since the last `vX.Y.Z` tag and determines the next version.
-3. It updates `gradle.properties` (`mod_version`) and `CHANGELOG.md`, commits with `chore(release): vX.Y.Z [skip ci]`, and creates the tag.
-4. It builds the mod JAR and publishes a GitHub Release with the JAR attached.
+2. The release job inspects Conventional Commits since the last `vX.Y.Z` tag and determines the next version (the first release publishes the declared `0.1.0`).
+3. It updates `gradle.properties` (`mod_version`) and `CHANGELOG.md`, builds the mod JAR, commits with `chore(release): vX.Y.Z [skip ci]`, and pushes the commit and tag atomically (retrying if `main` advanced concurrently).
+4. It publishes a GitHub Release with the JAR attached and triggers a docs rebuild.
+5. Auto-merged pull requests dispatch the main-branch CI/release and docs workflows explicitly, because merges performed with `GITHUB_TOKEN` do not emit `push` events to other workflows.
 
 To see the current automation status, check the [Actions tab](https://github.com/skylark193/lava-infused/actions).
 
