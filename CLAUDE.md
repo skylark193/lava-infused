@@ -51,6 +51,7 @@ Output JAR: `build/libs/lavainfused-<version>.jar`.
 - `.github/workflows/ci.yml` — CI build, PR validation/auto-merge, and automated release job.
 - `.github/workflows/docs.yml` — docs build (PRs) and GitHub Pages deployment (main).
 - `.github/scripts/prepare_release.py` — semantic version computation from Conventional Commits; updates `gradle.properties` and `CHANGELOG.md`.
+- `.github/scripts/publish_release.sh` — racesafe publish loop: refreshes `origin/main`, builds the JAR, pushes the version commit and tag atomically, creates the GitHub Release, and dispatches docs deployment.
 - `README.md`, `CHANGELOG.md`, `LICENSE`, `AI_DISCLOSURE.md`, `TEMPLATE_LICENSE.txt`.
 
 ## NeoForge 26.1.2 Notes
@@ -75,19 +76,19 @@ Output JAR: `build/libs/lavainfused-<version>.jar`.
   1. Branch from `main` using the naming convention.
   2. Commit with Conventional Commit messages.
   3. Open a PR with a Conventional Commit title (PR template in `.github/pull_request_template.md`).
-  4. Add the `automerge` label (or use `gh pr merge --auto --squash`) to merge automatically once CI passes. Dependabot PRs auto-merge when green.
-- CI enforces branch naming and PR title format. Prefer creating/merging PRs via `gh` CLI so user-token events trigger release workflows normally.
+  4. Add the `automerge` label to squash-merge automatically after `build` and `pr-meta` pass (a final `auto-merge` job merges the PR and explicitly dispatches main CI/release and docs workflows). Dependabot PRs follow the same path.
+- CI enforces branch naming and PR title format. Merges performed with `GITHUB_TOKEN` do not emit `push` events to other workflows, so the auto-merge job dispatches `ci.yml` and `docs.yml` on `main` via `workflow_dispatch`; direct pushes by the maintainer (or `gh pr merge --squash` using the authenticated user token) trigger the normal `push` workflows.
 
 ## Versioning, Releases, and Docs Automation
 
 - Versioning is **Semantic Versioning** derived from Conventional Commits on `main`: breaking (`!` or `BREAKING CHANGE:`) → major, `feat` → minor, `fix`/`perf`/`revert` → patch; `docs`/`chore`/`ci`/`build`/`refactor`/`test`/`style` do not trigger a release by themselves.
-- Do **not** manually bump `mod_version` or edit the generated sections of `CHANGELOG.md`. On a push to `main`, the `release` job in `ci.yml`:
+- Do **not** manually bump `mod_version` or edit the generated sections of `CHANGELOG.md`. On a push to `main` (or dispatched main CI), the `release` job in `ci.yml`:
   1. Computes the next version (first run releases the declared `0.1.0`).
   2. Updates `gradle.properties` and inserts a dated section into `CHANGELOG.md`.
-  3. Builds the JAR, creates commit `chore(release): vX.Y.Z [skip ci]`, tags `vX.Y.Z`, pushes, and publishes a GitHub Release with a downloadable JAR and generated notes.
-  4. Dispatches the `docs.yml` workflow so docs (including the changelog page) update.
+  3. Runs `publish_release.sh`, which refreshes `origin/main`, rebuilds the JAR, creates commit `chore(release): vX.Y.Z [skip ci]`, tags `vX.Y.Z`, pushes commit + tag atomically (retrying up to 3 times if `main` races), publishes a GitHub Release with the JAR and generated notes, and dispatches `docs.yml`.
+- GitHub Pages is configured with `build_type=workflow`; `docs.yml` builds docs on PRs and deploys on `main` pushes and workflow dispatches.
 - Docs deploy automatically to GitHub Pages on relevant pushes to `main` and via `workflow_dispatch`; PRs only build docs with `mkdocs build --strict`.
-- Repository automation relies on repo settings: auto-merge and squash merging enabled, delete branch on merge, and a `build` required status check on `main`. If a release/manual change is needed, use `gh` CLI or update workflows accordingly; do not silently bypass automation.
+- Repository automation relies on repo settings: squash-only merges, auto-merge enabled, delete branch on merge, linear history, and a `build` required status check on `main`. If a release/manual change is needed, use `gh` CLI or update workflows accordingly; do not silently bypass automation.
 
 ## Documentation and Disclosure Requirements
 
