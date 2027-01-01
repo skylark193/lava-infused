@@ -54,8 +54,8 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-      pull-requests: write
+      contents: read
+      pull-requests: read
     steps:
       - name: Validate pull request title
         if: github.event.pull_request.draft == false
@@ -92,26 +92,45 @@ jobs:
           fi
           echo "Branch name valid: $BRANCH_NAME"
 
-      - name: Enable auto-merge
-        if: >-
-          github.event.pull_request.draft == false &&
-          github.event.pull_request.head.repo.full_name == github.repository &&
-          (contains(github.event.pull_request.labels.*.name, 'automerge') ||
-           github.event.pull_request.user.login == 'dependabot[bot]')
+  auto-merge:
+    name: auto-merge
+    needs: [build, pr-meta]
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (contains(github.event.pull_request.labels.*.name, 'automerge') ||
+       github.event.pull_request.user.login == 'dependabot[bot]')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - name: Merge pull request and start post-merge automation
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_URL: ${{ github.event.pull_request.html_url }}
-        run: gh pr merge --auto --squash "$PR_URL"
+        run: |
+          set -euo pipefail
+          gh pr merge --squash "$PR_URL"
+          # Merges made with GITHUB_TOKEN do not emit push events to workflows,
+          # so trigger main-branch CI/release and docs deployment explicitly.
+          gh workflow run ci.yml --ref main
+          gh workflow run docs.yml --ref main
 
   release:
     name: release
     needs: build
     if: >-
-      github.event_name == 'push' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
       github.ref == 'refs/heads/main' &&
-      !contains(github.event.head_commit.message, '[skip ci]')
+      (github.event_name != 'push' || !contains(github.event.head_commit.message, '[skip ci]'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    concurrency:
+      group: release-main
+      cancel-in-progress: false
     permissions:
       contents: write
       actions: write
@@ -123,7 +142,7 @@ jobs:
           fetch-tags: true
           persist-credentials: true
 
-      - name: Prepare release metadata
+      - name: Check for releasable commits
         id: version
         run: python3 .github/scripts/prepare_release.py
 
@@ -138,33 +157,8 @@ jobs:
         if: steps.version.outputs.release == 'true'
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
-      - name: Build release JAR
-        if: steps.version.outputs.release == 'true'
-        run: |
-          chmod +x ./gradlew
-          ./gradlew build --no-daemon
-
-      - name: Tag and publish release
+      - name: Publish release
         if: steps.version.outputs.release == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: ${{ steps.version.outputs.version }}
-          TAG: ${{ steps.version.outputs.tag }}
-        run: |
-          set -euo pipefail
-          JAR="build/libs/lavainfused-${VERSION}.jar"
-          test -f "$JAR"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add gradle.properties CHANGELOG.md
-          git commit -m "chore(release): v${VERSION} [skip ci]" -m "Automated release: updated mod_version in gradle.properties and CHANGELOG.md for v${VERSION}."
-          git tag -a "$TAG" -m "Lava-Infused ${TAG}"
-          git push origin "HEAD:main"
-          git push origin "$TAG"
-          gh release create "$TAG" "$JAR" --title "Lava-Infused ${TAG}" --generate-notes --verify-tag
-
-      - name: Trigger documentation deployment
-        if: steps.version.outputs.release == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run docs.yml --ref main
+        run: bash .github/scripts/publish_release.sh
