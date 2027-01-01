@@ -110,10 +110,11 @@ jobs:
       - name: Merge pull request and start post-merge automation
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           set -euo pipefail
-          gh pr merge --squash "$PR_URL"
+          gh api --method PUT "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/merge" \
+            -f merge_method=squash --jq '.sha'
           # Merges made with GITHUB_TOKEN do not emit push events to workflows,
           # so trigger main-branch CI/release and docs deployment explicitly.
           gh workflow run ci.yml --ref main
