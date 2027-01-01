@@ -43,3 +43,7 @@ repo/
 .venv-docs/
 site/
 _site/
+
+### Python ###
+__pycache__/
+*.py[cod]
