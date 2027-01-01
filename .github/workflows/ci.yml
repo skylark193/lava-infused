@@ -117,8 +117,8 @@ jobs:
             -f merge_method=squash --jq '.sha'
           # Merges made with GITHUB_TOKEN do not emit push events to workflows,
           # so trigger main-branch CI/release and docs deployment explicitly.
-          gh workflow run ci.yml --ref main
-          gh workflow run docs.yml --ref main
+          gh workflow run ci.yml --repo "${GITHUB_REPOSITORY}" --ref main
+          gh workflow run docs.yml --repo "${GITHUB_REPOSITORY}" --ref main
 
   release:
     name: release
