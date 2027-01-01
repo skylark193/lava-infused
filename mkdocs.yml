@@ -42,6 +42,7 @@ nav:
   - Installation: installation.md
   - Development: development.md
   - Contributing: contributing.md
+  - Automation: automation.md
   - Changelog: changelog.md
   - AI Disclosure: ai-disclosure.md
   - License: license.md
