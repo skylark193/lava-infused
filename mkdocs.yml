@@ -1,0 +1,71 @@
+site_name: Lava-Infused
+site_description: Documentation for Lava-Infused, a NeoForge mod for Minecraft 26.1.2.
+site_url: https://skylark193.github.io/lava-infused/
+repo_url: https://github.com/skylark193/lava-infused
+repo_name: skylark193/lava-infused
+edit_uri: edit/main/docs/
+docs_dir: docs
+strict: true
+
+theme:
+  name: material
+  language: en
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: deep orange
+      accent: amber
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: deep orange
+      accent: amber
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - content.code.copy
+    - content.code.annotate
+    - search.highlight
+    - search.suggest
+    - toc.follow
+
+nav:
+  - Home: index.md
+  - Installation: installation.md
+  - Development: development.md
+  - Contributing: contributing.md
+  - Changelog: changelog.md
+  - AI Disclosure: ai-disclosure.md
+  - License: license.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences
+  - pymdownx.snippets:
+      base_path:
+        - "."
+      check_paths: true
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/skylark193/lava-infused
+  generator: false
+
+copyright: Copyright &copy; 2027 skylark193 &middot; Licensed under the MIT License
