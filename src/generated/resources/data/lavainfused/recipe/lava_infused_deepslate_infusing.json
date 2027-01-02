@@ -1,0 +1,8 @@
+{
+  "type": "lavainfused:infusing",
+  "cookingtime": 800,
+  "ingredient": "minecraft:deepslate",
+  "result": {
+    "id": "lavainfused:lava_infused_deepslate"
+  }
+}

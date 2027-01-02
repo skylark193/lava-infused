@@ -23,6 +23,7 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.ModifyRecipeJsonsEvent;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
@@ -51,6 +52,9 @@ public class LavaInfused {
         modEventBus.addListener(RegisterEvent.class, DynamicDusts::onRegister);
         modEventBus.addListener(AddPackFindersEvent.class, DynamicDustPack::onAddPackFinders);
         NeoForge.EVENT_BUS.addListener(ModifyRecipeJsonsEvent.class, DynamicRecipes::onModifyRecipeJsons);
+        // Custom recipe types are not synced to clients by default; send them so client-side recipe consumers can see them.
+        NeoForge.EVENT_BUS.addListener(OnDatapackSyncEvent.class,
+                event -> event.sendRecipes(ModRecipes.CRUSHER_TYPE.get(), ModRecipes.INFUSING_TYPE.get()));
 
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
 

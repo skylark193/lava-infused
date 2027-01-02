@@ -7,6 +7,8 @@ import com.skylark193.lavainfused.crusher.CrusherTier;
 import com.skylark193.lavainfused.crusher.LavaInfusedCrusherBlock;
 import com.skylark193.lavainfused.furnace.FurnaceTier;
 import com.skylark193.lavainfused.furnace.LavaInfusedFurnaceBlock;
+import com.skylark193.lavainfused.infuser.InfuserTier;
+import com.skylark193.lavainfused.infuser.LavaInfusedInfuserBlock;
 
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
@@ -43,6 +45,11 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> LAVA_INFUSED_COBBLED_DEEPSLATE = BLOCKS.registerSimpleBlock(
             "lava_infused_cobbled_deepslate",
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.COBBLED_DEEPSLATE)
+                    .lightLevel(state -> 4)
+                    .requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> LAVA_INFUSED_SMOOTH_STONE = BLOCKS.registerSimpleBlock(
+            "lava_infused_smooth_stone",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.SMOOTH_STONE)
                     .lightLevel(state -> 4)
                     .requiresCorrectToolForDrops());
 
@@ -117,6 +124,7 @@ public final class ModBlocks {
     public static final DeferredItem<BlockItem> LAVA_INFUSED_COBBLESTONE_ITEM = ITEMS.registerSimpleBlockItem(LAVA_INFUSED_COBBLESTONE);
     public static final DeferredItem<BlockItem> LAVA_INFUSED_DEEPSLATE_ITEM = ITEMS.registerSimpleBlockItem(LAVA_INFUSED_DEEPSLATE);
     public static final DeferredItem<BlockItem> LAVA_INFUSED_COBBLED_DEEPSLATE_ITEM = ITEMS.registerSimpleBlockItem(LAVA_INFUSED_COBBLED_DEEPSLATE);
+    public static final DeferredItem<BlockItem> LAVA_INFUSED_SMOOTH_STONE_ITEM = ITEMS.registerSimpleBlockItem(LAVA_INFUSED_SMOOTH_STONE);
 
     public static final DeferredItem<BlockItem> LAVA_INFUSED_COAL_ORE_ITEM = ITEMS.registerSimpleBlockItem(LAVA_INFUSED_COAL_ORE);
     public static final DeferredItem<BlockItem> LAVA_INFUSED_REDSTONE_ORE_ITEM = ITEMS.registerSimpleBlockItem(LAVA_INFUSED_REDSTONE_ORE);
@@ -146,6 +154,16 @@ public final class ModBlocks {
     public static final DeferredItem<BlockItem> IRON_LAVA_INFUSED_CRUSHER_ITEM = ITEMS.registerSimpleBlockItem(IRON_LAVA_INFUSED_CRUSHER);
     public static final DeferredItem<BlockItem> GOLD_LAVA_INFUSED_CRUSHER_ITEM = ITEMS.registerSimpleBlockItem(GOLD_LAVA_INFUSED_CRUSHER);
     public static final DeferredItem<BlockItem> DIAMOND_LAVA_INFUSED_CRUSHER_ITEM = ITEMS.registerSimpleBlockItem(DIAMOND_LAVA_INFUSED_CRUSHER);
+
+    public static final DeferredBlock<Block> LAVA_INFUSER = registerInfuserBlock(InfuserTier.BASE);
+    public static final DeferredBlock<Block> IRON_LAVA_INFUSER = registerInfuserBlock(InfuserTier.IRON);
+    public static final DeferredBlock<Block> GOLD_LAVA_INFUSER = registerInfuserBlock(InfuserTier.GOLD);
+    public static final DeferredBlock<Block> DIAMOND_LAVA_INFUSER = registerInfuserBlock(InfuserTier.DIAMOND);
+
+    public static final DeferredItem<BlockItem> LAVA_INFUSER_ITEM = ITEMS.registerSimpleBlockItem(LAVA_INFUSER);
+    public static final DeferredItem<BlockItem> IRON_LAVA_INFUSER_ITEM = ITEMS.registerSimpleBlockItem(IRON_LAVA_INFUSER);
+    public static final DeferredItem<BlockItem> GOLD_LAVA_INFUSER_ITEM = ITEMS.registerSimpleBlockItem(GOLD_LAVA_INFUSER);
+    public static final DeferredItem<BlockItem> DIAMOND_LAVA_INFUSER_ITEM = ITEMS.registerSimpleBlockItem(DIAMOND_LAVA_INFUSER);
 
     private ModBlocks() {
     }
@@ -234,6 +252,37 @@ public final class ModBlocks {
 
     public static List<DeferredBlock<Block>> crusherBlocks() {
         return List.of(LAVA_INFUSED_CRUSHER, IRON_LAVA_INFUSED_CRUSHER, GOLD_LAVA_INFUSED_CRUSHER, DIAMOND_LAVA_INFUSED_CRUSHER);
+    }
+
+    private static DeferredBlock<Block> registerInfuserBlock(InfuserTier tier) {
+        return BLOCKS.registerBlock(
+                tier.blockId(),
+                properties -> new LavaInfusedInfuserBlock(tier, properties),
+                () -> BlockBehaviour.Properties.ofFullCopy(Blocks.FURNACE)
+                        .lightLevel(state -> state.getValue(AbstractFurnaceBlock.LIT) ? 13 : 4)
+                        .requiresCorrectToolForDrops());
+    }
+
+    public static DeferredBlock<Block> infuserBlockFor(InfuserTier tier) {
+        return switch (tier) {
+            case BASE -> LAVA_INFUSER;
+            case IRON -> IRON_LAVA_INFUSER;
+            case GOLD -> GOLD_LAVA_INFUSER;
+            case DIAMOND -> DIAMOND_LAVA_INFUSER;
+        };
+    }
+
+    public static DeferredItem<BlockItem> infuserItemFor(InfuserTier tier) {
+        return switch (tier) {
+            case BASE -> LAVA_INFUSER_ITEM;
+            case IRON -> IRON_LAVA_INFUSER_ITEM;
+            case GOLD -> GOLD_LAVA_INFUSER_ITEM;
+            case DIAMOND -> DIAMOND_LAVA_INFUSER_ITEM;
+        };
+    }
+
+    public static List<DeferredBlock<Block>> infuserBlocks() {
+        return List.of(LAVA_INFUSER, IRON_LAVA_INFUSER, GOLD_LAVA_INFUSER, DIAMOND_LAVA_INFUSER);
     }
 
     public static void register(IEventBus modEventBus) {

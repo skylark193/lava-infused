@@ -1,0 +1,8 @@
+{
+  "type": "lavainfused:infusing",
+  "cookingtime": 800,
+  "ingredient": "minecraft:gold_ingot",
+  "result": {
+    "id": "lavainfused:lava_infused_gold_ingot"
+  }
+}

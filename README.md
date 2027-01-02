@@ -25,6 +25,7 @@ Lava-Infused is a NeoForge mod for Minecraft **26.1.2** that adds glowing, anima
 - **Automatic raw-ore dusts:** Detects raw ores from vanilla and other mods, reuses existing dust items when found (e.g. FTB Materials or other `*_dust`/`dust_*` items), or generates `lavainfused:<material>_dust` using one generic dust icon tinted per material and tagged under `c:dusts/<material>`. Every dust gets a dust-to-ingot smelting recipe if one does not already exist.
 - **Lava-Infused ores, items & blocks:** Glowing versions of coal, redstone, lapis lazuli, diamond, iron, and gold ores and storage blocks plus their items/ingots. Each corresponding vanilla ore vein has a 25% chance to generate as a Lava-Infused vein instead. Ores support Silk Touch and Fortune, crush into 3x items in the Crusher, smelt into 1x items, and condense into storage blocks.
 - **Lava-Infused tool sets:** Full pickaxe, shovel, axe, sword, and hoe sets for Stone, Iron, Gold, and Diamond tiers, crafted with Lava-Infused materials. Each tool matches its vanilla counterpart's mining tier and attack stats with +50% durability, +25% mining speed, and gold-level enchantability (22).
+- **Lava-Infused Smooth Stone & Lava-Infusers:** Glowing Smooth Stone (smelted from Lava-Infused Stone) and four Lava-Infuser tiers (Base 100%, Iron 125%, Gold 150%, Diamond 175%) with tinted furnace-front textures. Infusers process only special 800-tick infusing recipes converting vanilla items/blocks into their Lava-Infused versions (so a coal processes only 2 items vs 8 in a standard furnace), share Lava-Infused Coal burn/speed/double-output bonuses and the bonus output slot, and are crafted from Lava-Infused Smooth Stone and Redstone around previous tiers.
 - **Lava-Infused Coal fuel & bonus output slot:** Burns for 12 items in standard furnaces and 16 items in Lava-Infused Furnaces/Crushers, grants +25% speed while burning in mod machines, and gives a 10% double-output chance. Mod machines now include a second bonus output slot to hold bonus outputs without overflow; processing waits until both output slots have room.
 - **Reusable texture generator:** `tools/lava_texture_generator.py` and `tools/verify_lava_textures.py` generate and validate the animated vein textures with block connectivity, item silhouette masking, composite furnace faces, and configurable presets. See [tools/README.md](tools/README.md).
 
@@ -108,6 +109,7 @@ Full documentation is published at **<https://skylark193.github.io/lava-infused/
 - [Crushers & Auto Dusts](docs/crushers-and-dusts.md)
 - [Ores, Items, Blocks & Fuel](docs/ores-and-fuel.md)
 - [Tools](docs/tools.md)
+- [Lava-Infused Smooth Stone & Lava-Infusers](docs/infuser.md)
 - [Development guide](docs/development.md)
 - [Contributing guide](docs/contributing.md)
 - [Changelog](CHANGELOG.md)

@@ -4,6 +4,7 @@ import java.util.concurrent.CompletableFuture;
 
 import com.skylark193.lavainfused.LavaInfused;
 import com.skylark193.lavainfused.crusher.CrusherRecipe;
+import com.skylark193.lavainfused.infuser.InfusingRecipe;
 import com.skylark193.lavainfused.registry.ModBlocks;
 import com.skylark193.lavainfused.registry.ModItems;
 
@@ -53,6 +54,16 @@ public class ModRecipeProvider extends RecipeProvider {
                         0.1F,
                         200)
                 .unlockedBy("has_lava_infused_cobbled_deepslate", this.has(ModBlocks.LAVA_INFUSED_COBBLED_DEEPSLATE.get()))
+                .save(this.output);
+
+        SimpleCookingRecipeBuilder.smelting(
+                        Ingredient.of(ModBlocks.LAVA_INFUSED_STONE.get()),
+                        RecipeCategory.BUILDING_BLOCKS,
+                        CookingBookCategory.BLOCKS,
+                        ModBlocks.LAVA_INFUSED_SMOOTH_STONE.get(),
+                        0.1F,
+                        200)
+                .unlockedBy("has_lava_infused_stone", this.has(ModBlocks.LAVA_INFUSED_STONE.get()))
                 .save(this.output);
 
         this.shaped(RecipeCategory.MISC, ModBlocks.LAVA_INFUSED_FURNACE.get())
@@ -123,6 +134,43 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("#C#")
                 .pattern("###")
                 .unlockedBy("has_gold_lava_infused_crusher", this.has(ModBlocks.GOLD_LAVA_INFUSED_CRUSHER.get()))
+                .save(this.output);
+
+        // Infusers: base, iron, gold and diamond tiers.
+        this.shaped(RecipeCategory.MISC, ModBlocks.LAVA_INFUSER.get())
+                .define('#', ModBlocks.LAVA_INFUSED_SMOOTH_STONE.get())
+                .define('R', ModItems.LAVA_INFUSED_REDSTONE.get())
+                .pattern("###")
+                .pattern("#R#")
+                .pattern("###")
+                .unlockedBy("has_lava_infused_smooth_stone", this.has(ModBlocks.LAVA_INFUSED_SMOOTH_STONE.get()))
+                .save(this.output);
+        this.shaped(RecipeCategory.MISC, ModBlocks.IRON_LAVA_INFUSER.get())
+                .define('R', ModItems.LAVA_INFUSED_REDSTONE.get())
+                .define('B', ModBlocks.LAVA_INFUSED_IRON_BLOCK.get())
+                .define('I', ModBlocks.LAVA_INFUSER.get())
+                .pattern("RRR")
+                .pattern("BIB")
+                .pattern("BBB")
+                .unlockedBy("has_lava_infuser", this.has(ModBlocks.LAVA_INFUSER.get()))
+                .save(this.output);
+        this.shaped(RecipeCategory.MISC, ModBlocks.GOLD_LAVA_INFUSER.get())
+                .define('R', ModItems.LAVA_INFUSED_REDSTONE.get())
+                .define('B', ModBlocks.LAVA_INFUSED_GOLD_BLOCK.get())
+                .define('I', ModBlocks.IRON_LAVA_INFUSER.get())
+                .pattern("RRR")
+                .pattern("BIB")
+                .pattern("BBB")
+                .unlockedBy("has_iron_lava_infuser", this.has(ModBlocks.IRON_LAVA_INFUSER.get()))
+                .save(this.output);
+        this.shaped(RecipeCategory.MISC, ModBlocks.DIAMOND_LAVA_INFUSER.get())
+                .define('R', ModItems.LAVA_INFUSED_REDSTONE.get())
+                .define('B', ModBlocks.LAVA_INFUSED_DIAMOND_BLOCK.get())
+                .define('I', ModBlocks.GOLD_LAVA_INFUSER.get())
+                .pattern("RRR")
+                .pattern("BIB")
+                .pattern("BBB")
+                .unlockedBy("has_gold_lava_infuser", this.has(ModBlocks.GOLD_LAVA_INFUSER.get()))
                 .save(this.output);
 
         // Condensing: 9 Lava-Infused items -> storage block.
@@ -200,6 +248,25 @@ public class ModRecipeProvider extends RecipeProvider {
         this.crushingRecipe(ModBlocks.LAVA_INFUSED_DIAMOND_ORE.get(), ModItems.LAVA_INFUSED_DIAMOND.get());
         this.crushingRecipe(ModBlocks.LAVA_INFUSED_IRON_ORE.get(), ModItems.LAVA_INFUSED_IRON_INGOT.get());
         this.crushingRecipe(ModBlocks.LAVA_INFUSED_GOLD_ORE.get(), ModItems.LAVA_INFUSED_GOLD_INGOT.get());
+
+        // Infusing: vanilla items/blocks -> Lava-Infused counterparts.
+        this.infusingRecipe(Items.COAL, ModItems.LAVA_INFUSED_COAL.get());
+        this.infusingRecipe(Items.REDSTONE, ModItems.LAVA_INFUSED_REDSTONE.get());
+        this.infusingRecipe(Items.LAPIS_LAZULI, ModItems.LAVA_INFUSED_LAPIS_LAZULI.get());
+        this.infusingRecipe(Items.DIAMOND, ModItems.LAVA_INFUSED_DIAMOND.get());
+        this.infusingRecipe(Items.IRON_INGOT, ModItems.LAVA_INFUSED_IRON_INGOT.get());
+        this.infusingRecipe(Items.GOLD_INGOT, ModItems.LAVA_INFUSED_GOLD_INGOT.get());
+        this.infusingRecipe(Blocks.COAL_BLOCK, ModBlocks.LAVA_INFUSED_COAL_BLOCK.get());
+        this.infusingRecipe(Blocks.REDSTONE_BLOCK, ModBlocks.LAVA_INFUSED_REDSTONE_BLOCK.get());
+        this.infusingRecipe(Blocks.LAPIS_BLOCK, ModBlocks.LAVA_INFUSED_LAPIS_BLOCK.get());
+        this.infusingRecipe(Blocks.DIAMOND_BLOCK, ModBlocks.LAVA_INFUSED_DIAMOND_BLOCK.get());
+        this.infusingRecipe(Blocks.IRON_BLOCK, ModBlocks.LAVA_INFUSED_IRON_BLOCK.get());
+        this.infusingRecipe(Blocks.GOLD_BLOCK, ModBlocks.LAVA_INFUSED_GOLD_BLOCK.get());
+        this.infusingRecipe(Blocks.STONE, ModBlocks.LAVA_INFUSED_STONE.get());
+        this.infusingRecipe(Blocks.COBBLESTONE, ModBlocks.LAVA_INFUSED_COBBLESTONE.get());
+        this.infusingRecipe(Blocks.DEEPSLATE, ModBlocks.LAVA_INFUSED_DEEPSLATE.get());
+        this.infusingRecipe(Blocks.COBBLED_DEEPSLATE, ModBlocks.LAVA_INFUSED_COBBLED_DEEPSLATE.get());
+        this.infusingRecipe(Blocks.SMOOTH_STONE, ModBlocks.LAVA_INFUSED_SMOOTH_STONE.get());
 
         // Condensing: 9 Lava-Infused ingots -> storage block.
         this.shaped(RecipeCategory.MISC, ModBlocks.LAVA_INFUSED_IRON_BLOCK.get())
@@ -327,6 +394,21 @@ public class ModRecipeProvider extends RecipeProvider {
                 200);
         RecipeUnlockAdvancementBuilder advancementBuilder = new RecipeUnlockAdvancementBuilder();
         advancementBuilder.unlockedBy("has_" + oreId.getPath(), this.has(oreBlock));
+        this.output.accept(recipeKey, recipe, advancementBuilder.build(this.output, recipeKey, RecipeCategory.MISC));
+    }
+
+    private void infusingRecipe(ItemLike input, ItemLike output) {
+        Identifier inputId = BuiltInRegistries.ITEM.getKey(input.asItem());
+        Identifier outputId = BuiltInRegistries.ITEM.getKey(output.asItem());
+        Identifier id = Identifier.fromNamespaceAndPath(LavaInfused.MODID, outputId.getPath() + "_infusing");
+        ResourceKey<Recipe<?>> recipeKey = ResourceKey.create(Registries.RECIPE, id);
+        InfusingRecipe recipe = new InfusingRecipe(
+                RecipeBuilder.createCraftingCommonInfo(true),
+                Ingredient.of(input),
+                new ItemStackTemplate(output.asItem(), 1),
+                800);
+        RecipeUnlockAdvancementBuilder advancementBuilder = new RecipeUnlockAdvancementBuilder();
+        advancementBuilder.unlockedBy("has_" + inputId.getPath(), this.has(input));
         this.output.accept(recipeKey, recipe, advancementBuilder.build(this.output, recipeKey, RecipeCategory.MISC));
     }
 

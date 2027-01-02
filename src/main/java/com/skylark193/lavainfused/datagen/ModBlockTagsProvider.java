@@ -41,7 +41,12 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.LAVA_INFUSED_CRUSHER.get(),
                 ModBlocks.IRON_LAVA_INFUSED_CRUSHER.get(),
                 ModBlocks.GOLD_LAVA_INFUSED_CRUSHER.get(),
-                ModBlocks.DIAMOND_LAVA_INFUSED_CRUSHER.get());
+                ModBlocks.DIAMOND_LAVA_INFUSED_CRUSHER.get(),
+                ModBlocks.LAVA_INFUSED_SMOOTH_STONE.get(),
+                ModBlocks.LAVA_INFUSER.get(),
+                ModBlocks.IRON_LAVA_INFUSER.get(),
+                ModBlocks.GOLD_LAVA_INFUSER.get(),
+                ModBlocks.DIAMOND_LAVA_INFUSER.get());
         this.tag(BlockTags.NEEDS_STONE_TOOL).add(
                 ModBlocks.LAVA_INFUSED_STONE.get(),
                 ModBlocks.LAVA_INFUSED_COBBLESTONE.get(),
@@ -58,7 +63,11 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.LAVA_INFUSED_CRUSHER.get(),
                 ModBlocks.IRON_LAVA_INFUSED_CRUSHER.get(),
                 ModBlocks.GOLD_LAVA_INFUSED_CRUSHER.get(),
-                ModBlocks.DIAMOND_LAVA_INFUSED_CRUSHER.get());
+                ModBlocks.DIAMOND_LAVA_INFUSED_CRUSHER.get(),
+                ModBlocks.LAVA_INFUSER.get(),
+                ModBlocks.IRON_LAVA_INFUSER.get(),
+                ModBlocks.GOLD_LAVA_INFUSER.get(),
+                ModBlocks.DIAMOND_LAVA_INFUSER.get());
         this.tag(BlockTags.NEEDS_IRON_TOOL).add(
                 ModBlocks.LAVA_INFUSED_REDSTONE_ORE.get(),
                 ModBlocks.LAVA_INFUSED_DIAMOND_ORE.get(),

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": "lavainfused:lava_infused_smooth_stone",
+    "R": "lavainfused:lava_infused_redstone"
+  },
+  "pattern": [
+    "###",
+    "#R#",
+    "###"
+  ],
+  "result": {
+    "id": "lavainfused:lava_infuser"
+  }
+}

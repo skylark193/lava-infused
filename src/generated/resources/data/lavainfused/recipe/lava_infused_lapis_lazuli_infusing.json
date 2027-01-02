@@ -1,0 +1,8 @@
+{
+  "type": "lavainfused:infusing",
+  "cookingtime": 800,
+  "ingredient": "minecraft:lapis_lazuli",
+  "result": {
+    "id": "lavainfused:lava_infused_lapis_lazuli"
+  }
+}

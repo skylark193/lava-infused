@@ -29,7 +29,7 @@ The furnace recipes, blockstates, models, loot tables, block tags, and translati
 
 ## Configuration
 
-All furnace options live in the common config file (`config/lavainfused-common.toml`) and are available in the in-game config screen. The four tier speed options and the fuel-adjustment toggle are shared with the matching [Lava-Infused Crusher](crushers-and-dusts.md) tiers. They are read live: changes apply to smelting/crushing behavior, the machine GUI, Jade, and JEI without restarting.
+All furnace options live in the common config file (`config/lavainfused-common.toml`) and are available in the in-game config screen. The four tier speed options and the fuel-adjustment toggle are shared with the matching [Lava-Infused Crusher](crushers-and-dusts.md) tiers; the fuel-adjustment toggle also applies to [Lava-Infusers](infuser.md). They are read live: changes apply to smelting/crushing behavior, the machine GUI, Jade, and JEI without restarting.
 
 | Option | Default | Range | Description |
 |--------|---------|-------|-------------|

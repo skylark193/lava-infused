@@ -63,6 +63,30 @@ class TextureGeneratorError(Exception):
     """Raised for invalid inputs or configuration."""
 
 
+def _parse_tint_color(value: Any) -> np.ndarray:
+    """Parse a tint color from '#RRGGBB', 'RRGGBB', or a 3-element [r, g, b] list."""
+    if isinstance(value, str):
+        text = value.strip()
+        if text.startswith("#"):
+            text = text[1:]
+        if len(text) == 6:
+            try:
+                return np.array(
+                    [int(text[i : i + 2], 16) / 255.0 for i in (0, 2, 4)], dtype=np.float32
+                )
+            except ValueError as exc:
+                raise TextureGeneratorError(f"Invalid tint color: {value!r}") from exc
+    if isinstance(value, (list, tuple)) and len(value) == 3:
+        values = [float(v) for v in value]
+        if all(v > 1.0 for v in values):
+            values = [v / 255.0 for v in values]
+        if all(0.0 <= v <= 1.0 for v in values):
+            return np.array(values, dtype=np.float32)
+    raise TextureGeneratorError(
+        f"Invalid tint color: {value!r} (expected '#RRGGBB' or [r, g, b] in 0..1/0..255)"
+    )
+
+
 def _smoothstep(edge0: float, edge1: float, x: np.ndarray) -> np.ndarray:
     t = np.clip((x - edge0) / (edge1 - edge0), 0.0, 1.0)
     return t * t * (3.0 - 2.0 * t)
@@ -368,6 +392,18 @@ def generate_animated_texture(
     base_rgb = base_rgba[..., :3]
     base_alpha = base_rgba[..., 3]
     mask = base_alpha > 0.0  # item silhouette mask; blocks are fully opaque
+    base_tint = settings.get("base_tint")
+    if base_tint is not None:
+        if not isinstance(base_tint, dict):
+            raise TextureGeneratorError("base_tint must be an object")
+        tint_color = _parse_tint_color(base_tint.get("color"))
+        strength = float(np.clip(float(base_tint.get("strength", 1.0)), 0.0, 1.0))
+        gain = float(base_tint.get("gain", 1.0))
+        base_lum = 0.299 * base_rgb[..., 0] + 0.587 * base_rgb[..., 1] + 0.114 * base_rgb[..., 2]
+        colorized = np.clip(base_lum[..., None] * gain * tint_color[None, None, :], 0.0, 1.0)
+        tinted = base_rgb * (1.0 - strength) + colorized * strength
+        # Keep transparent pixels byte-identical for item silhouette verification.
+        base_rgb = np.where(mask[..., None], tinted, base_rgb).astype(np.float32)
     base_darken = float(settings.get("base_darken", 1.0))
     char_strength = float(settings.get("char", 0.45))
     lum_influence = float(settings.get("base_luminance_influence", 0.30))

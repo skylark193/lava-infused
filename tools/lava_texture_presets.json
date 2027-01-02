@@ -2269,6 +2269,739 @@
       "base_darken": 0.98,
       "base_luminance_influence": 0.12,
       "opacity": 0.97
+    },
+    "lava_infused_smooth_stone": {
+      "description": "Lava-Infused Smooth Stone: glowing veins over smooth stone.",
+      "source": "assets/minecraft/textures/block/smooth_stone.png",
+      "output": "lava_infused_smooth_stone",
+      "seed": 9001,
+      "cells": 4,
+      "width": 0.085,
+      "warp": 0.06,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.13,
+      "glow": 0.22,
+      "char": 0.42,
+      "base_darken": 0.99,
+      "base_luminance_influence": 0.16,
+      "opacity": 0.96
+    },
+    "lava_infuser_front": {
+      "description": "Lava-Infuser Lava-Infused Smooth Stone base with furnace front animated lava-vein texture.",
+      "output": "lava_infuser_front",
+      "seed": 9101,
+      "cells": 4,
+      "width": 0.056,
+      "warp": 0.06,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.11,
+      "glow": 0.17,
+      "char": 0.3,
+      "base_luminance_influence": 0.16,
+      "base_darken": 0.99,
+      "opacity": 0.96,
+      "base_layers": [
+        {
+          "source": "assets/minecraft/textures/block/smooth_stone.png"
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_front.png",
+          "blend": "luminance",
+          "opacity": 1.0,
+          "gamma": 2.0
+        }
+      ]
+    },
+    "lava_infuser_front_on": {
+      "description": "Lava-Infuser lit furnace front animated lava-vein texture.",
+      "output": "lava_infuser_front_on",
+      "seed": 9102,
+      "cells": 4,
+      "width": 0.054,
+      "warp": 0.058,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "heat_bias": 0.105,
+      "glow": 0.19,
+      "char": 0.3,
+      "base_luminance_influence": 0.16,
+      "base_darken": 0.99,
+      "opacity": 0.96,
+      "base_layers": [
+        {
+          "source": "assets/minecraft/textures/block/smooth_stone.png"
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_front.png",
+          "blend": "luminance",
+          "opacity": 1.0,
+          "gamma": 2.0
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_front_on.png",
+          "blend": "difference",
+          "reference": "assets/minecraft/textures/block/furnace_front.png",
+          "opacity": 1.0,
+          "threshold": 0.04
+        }
+      ]
+    },
+    "lava_infuser_side": {
+      "description": "Lava-Infuser furnace side panel animated lava-vein texture.",
+      "output": "lava_infuser_side",
+      "seed": 9103,
+      "cells": 4,
+      "width": 0.054,
+      "warp": 0.06,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "heat_bias": 0.11,
+      "glow": 0.17,
+      "char": 0.3,
+      "base_luminance_influence": 0.16,
+      "base_darken": 0.99,
+      "opacity": 0.96,
+      "base_layers": [
+        {
+          "source": "assets/minecraft/textures/block/smooth_stone.png"
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_side.png",
+          "blend": "luminance",
+          "opacity": 0.55
+        }
+      ]
+    },
+    "lava_infuser_top": {
+      "description": "Lava-Infuser furnace top panel animated lava-vein texture.",
+      "output": "lava_infuser_top",
+      "seed": 9104,
+      "cells": 4,
+      "width": 0.056,
+      "warp": 0.06,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.11,
+      "glow": 0.17,
+      "char": 0.3,
+      "base_luminance_influence": 0.16,
+      "base_darken": 0.99,
+      "opacity": 0.96,
+      "base_layers": [
+        {
+          "source": "assets/minecraft/textures/block/smooth_stone.png"
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_top.png",
+          "blend": "luminance",
+          "opacity": 0.55
+        }
+      ]
+    },
+    "iron_lava_infuser_front": {
+      "description": "Iron Lava-Infuser Lava-Infused Smooth Stone base with furnace front animated lava-vein texture.",
+      "output": "iron_lava_infuser_front",
+      "seed": 9111,
+      "cells": 4,
+      "width": 0.056,
+      "warp": 0.06,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.11,
+      "glow": 0.17,
+      "char": 0.3,
+      "base_luminance_influence": 0.16,
+      "base_darken": 0.99,
+      "opacity": 0.96,
+      "base_layers": [
+        {
+          "source": "assets/minecraft/textures/block/smooth_stone.png"
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_front.png",
+          "blend": "luminance",
+          "opacity": 1.0,
+          "gamma": 2.0
+        }
+      ],
+      "base_tint": {
+        "color": "#C0CEDA",
+        "strength": 0.9,
+        "gain": 1.12
+      }
+    },
+    "iron_lava_infuser_front_on": {
+      "description": "Iron Lava-Infuser lit furnace front animated lava-vein texture.",
+      "output": "iron_lava_infuser_front_on",
+      "seed": 9112,
+      "cells": 4,
+      "width": 0.054,
+      "warp": 0.058,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "heat_bias": 0.105,
+      "glow": 0.19,
+      "char": 0.3,
+      "base_luminance_influence": 0.16,
+      "base_darken": 0.99,
+      "opacity": 0.96,
+      "base_layers": [
+        {
+          "source": "assets/minecraft/textures/block/smooth_stone.png"
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_front.png",
+          "blend": "luminance",
+          "opacity": 1.0,
+          "gamma": 2.0
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_front_on.png",
+          "blend": "difference",
+          "reference": "assets/minecraft/textures/block/furnace_front.png",
+          "opacity": 1.0,
+          "threshold": 0.04
+        }
+      ],
+      "base_tint": {
+        "color": "#C0CEDA",
+        "strength": 0.9,
+        "gain": 1.12
+      }
+    },
+    "iron_lava_infuser_side": {
+      "description": "Iron Lava-Infuser furnace side panel animated lava-vein texture.",
+      "output": "iron_lava_infuser_side",
+      "seed": 9113,
+      "cells": 4,
+      "width": 0.054,
+      "warp": 0.06,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "heat_bias": 0.11,
+      "glow": 0.17,
+      "char": 0.3,
+      "base_luminance_influence": 0.16,
+      "base_darken": 0.99,
+      "opacity": 0.96,
+      "base_layers": [
+        {
+          "source": "assets/minecraft/textures/block/smooth_stone.png"
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_side.png",
+          "blend": "luminance",
+          "opacity": 0.55
+        }
+      ],
+      "base_tint": {
+        "color": "#C0CEDA",
+        "strength": 0.9,
+        "gain": 1.12
+      }
+    },
+    "iron_lava_infuser_top": {
+      "description": "Iron Lava-Infuser furnace top panel animated lava-vein texture.",
+      "output": "iron_lava_infuser_top",
+      "seed": 9114,
+      "cells": 4,
+      "width": 0.056,
+      "warp": 0.06,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.11,
+      "glow": 0.17,
+      "char": 0.3,
+      "base_luminance_influence": 0.16,
+      "base_darken": 0.99,
+      "opacity": 0.96,
+      "base_layers": [
+        {
+          "source": "assets/minecraft/textures/block/smooth_stone.png"
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_top.png",
+          "blend": "luminance",
+          "opacity": 0.55
+        }
+      ],
+      "base_tint": {
+        "color": "#C0CEDA",
+        "strength": 0.9,
+        "gain": 1.12
+      }
+    },
+    "gold_lava_infuser_front": {
+      "description": "Gold Lava-Infuser Lava-Infused Smooth Stone base with furnace front animated lava-vein texture.",
+      "output": "gold_lava_infuser_front",
+      "seed": 9121,
+      "cells": 4,
+      "width": 0.056,
+      "warp": 0.06,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.11,
+      "glow": 0.17,
+      "char": 0.3,
+      "base_luminance_influence": 0.16,
+      "base_darken": 0.99,
+      "opacity": 0.96,
+      "base_layers": [
+        {
+          "source": "assets/minecraft/textures/block/smooth_stone.png"
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_front.png",
+          "blend": "luminance",
+          "opacity": 1.0,
+          "gamma": 2.0
+        }
+      ],
+      "base_tint": {
+        "color": "#F2C84B",
+        "strength": 0.9,
+        "gain": 1.18
+      }
+    },
+    "gold_lava_infuser_front_on": {
+      "description": "Gold Lava-Infuser lit furnace front animated lava-vein texture.",
+      "output": "gold_lava_infuser_front_on",
+      "seed": 9122,
+      "cells": 4,
+      "width": 0.054,
+      "warp": 0.058,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "heat_bias": 0.105,
+      "glow": 0.19,
+      "char": 0.3,
+      "base_luminance_influence": 0.16,
+      "base_darken": 0.99,
+      "opacity": 0.96,
+      "base_layers": [
+        {
+          "source": "assets/minecraft/textures/block/smooth_stone.png"
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_front.png",
+          "blend": "luminance",
+          "opacity": 1.0,
+          "gamma": 2.0
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_front_on.png",
+          "blend": "difference",
+          "reference": "assets/minecraft/textures/block/furnace_front.png",
+          "opacity": 1.0,
+          "threshold": 0.04
+        }
+      ],
+      "base_tint": {
+        "color": "#F2C84B",
+        "strength": 0.9,
+        "gain": 1.18
+      }
+    },
+    "gold_lava_infuser_side": {
+      "description": "Gold Lava-Infuser furnace side panel animated lava-vein texture.",
+      "output": "gold_lava_infuser_side",
+      "seed": 9123,
+      "cells": 4,
+      "width": 0.054,
+      "warp": 0.06,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "heat_bias": 0.11,
+      "glow": 0.17,
+      "char": 0.3,
+      "base_luminance_influence": 0.16,
+      "base_darken": 0.99,
+      "opacity": 0.96,
+      "base_layers": [
+        {
+          "source": "assets/minecraft/textures/block/smooth_stone.png"
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_side.png",
+          "blend": "luminance",
+          "opacity": 0.55
+        }
+      ],
+      "base_tint": {
+        "color": "#F2C84B",
+        "strength": 0.9,
+        "gain": 1.18
+      }
+    },
+    "gold_lava_infuser_top": {
+      "description": "Gold Lava-Infuser furnace top panel animated lava-vein texture.",
+      "output": "gold_lava_infuser_top",
+      "seed": 9124,
+      "cells": 4,
+      "width": 0.056,
+      "warp": 0.06,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.11,
+      "glow": 0.17,
+      "char": 0.3,
+      "base_luminance_influence": 0.16,
+      "base_darken": 0.99,
+      "opacity": 0.96,
+      "base_layers": [
+        {
+          "source": "assets/minecraft/textures/block/smooth_stone.png"
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_top.png",
+          "blend": "luminance",
+          "opacity": 0.55
+        }
+      ],
+      "base_tint": {
+        "color": "#F2C84B",
+        "strength": 0.9,
+        "gain": 1.18
+      }
+    },
+    "diamond_lava_infuser_front": {
+      "description": "Diamond Lava-Infuser Lava-Infused Smooth Stone base with furnace front animated lava-vein texture.",
+      "output": "diamond_lava_infuser_front",
+      "seed": 9131,
+      "cells": 4,
+      "width": 0.056,
+      "warp": 0.06,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.11,
+      "glow": 0.17,
+      "char": 0.3,
+      "base_luminance_influence": 0.16,
+      "base_darken": 0.99,
+      "opacity": 0.96,
+      "base_layers": [
+        {
+          "source": "assets/minecraft/textures/block/smooth_stone.png"
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_front.png",
+          "blend": "luminance",
+          "opacity": 1.0,
+          "gamma": 2.0
+        }
+      ],
+      "base_tint": {
+        "color": "#5FE0E8",
+        "strength": 0.88,
+        "gain": 1.18
+      }
+    },
+    "diamond_lava_infuser_front_on": {
+      "description": "Diamond Lava-Infuser lit furnace front animated lava-vein texture.",
+      "output": "diamond_lava_infuser_front_on",
+      "seed": 9132,
+      "cells": 4,
+      "width": 0.054,
+      "warp": 0.058,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "heat_bias": 0.105,
+      "glow": 0.19,
+      "char": 0.3,
+      "base_luminance_influence": 0.16,
+      "base_darken": 0.99,
+      "opacity": 0.96,
+      "base_layers": [
+        {
+          "source": "assets/minecraft/textures/block/smooth_stone.png"
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_front.png",
+          "blend": "luminance",
+          "opacity": 1.0,
+          "gamma": 2.0
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_front_on.png",
+          "blend": "difference",
+          "reference": "assets/minecraft/textures/block/furnace_front.png",
+          "opacity": 1.0,
+          "threshold": 0.04
+        }
+      ],
+      "base_tint": {
+        "color": "#5FE0E8",
+        "strength": 0.88,
+        "gain": 1.18
+      }
+    },
+    "diamond_lava_infuser_side": {
+      "description": "Diamond Lava-Infuser furnace side panel animated lava-vein texture.",
+      "output": "diamond_lava_infuser_side",
+      "seed": 9133,
+      "cells": 4,
+      "width": 0.054,
+      "warp": 0.06,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "heat_bias": 0.11,
+      "glow": 0.17,
+      "char": 0.3,
+      "base_luminance_influence": 0.16,
+      "base_darken": 0.99,
+      "opacity": 0.96,
+      "base_layers": [
+        {
+          "source": "assets/minecraft/textures/block/smooth_stone.png"
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_side.png",
+          "blend": "luminance",
+          "opacity": 0.55
+        }
+      ],
+      "base_tint": {
+        "color": "#5FE0E8",
+        "strength": 0.88,
+        "gain": 1.18
+      }
+    },
+    "diamond_lava_infuser_top": {
+      "description": "Diamond Lava-Infuser furnace top panel animated lava-vein texture.",
+      "output": "diamond_lava_infuser_top",
+      "seed": 9134,
+      "cells": 4,
+      "width": 0.056,
+      "warp": 0.06,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.11,
+      "glow": 0.17,
+      "char": 0.3,
+      "base_luminance_influence": 0.16,
+      "base_darken": 0.99,
+      "opacity": 0.96,
+      "base_layers": [
+        {
+          "source": "assets/minecraft/textures/block/smooth_stone.png"
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_top.png",
+          "blend": "luminance",
+          "opacity": 0.55
+        }
+      ],
+      "base_tint": {
+        "color": "#5FE0E8",
+        "strength": 0.88,
+        "gain": 1.18
+      }
     }
   }
 }
