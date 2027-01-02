@@ -8,6 +8,12 @@ Entries are generated automatically from [Conventional Commits](https://www.conv
 
 ## [Unreleased]
 
+## [0.5.0] - 2027-01-02
+
+### Added
+
+- add Lava-Infused ores, fuel bonuses, and bonus output slot (#9) ([08839f5](https://github.com/skylark193/lava-infused/commit/08839f528810d15911414c74f5ba34a44bb3faa9))
+
 ### Added
 
 - Lava-Infused Coal, Redstone, Lapis Lazuli, and Diamond ores, items, and storage blocks with animated lava-vein block/item textures, creative tab entries, vanilla-matching pickaxe tiers, and Silk Touch/Fortune loot drops.
