@@ -8,6 +8,12 @@ Entries are generated automatically from [Conventional Commits](https://www.conv
 
 ## [Unreleased]
 
+## [0.3.0] - 2027-01-02
+
+### Added
+
+- add tiered lava-infused furnaces with JEI and Jade support (#7) ([7a2459e](https://github.com/skylark193/lava-infused/commit/7a2459e2eb196f12423b449983318b9fafc57ce4))
+
 ### Added
 
 - Tiered Lava-Infused Furnaces: Lava-Infused Furnace (150% default), Iron (175%), Gold (200%), and Diamond (225%) with animated lava-vein textures (normal and lit fronts), stone-pickaxe mining requirements, self-drops, and creative tab entries.
