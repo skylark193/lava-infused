@@ -4,8 +4,10 @@ import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
 import com.skylark193.lavainfused.registry.ModAttachments;
+import com.skylark193.lavainfused.registry.ModBlockEntities;
 import com.skylark193.lavainfused.registry.ModBlocks;
 import com.skylark193.lavainfused.registry.ModCreativeTabs;
+import com.skylark193.lavainfused.registry.ModMenus;
 import com.skylark193.lavainfused.worldgen.RetroactiveGeneration;
 
 import net.neoforged.bus.api.IEventBus;
@@ -27,6 +29,8 @@ public class LavaInfused {
     // FML will recognize some parameter types like IEventBus or ModContainer and pass them in automatically.
     public LavaInfused(IEventBus modEventBus, ModContainer modContainer) {
         ModBlocks.register(modEventBus);
+        ModBlockEntities.register(modEventBus);
+        ModMenus.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
         ModAttachments.register(modEventBus);
 

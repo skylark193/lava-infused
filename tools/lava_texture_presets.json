@@ -146,6 +146,605 @@
       "base_darken": 0.99,
       "base_luminance_influence": 0.12,
       "opacity": 0.97
+    },
+    "lava_infused_furnace_front": {
+      "description": "Lava-Infused Furnace front animated lava-vein texture.",
+      "output": "lava_infused_furnace_front",
+      "seed": 5101,
+      "cells": 4,
+      "width": 0.055,
+      "warp": 0.06,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.11,
+      "glow": 0.16,
+      "char": 0.3,
+      "source": "assets/minecraft/textures/block/furnace_front.png",
+      "base_luminance_influence": 0.16,
+      "base_darken": 0.99,
+      "opacity": 0.96
+    },
+    "lava_infused_furnace_front_on": {
+      "description": "Lava-Infused Furnace front on animated lava-vein texture.",
+      "output": "lava_infused_furnace_front_on",
+      "seed": 5102,
+      "cells": 4,
+      "width": 0.052,
+      "warp": 0.058,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "heat_bias": 0.1,
+      "glow": 0.18,
+      "char": 0.3,
+      "source": "assets/minecraft/textures/block/furnace_front_on.png",
+      "base_luminance_influence": 0.16,
+      "base_darken": 0.99,
+      "opacity": 0.96
+    },
+    "lava_infused_furnace_side": {
+      "description": "Lava-Infused Furnace side animated lava-vein texture.",
+      "output": "lava_infused_furnace_side",
+      "seed": 5103,
+      "cells": 4,
+      "width": 0.052,
+      "warp": 0.062,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "heat_bias": 0.11,
+      "glow": 0.16,
+      "char": 0.3,
+      "source": "assets/minecraft/textures/block/furnace_side.png",
+      "base_luminance_influence": 0.16,
+      "base_darken": 0.99,
+      "opacity": 0.96
+    },
+    "lava_infused_furnace_top": {
+      "description": "Lava-Infused Furnace top animated lava-vein texture.",
+      "output": "lava_infused_furnace_top",
+      "seed": 5104,
+      "cells": 4,
+      "width": 0.054,
+      "warp": 0.06,
+      "stretch": [
+        0.9,
+        1.1
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          -1
+        ]
+      ],
+      "heat_bias": 0.11,
+      "glow": 0.16,
+      "char": 0.3,
+      "source": "assets/minecraft/textures/block/furnace_top.png",
+      "base_luminance_influence": 0.16,
+      "base_darken": 0.99,
+      "opacity": 0.96
+    },
+    "iron_lava_infused_furnace_front": {
+      "description": "Iron Lava-Infused Furnace front animated lava-vein texture.",
+      "output": "iron_lava_infused_furnace_front",
+      "seed": 5201,
+      "cells": 5,
+      "width": 0.048,
+      "warp": 0.06,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.08,
+      "glow": 0.1,
+      "char": 0.22,
+      "base_layers": [
+        {
+          "source": "assets/minecraft/textures/block/iron_block.png"
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_front.png",
+          "blend": "luminance",
+          "opacity": 1.0,
+          "gamma": 2.0
+        }
+      ],
+      "base_luminance_influence": 0.1,
+      "base_darken": 1.0,
+      "opacity": 0.96
+    },
+    "iron_lava_infused_furnace_front_on": {
+      "description": "Iron Lava-Infused Furnace front on animated lava-vein texture.",
+      "output": "iron_lava_infused_furnace_front_on",
+      "seed": 5202,
+      "cells": 5,
+      "width": 0.046,
+      "warp": 0.058,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "heat_bias": 0.07,
+      "glow": 0.12,
+      "char": 0.22,
+      "base_layers": [
+        {
+          "source": "assets/minecraft/textures/block/iron_block.png"
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_front.png",
+          "blend": "luminance",
+          "opacity": 1.0,
+          "gamma": 2.0
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_front_on.png",
+          "blend": "difference",
+          "reference": "assets/minecraft/textures/block/furnace_front.png",
+          "opacity": 1.0,
+          "threshold": 0.04
+        }
+      ],
+      "base_luminance_influence": 0.1,
+      "base_darken": 1.0,
+      "opacity": 0.96
+    },
+    "iron_lava_infused_furnace_side": {
+      "description": "Iron Lava-Infused Furnace side animated lava-vein texture.",
+      "output": "iron_lava_infused_furnace_side",
+      "seed": 5203,
+      "cells": 5,
+      "width": 0.046,
+      "warp": 0.062,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "heat_bias": 0.08,
+      "glow": 0.1,
+      "char": 0.22,
+      "base_layers": [
+        {
+          "source": "assets/minecraft/textures/block/iron_block.png"
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_side.png",
+          "blend": "luminance",
+          "opacity": 0.55
+        }
+      ],
+      "base_luminance_influence": 0.1,
+      "base_darken": 1.0,
+      "opacity": 0.96
+    },
+    "iron_lava_infused_furnace_top": {
+      "description": "Iron Lava-Infused Furnace top animated lava-vein texture.",
+      "output": "iron_lava_infused_furnace_top",
+      "seed": 5204,
+      "cells": 5,
+      "width": 0.048,
+      "warp": 0.06,
+      "stretch": [
+        0.9,
+        1.1
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          -1
+        ]
+      ],
+      "heat_bias": 0.08,
+      "glow": 0.1,
+      "char": 0.22,
+      "base_layers": [
+        {
+          "source": "assets/minecraft/textures/block/iron_block.png"
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_top.png",
+          "blend": "luminance",
+          "opacity": 0.55
+        }
+      ],
+      "base_luminance_influence": 0.1,
+      "base_darken": 1.0,
+      "opacity": 0.96
+    },
+    "gold_lava_infused_furnace_front": {
+      "description": "Gold Lava-Infused Furnace front animated lava-vein texture.",
+      "output": "gold_lava_infused_furnace_front",
+      "seed": 5301,
+      "cells": 5,
+      "width": 0.048,
+      "warp": 0.06,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.11,
+      "glow": 0.1,
+      "char": 0.22,
+      "base_layers": [
+        {
+          "source": "assets/minecraft/textures/block/gold_block.png"
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_front.png",
+          "blend": "luminance",
+          "opacity": 1.0,
+          "gamma": 2.0
+        }
+      ],
+      "base_luminance_influence": 0.1,
+      "base_darken": 1.0,
+      "opacity": 0.96
+    },
+    "gold_lava_infused_furnace_front_on": {
+      "description": "Gold Lava-Infused Furnace front on animated lava-vein texture.",
+      "output": "gold_lava_infused_furnace_front_on",
+      "seed": 5302,
+      "cells": 5,
+      "width": 0.046,
+      "warp": 0.058,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "heat_bias": 0.1,
+      "glow": 0.12,
+      "char": 0.22,
+      "base_layers": [
+        {
+          "source": "assets/minecraft/textures/block/gold_block.png"
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_front.png",
+          "blend": "luminance",
+          "opacity": 1.0,
+          "gamma": 2.0
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_front_on.png",
+          "blend": "difference",
+          "reference": "assets/minecraft/textures/block/furnace_front.png",
+          "opacity": 1.0,
+          "threshold": 0.04
+        }
+      ],
+      "base_luminance_influence": 0.1,
+      "base_darken": 1.0,
+      "opacity": 0.96
+    },
+    "gold_lava_infused_furnace_side": {
+      "description": "Gold Lava-Infused Furnace side animated lava-vein texture.",
+      "output": "gold_lava_infused_furnace_side",
+      "seed": 5303,
+      "cells": 5,
+      "width": 0.046,
+      "warp": 0.062,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "heat_bias": 0.11,
+      "glow": 0.1,
+      "char": 0.22,
+      "base_layers": [
+        {
+          "source": "assets/minecraft/textures/block/gold_block.png"
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_side.png",
+          "blend": "luminance",
+          "opacity": 0.55
+        }
+      ],
+      "base_luminance_influence": 0.1,
+      "base_darken": 1.0,
+      "opacity": 0.96
+    },
+    "gold_lava_infused_furnace_top": {
+      "description": "Gold Lava-Infused Furnace top animated lava-vein texture.",
+      "output": "gold_lava_infused_furnace_top",
+      "seed": 5304,
+      "cells": 5,
+      "width": 0.048,
+      "warp": 0.06,
+      "stretch": [
+        0.9,
+        1.1
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          -1
+        ]
+      ],
+      "heat_bias": 0.11,
+      "glow": 0.1,
+      "char": 0.22,
+      "base_layers": [
+        {
+          "source": "assets/minecraft/textures/block/gold_block.png"
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_top.png",
+          "blend": "luminance",
+          "opacity": 0.55
+        }
+      ],
+      "base_luminance_influence": 0.1,
+      "base_darken": 1.0,
+      "opacity": 0.96
+    },
+    "diamond_lava_infused_furnace_front": {
+      "description": "Diamond Lava-Infused Furnace front animated lava-vein texture.",
+      "output": "diamond_lava_infused_furnace_front",
+      "seed": 5401,
+      "cells": 5,
+      "width": 0.048,
+      "warp": 0.06,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.12,
+      "glow": 0.1,
+      "char": 0.22,
+      "base_layers": [
+        {
+          "source": "assets/minecraft/textures/block/diamond_block.png"
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_front.png",
+          "blend": "luminance",
+          "opacity": 1.0,
+          "gamma": 2.0
+        }
+      ],
+      "base_luminance_influence": 0.1,
+      "base_darken": 1.0,
+      "opacity": 0.96
+    },
+    "diamond_lava_infused_furnace_front_on": {
+      "description": "Diamond Lava-Infused Furnace front on animated lava-vein texture.",
+      "output": "diamond_lava_infused_furnace_front_on",
+      "seed": 5402,
+      "cells": 5,
+      "width": 0.046,
+      "warp": 0.058,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "heat_bias": 0.11,
+      "glow": 0.12,
+      "char": 0.22,
+      "base_layers": [
+        {
+          "source": "assets/minecraft/textures/block/diamond_block.png"
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_front.png",
+          "blend": "luminance",
+          "opacity": 1.0,
+          "gamma": 2.0
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_front_on.png",
+          "blend": "difference",
+          "reference": "assets/minecraft/textures/block/furnace_front.png",
+          "opacity": 1.0,
+          "threshold": 0.04
+        }
+      ],
+      "base_luminance_influence": 0.1,
+      "base_darken": 1.0,
+      "opacity": 0.96
+    },
+    "diamond_lava_infused_furnace_side": {
+      "description": "Diamond Lava-Infused Furnace side animated lava-vein texture.",
+      "output": "diamond_lava_infused_furnace_side",
+      "seed": 5403,
+      "cells": 5,
+      "width": 0.046,
+      "warp": 0.062,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "heat_bias": 0.12,
+      "glow": 0.1,
+      "char": 0.22,
+      "base_layers": [
+        {
+          "source": "assets/minecraft/textures/block/diamond_block.png"
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_side.png",
+          "blend": "luminance",
+          "opacity": 0.55
+        }
+      ],
+      "base_luminance_influence": 0.1,
+      "base_darken": 1.0,
+      "opacity": 0.96
+    },
+    "diamond_lava_infused_furnace_top": {
+      "description": "Diamond Lava-Infused Furnace top animated lava-vein texture.",
+      "output": "diamond_lava_infused_furnace_top",
+      "seed": 5404,
+      "cells": 5,
+      "width": 0.048,
+      "warp": 0.06,
+      "stretch": [
+        0.9,
+        1.1
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          -1
+        ]
+      ],
+      "heat_bias": 0.12,
+      "glow": 0.1,
+      "char": 0.22,
+      "base_layers": [
+        {
+          "source": "assets/minecraft/textures/block/diamond_block.png"
+        },
+        {
+          "source": "assets/minecraft/textures/block/furnace_top.png",
+          "blend": "luminance",
+          "opacity": 0.55
+        }
+      ],
+      "base_luminance_influence": 0.1,
+      "base_darken": 1.0,
+      "opacity": 0.96
     }
   }
 }

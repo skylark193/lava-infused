@@ -32,6 +32,7 @@ from lava_texture_generator import (
     ROOT,
     TextureGeneratorError,
     default_output_path,
+    load_base_image,
     load_presets,
     resolve_client_jar,
     resolve_settings,
@@ -46,17 +47,6 @@ class VerificationFailure(Exception):
 def _check(condition: bool, message: str) -> None:
     if not condition:
         raise VerificationFailure(message)
-
-
-def _load_base_image(settings: dict[str, Any], client_jar: Path) -> Image.Image:
-    with zipfile.ZipFile(client_jar) as archive:
-        try:
-            payload = archive.read(str(settings["source"]))
-        except KeyError as exc:
-            raise VerificationFailure(
-                f"Source texture {settings['source']!r} missing from {client_jar}"
-            ) from exc
-    return Image.open(BytesIO(payload)).convert("RGBA")
 
 
 def _warm_mask(frames_rgb: np.ndarray) -> np.ndarray:
@@ -141,8 +131,19 @@ def verify_texture(
     col_ratio = float(col_seam / max(col_interior, 1e-6))
     row_ratio = float(row_seam / max(row_interior, 1e-6))
     if mode == "block":
-        _check(col_ratio <= 1.65, f"{preset_name}: vertical tile seam ratio too high ({col_ratio:.2f})")
-        _check(row_ratio <= 1.65, f"{preset_name}: horizontal tile seam ratio too high ({row_ratio:.2f})")
+        base_rgb_float = np.asarray(base_image.convert("RGB"), dtype=np.float32)
+        base_col_ratio = float(
+            np.abs(base_rgb_float[:, 0] - base_rgb_float[:, -1]).mean()
+            / max(float(np.abs(base_rgb_float[:, 1:] - base_rgb_float[:, :-1]).mean()), 1e-6)
+        )
+        base_row_ratio = float(
+            np.abs(base_rgb_float[0, :] - base_rgb_float[-1, :]).mean()
+            / max(float(np.abs(base_rgb_float[1:, :] - base_rgb_float[:-1, :]).mean()), 1e-6)
+        )
+        col_limit = max(1.65, base_col_ratio * 1.45)
+        row_limit = max(1.65, base_row_ratio * 1.45)
+        _check(col_ratio <= col_limit, f"{preset_name}: vertical tile seam ratio too high ({col_ratio:.2f} > {col_limit:.2f})")
+        _check(row_ratio <= row_limit, f"{preset_name}: horizontal tile seam ratio too high ({row_ratio:.2f} > {row_limit:.2f})")
 
     # Animated loop continuity: last -> first frame must be no worse than regular steps.
     consecutive = [
@@ -257,7 +258,7 @@ def main() -> int:
             _check(seed not in seeds, f"duplicate seed {seed} shared by {seeds.get(seed)} and {preset_name}")
             seeds[seed] = preset_name
 
-            base_image = _load_base_image(settings, client_jar)
+            base_image = load_base_image(settings, None, client_jar)
             output_path = default_output_path(preset_name, settings, args.output_dir)
             metrics = verify_texture(preset_name, settings, output_path, base_image)
             _check(

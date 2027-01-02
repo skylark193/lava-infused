@@ -3,6 +3,7 @@ package com.skylark193.lavainfused.registry;
 import java.util.function.Supplier;
 
 import com.skylark193.lavainfused.LavaInfused;
+import com.skylark193.lavainfused.furnace.FurnaceTier;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -23,6 +24,9 @@ public final class ModCreativeTabs {
                 output.accept(ModBlocks.LAVA_INFUSED_COBBLESTONE_ITEM.get());
                 output.accept(ModBlocks.LAVA_INFUSED_DEEPSLATE_ITEM.get());
                 output.accept(ModBlocks.LAVA_INFUSED_COBBLED_DEEPSLATE_ITEM.get());
+                for (FurnaceTier tier : FurnaceTier.values()) {
+                    output.accept(ModBlocks.furnaceItemFor(tier).get());
+                }
             })
             .withTabsBefore(CreativeModeTabs.BUILDING_BLOCKS)
             .build());

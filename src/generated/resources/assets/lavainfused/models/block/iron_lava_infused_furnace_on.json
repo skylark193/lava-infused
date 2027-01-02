@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "lavainfused:block/iron_lava_infused_furnace_front_on",
+    "side": "lavainfused:block/iron_lava_infused_furnace_side",
+    "top": "lavainfused:block/iron_lava_infused_furnace_top"
+  }
+}

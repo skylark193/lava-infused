@@ -12,6 +12,7 @@ import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.block.Blocks;
 
 public class ModRecipeProvider extends RecipeProvider {
     public ModRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
@@ -38,6 +39,41 @@ public class ModRecipeProvider extends RecipeProvider {
                         0.1F,
                         200)
                 .unlockedBy("has_lava_infused_cobbled_deepslate", this.has(ModBlocks.LAVA_INFUSED_COBBLED_DEEPSLATE.get()))
+                .save(this.output);
+
+        this.shaped(RecipeCategory.MISC, ModBlocks.LAVA_INFUSED_FURNACE.get())
+                .define('#', Ingredient.of(ModBlocks.LAVA_INFUSED_COBBLESTONE.get(), ModBlocks.LAVA_INFUSED_COBBLED_DEEPSLATE.get()))
+                .pattern("###")
+                .pattern("# #")
+                .pattern("###")
+                .unlockedBy("has_lava_infused_cobblestone", this.has(ModBlocks.LAVA_INFUSED_COBBLESTONE.get()))
+                .save(this.output);
+
+        this.shaped(RecipeCategory.MISC, ModBlocks.IRON_LAVA_INFUSED_FURNACE.get())
+                .define('#', Blocks.IRON_BLOCK)
+                .define('F', ModBlocks.LAVA_INFUSED_FURNACE.get())
+                .pattern("###")
+                .pattern("#F#")
+                .pattern("###")
+                .unlockedBy("has_lava_infused_furnace", this.has(ModBlocks.LAVA_INFUSED_FURNACE.get()))
+                .save(this.output);
+
+        this.shaped(RecipeCategory.MISC, ModBlocks.GOLD_LAVA_INFUSED_FURNACE.get())
+                .define('#', Blocks.GOLD_BLOCK)
+                .define('F', ModBlocks.IRON_LAVA_INFUSED_FURNACE.get())
+                .pattern("###")
+                .pattern("#F#")
+                .pattern("###")
+                .unlockedBy("has_iron_lava_infused_furnace", this.has(ModBlocks.IRON_LAVA_INFUSED_FURNACE.get()))
+                .save(this.output);
+
+        this.shaped(RecipeCategory.MISC, ModBlocks.DIAMOND_LAVA_INFUSED_FURNACE.get())
+                .define('#', Blocks.DIAMOND_BLOCK)
+                .define('F', ModBlocks.GOLD_LAVA_INFUSED_FURNACE.get())
+                .pattern("###")
+                .pattern("#F#")
+                .pattern("###")
+                .unlockedBy("has_gold_lava_infused_furnace", this.has(ModBlocks.GOLD_LAVA_INFUSED_FURNACE.get()))
                 .save(this.output);
     }
 

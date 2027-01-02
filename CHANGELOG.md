@@ -8,6 +8,16 @@ Entries are generated automatically from [Conventional Commits](https://www.conv
 
 ## [Unreleased]
 
+### Added
+
+- Tiered Lava-Infused Furnaces: Lava-Infused Furnace (150% default), Iron (175%), Gold (200%), and Diamond (225%) with animated lava-vein textures (normal and lit fronts), stone-pickaxe mining requirements, self-drops, and creative tab entries.
+- Shaped crafting recipes: base furnace from a ring of Lava-Infused Cobblestone / Lava-Infused Cobbled Deepslate (any combination) and upgrade rings (iron, gold, diamond blocks around the previous tier furnace).
+- Per-tier furnace speed config options (100%–400%) and a fuel burn time adjustment toggle with live behavior across smelting, GUI, JEI, and Jade.
+- Furnace fuel efficiency behavior: fuel burn time scales with speed when adjustment is enabled, fuel is paused when not actively smelting, and items-left-to-burn/fuel stats are tracked and synced.
+- Custom furnace GUI info button and right-side fly-out panel showing live speed, items left to burn, fuel remaining/total, progress, fuel-adjustment state, and idle/active status, registered as a JEI exclusion area while open.
+- JEI integration: all four furnaces as smelting catalysts, clickable progress arrow for smelting recipes, clickable flame icon for tier-specific fuel recipes with dynamically adjusted burn times, recipe transfer handlers, and dynamic config-reflecting fuel recipes.
+- Jade integration: live tooltip on all four furnaces showing speed, items left to burn, fuel remaining, progress, fuel-adjustment state, and active/idle status from server-synced data.
+
 ## [0.2.0] - 2027-01-02
 
 ### Added

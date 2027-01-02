@@ -17,6 +17,10 @@ public class ModLanguageProvider extends LanguageProvider {
         addBlock(ModBlocks.LAVA_INFUSED_COBBLESTONE, "Lava-Infused Cobblestone");
         addBlock(ModBlocks.LAVA_INFUSED_DEEPSLATE, "Lava-Infused Deepslate");
         addBlock(ModBlocks.LAVA_INFUSED_COBBLED_DEEPSLATE, "Lava-Infused Cobbled Deepslate");
+        addBlock(ModBlocks.LAVA_INFUSED_FURNACE, "Lava-Infused Furnace");
+        addBlock(ModBlocks.IRON_LAVA_INFUSED_FURNACE, "Iron Lava-Infused Furnace");
+        addBlock(ModBlocks.GOLD_LAVA_INFUSED_FURNACE, "Gold Lava-Infused Furnace");
+        addBlock(ModBlocks.DIAMOND_LAVA_INFUSED_FURNACE, "Diamond Lava-Infused Furnace");
 
         add("itemGroup.lavainfused", "Lava-Infused");
 
@@ -36,5 +40,49 @@ public class ModLanguageProvider extends LanguageProvider {
         add("lavainfused.configuration.retroactiveDeepslateGeneration.tooltip",
                 "Allows one-time retroactive generation of Lava-Infused Deepslate in existing chunks. "
                         + "Requires retroactiveGeneration to be enabled as well. Only replaces Deepslate.");
+
+        add("lavainfused.configuration.lavaFurnaceBaseSpeed", "Base Furnace Speed (%)");
+        add("lavainfused.configuration.lavaFurnaceBaseSpeed.tooltip",
+                "Smelting speed of the Lava-Infused Furnace as a percentage of vanilla (100-400, default 150).");
+        add("lavainfused.configuration.lavaFurnaceIronSpeed", "Iron Furnace Speed (%)");
+        add("lavainfused.configuration.lavaFurnaceIronSpeed.tooltip",
+                "Smelting speed of the Iron Lava-Infused Furnace as a percentage of vanilla (100-400, default 175).");
+        add("lavainfused.configuration.lavaFurnaceGoldSpeed", "Gold Furnace Speed (%)");
+        add("lavainfused.configuration.lavaFurnaceGoldSpeed.tooltip",
+                "Smelting speed of the Gold Lava-Infused Furnace as a percentage of vanilla (100-400, default 200).");
+        add("lavainfused.configuration.lavaFurnaceDiamondSpeed", "Diamond Furnace Speed (%)");
+        add("lavainfused.configuration.lavaFurnaceDiamondSpeed.tooltip",
+                "Smelting speed of the Diamond Lava-Infused Furnace as a percentage of vanilla (100-400, default 225).");
+        add("lavainfused.configuration.lavaFurnaceFuelAdjustment", "Adjust Fuel Burn Time");
+        add("lavainfused.configuration.lavaFurnaceFuelAdjustment.tooltip",
+                "When enabled, fuel burn time scales with furnace speed so every tier smelts the same number of items per fuel. "
+                        + "Disable to let faster tiers smelt more items per fuel.");
+
+        add("gui.lavainfused.furnace.info", "Furnace Info");
+        add("gui.lavainfused.furnace.info_title", "Furnace Info");
+        add("gui.lavainfused.furnace.speed", "Speed: %s%%");
+        add("gui.lavainfused.furnace.items_left", "Items left: %s");
+        add("gui.lavainfused.furnace.fuel_remaining", "Fuel: %ss / %ss");
+        add("gui.lavainfused.furnace.progress", "Progress: %s%%");
+        add("gui.lavainfused.furnace.fuel_adjust.on", "Fuel adjusted: ON");
+        add("gui.lavainfused.furnace.fuel_adjust.off", "Fuel adjusted: OFF");
+        add("gui.lavainfused.furnace.state.active", "Status: Smelting");
+        add("gui.lavainfused.furnace.state.idle", "Status: Idle");
+
+        add("jei.lavainfused.fuel.title", "%s Fuels");
+        add("jei.lavainfused.fuel.speed", "Speed: %s%%");
+        add("jei.lavainfused.fuel.burn_time", "Burn time: %s s");
+        add("jei.lavainfused.fuel.items", "Smelts: %s items");
+        add("jei.lavainfused.fuel.adjusted", "Fuel adjusted: ON");
+        add("jei.lavainfused.fuel.unadjusted", "Fuel adjusted: OFF");
+
+        add("jade.lavainfused.speed", "Speed: %s%%");
+        add("jade.lavainfused.items_left", "Items left to burn: %s");
+        add("jade.lavainfused.fuel", "Fuel remaining: %ss / %ss");
+        add("jade.lavainfused.progress", "Progress: %s%%");
+        add("jade.lavainfused.fuel_adjust.on", "Fuel adjusted: ON");
+        add("jade.lavainfused.fuel_adjust.off", "Fuel adjusted: OFF");
+        add("jade.lavainfused.state.active", "Status: Smelting");
+        add("jade.lavainfused.state.idle", "Status: Idle");
     }
 }

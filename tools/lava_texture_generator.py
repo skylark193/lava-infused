@@ -22,6 +22,7 @@ Requires: Python 3.10+, Pillow, NumPy.
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import math
 import os
@@ -337,8 +338,8 @@ def resolve_settings(preset_name: str, preset_data: dict[str, Any], overrides: d
     settings["name"] = preset_name
     if "seed" not in settings:
         raise TextureGeneratorError(f"Preset {preset_name!r} is missing 'seed'")
-    if "source" not in settings:
-        raise TextureGeneratorError(f"Preset {preset_name!r} is missing 'source'")
+    if "source" not in settings and "base_layers" not in settings:
+        raise TextureGeneratorError(f"Preset {preset_name!r} is missing 'source' or 'base_layers'")
     return settings
 
 
@@ -359,6 +360,82 @@ def resolve_client_jar(explicit: Path | None) -> Path:
     )
 
 
+def _read_jar_texture(archive: zipfile.ZipFile, source: str, jar: Path) -> Image.Image:
+    try:
+        payload = archive.read(source)
+    except KeyError as exc:
+        raise TextureGeneratorError(f"Texture {source!r} not found in {jar}") from exc
+    return Image.open(io.BytesIO(payload)).convert("RGBA")
+
+
+def _composite_layers(layers: list[Any], jar: Path) -> Image.Image:
+    """Compose a base texture from vanilla/source layers.
+
+    Supported blends:
+    - normal: replace with the overlay (scaled by opacity).
+    - luminance: multiply the current base by the overlay luminance normalized to
+      its mean, tinting furnace/panel detail into the underlying block texture.
+    - difference: apply the overlay only where it differs from `reference`
+      (useful for overlaying the lit furnace opening on a tier block).
+    - screen: brighten the base with the overlay.
+    """
+    if not layers:
+        raise TextureGeneratorError("base_layers must contain at least one layer")
+    with zipfile.ZipFile(jar) as archive:
+        base_image: Image.Image | None = None
+        for raw_layer in layers:
+            layer = {"source": raw_layer} if isinstance(raw_layer, str) else dict(raw_layer)
+            if "source" not in layer:
+                raise TextureGeneratorError("Each base_layers entry requires a 'source'")
+            overlay_image = _read_jar_texture(archive, str(layer["source"]), jar)
+            if base_image is None:
+                base_image = overlay_image
+                continue
+            if base_image.size != overlay_image.size:
+                raise TextureGeneratorError(
+                    f"Base layer sizes differ: {base_image.size} vs {overlay_image.size}"
+                )
+            base = np.asarray(base_image, dtype=np.float32) / 255.0
+            overlay = np.asarray(overlay_image, dtype=np.float32) / 255.0
+            base_rgb = base[..., :3]
+            overlay_rgb = overlay[..., :3]
+            opacity = float(np.clip(float(layer.get("opacity", 1.0)), 0.0, 1.0))
+            blend = str(layer.get("blend", "normal")).lower()
+            if blend == "normal":
+                out_rgb = base_rgb * (1.0 - opacity) + overlay_rgb * opacity
+            elif blend == "luminance":
+                overlay_lum = (
+                    0.299 * overlay_rgb[..., 0]
+                    + 0.587 * overlay_rgb[..., 1]
+                    + 0.114 * overlay_rgb[..., 2]
+                )
+                mean_lum = float(overlay_lum.mean())
+                gamma = float(layer.get("gamma", 1.0))
+                if mean_lum <= 1e-5:
+                    factor = np.ones_like(overlay_lum)
+                else:
+                    factor = (overlay_lum / mean_lum) ** gamma
+                out_rgb = base_rgb * ((1.0 - opacity) + opacity * factor[:, :, None])
+            elif blend == "screen":
+                out_rgb = 1.0 - (1.0 - base_rgb) * (1.0 - overlay_rgb * opacity)
+            elif blend == "difference":
+                reference = str(layer.get("reference", ""))
+                if not reference:
+                    raise TextureGeneratorError("difference layer requires a 'reference' source")
+                ref_rgb = np.asarray(_read_jar_texture(archive, reference, jar), dtype=np.float32)[..., :3] / 255.0
+                threshold = float(layer.get("threshold", 0.04))
+                mask = (np.abs(overlay_rgb - ref_rgb).sum(axis=-1) > threshold).astype(np.float32)
+                mix = (mask * opacity)[:, :, None]
+                out_rgb = base_rgb * (1.0 - mix) + overlay_rgb * mix
+            else:
+                raise TextureGeneratorError(f"Unknown base layer blend: {blend!r}")
+            out_rgb = np.clip(out_rgb, 0.0, 1.0)
+            composed = np.concatenate([out_rgb, base[..., 3:4]], axis=-1)
+            base_image = Image.fromarray((composed * 255.0 + 0.5).astype(np.uint8), mode="RGBA")
+    assert base_image is not None
+    return base_image
+
+
 def load_base_image(
     settings: dict[str, Any], base_override: Path | None, client_jar: Path | None
 ) -> Image.Image:
@@ -367,15 +444,11 @@ def load_base_image(
             raise TextureGeneratorError(f"Base texture not found: {base_override}")
         return Image.open(base_override)
     jar = resolve_client_jar(client_jar)
+    if "base_layers" in settings:
+        return _composite_layers(settings["base_layers"], jar)
     source = str(settings["source"])
     with zipfile.ZipFile(jar) as archive:
-        try:
-            payload = archive.read(source)
-        except KeyError as exc:
-            raise TextureGeneratorError(f"Texture {source!r} not found in {jar}") from exc
-    from io import BytesIO
-
-    return Image.open(BytesIO(payload))
+        return _read_jar_texture(archive, source, jar)
 
 
 def write_texture(image: Image.Image, mcmeta: dict[str, Any], output_path: Path) -> tuple[Path, Path]:
