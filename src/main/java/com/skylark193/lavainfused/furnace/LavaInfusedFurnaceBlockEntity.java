@@ -1,14 +1,17 @@
 package com.skylark193.lavainfused.furnace;
 
 import com.skylark193.lavainfused.Config;
+import com.skylark193.lavainfused.machine.MachineSupport;
 import com.skylark193.lavainfused.registry.ModBlockEntities;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.StackedItemContents;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
@@ -23,6 +26,7 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.block.entity.FuelValues;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -39,6 +43,10 @@ public class LavaInfusedFurnaceBlockEntity extends AbstractFurnaceBlockEntity im
     private static final int PROGRESS_PERMILLE_MAX = 1000;
     private static final int ENERGY_SCALE = 100;
 
+    private static final int[] SLOTS_FOR_UP = new int[]{MachineSupport.SLOT_INPUT};
+    private static final int[] SLOTS_FOR_DOWN = new int[]{MachineSupport.SLOT_RESULT, MachineSupport.SLOT_BONUS_RESULT, MachineSupport.SLOT_FUEL};
+    private static final int[] SLOTS_FOR_SIDES = new int[]{MachineSupport.SLOT_FUEL};
+
     private int fuelEnergyRemaining;
     private int fuelEnergyTotal;
     private int cookingProgress;
@@ -46,11 +54,18 @@ public class LavaInfusedFurnaceBlockEntity extends AbstractFurnaceBlockEntity im
     private @Nullable ResourceKey<Recipe<?>> trackedRecipeId;
     private ItemStack trackedInput = ItemStack.EMPTY;
     private boolean active = false;
+    private boolean reservedFuelLavaInfusedCoal;
 
     private final RecipeManager.CachedCheck<SingleRecipeInput, ? extends AbstractCookingRecipe> recipeCheck = RecipeManager.createCheck(RecipeType.SMELTING);
 
     public LavaInfusedFurnaceBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.LAVA_INFUSED_FURNACE.get(), pos, state, RecipeType.SMELTING);
+        this.items = NonNullList.withSize(MachineSupport.CONTAINER_SIZE, ItemStack.EMPTY);
+    }
+
+    @Override
+    public int getContainerSize() {
+        return MachineSupport.CONTAINER_SIZE;
     }
 
     public FurnaceTier tier() {
@@ -72,6 +87,7 @@ public class LavaInfusedFurnaceBlockEntity extends AbstractFurnaceBlockEntity im
         this.trackedRecipeId = null;
         this.trackedInput = ItemStack.EMPTY;
         this.active = false;
+        this.reservedFuelLavaInfusedCoal = input.getBooleanOr("reserved_fuel_lava_infused_coal", false);
     }
 
     @Override
@@ -81,6 +97,7 @@ public class LavaInfusedFurnaceBlockEntity extends AbstractFurnaceBlockEntity im
         output.putInt("fuel_energy_total", this.fuelEnergyTotal);
         output.putInt("cooking_progress", this.cookingProgress);
         output.putInt("cooking_goal", this.cookingGoal);
+        output.putBoolean("reserved_fuel_lava_infused_coal", this.reservedFuelLavaInfusedCoal);
     }
 
     @Override
@@ -93,12 +110,61 @@ public class LavaInfusedFurnaceBlockEntity extends AbstractFurnaceBlockEntity im
         return new LavaInfusedFurnaceMenu(containerId, inventory, this, this);
     }
 
+    @Override
+    protected int getBurnDuration(FuelValues fuelValues, ItemStack stack) {
+        if (MachineSupport.isLavaInfusedCoal(stack)) {
+            return MachineSupport.LAVA_COAL_MACHINE_BURN_TICKS;
+        }
+        return super.getBurnDuration(fuelValues, stack);
+    }
+
+    @Override
+    public int[] getSlotsForFace(Direction side) {
+        if (side == Direction.DOWN) {
+            return SLOTS_FOR_DOWN;
+        }
+        return side == Direction.UP ? SLOTS_FOR_UP : SLOTS_FOR_SIDES;
+    }
+
+    @Override
+    public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction direction) {
+        if (direction == Direction.DOWN && slot == MachineSupport.SLOT_FUEL) {
+            return stack.is(Items.WATER_BUCKET) || stack.is(Items.BUCKET);
+        }
+        return true;
+    }
+
+    @Override
+    public boolean canPlaceItem(int slot, ItemStack stack) {
+        if (slot == MachineSupport.SLOT_RESULT || slot == MachineSupport.SLOT_BONUS_RESULT) {
+            return false;
+        }
+        if (slot == MachineSupport.SLOT_INPUT) {
+            return super.canPlaceItem(slot, stack);
+        }
+        if (slot == MachineSupport.SLOT_FUEL) {
+            return super.canPlaceItem(slot, stack);
+        }
+        return false;
+    }
+
+    @Override
+    public void fillStackedContents(StackedItemContents contents) {
+        for (int i = MachineSupport.SLOT_INPUT; i <= MachineSupport.SLOT_RESULT; i++) {
+            contents.accountStack(this.items.get(i));
+        }
+    }
+
+    private boolean hasLavaCoalBonus() {
+        return this.fuelEnergyRemaining > 0 && this.reservedFuelLavaInfusedCoal;
+    }
+
     public void tick(ServerLevel level, BlockPos pos, BlockState state) {
-        int speed = Config.speedPercent(this.tier());
+        int baseSpeed = Config.speedPercent(this.tier());
         boolean adjust = Config.fuelAdjustmentEnabled();
 
-        ItemStack input = this.items.get(SLOT_INPUT);
-        ItemStack fuel = this.items.get(SLOT_FUEL);
+        ItemStack input = this.items.get(MachineSupport.SLOT_INPUT);
+        ItemStack fuel = this.items.get(MachineSupport.SLOT_FUEL);
         boolean changed = false;
 
         RecipeHolder<? extends AbstractCookingRecipe> recipe = null;
@@ -108,9 +174,12 @@ public class LavaInfusedFurnaceBlockEntity extends AbstractFurnaceBlockEntity im
 
         boolean canSmelt = false;
         ItemStack result = ItemStack.EMPTY;
+        int maxStackSize = this.getMaxStackSize();
         if (recipe != null) {
             result = recipe.value().assemble(new SingleRecipeInput(input));
-            canSmelt = !result.isEmpty() && canBurn(this.items, this.getMaxStackSize(), result);
+            canSmelt = !result.isEmpty()
+                    && MachineSupport.canAcceptOutput(this.items.get(MachineSupport.SLOT_RESULT), maxStackSize, result)
+                    && MachineSupport.canAcceptOutput(this.items.get(MachineSupport.SLOT_BONUS_RESULT), maxStackSize, result);
         }
 
         if (recipe == null) {
@@ -133,20 +202,24 @@ public class LavaInfusedFurnaceBlockEntity extends AbstractFurnaceBlockEntity im
                 if (this.fuelEnergyRemaining <= 0 && !fuel.isEmpty()) {
                     int baseBurnTicks = this.getBurnDuration(level.fuelValues(), fuel);
                     if (baseBurnTicks > 0) {
+                        boolean lavaCoal = MachineSupport.isLavaInfusedCoal(fuel);
                         long energy = (long) baseBurnTicks * ENERGY_PER_FUEL_TICK;
                         int clampedEnergy = (int) Math.min(Integer.MAX_VALUE, energy);
                         this.fuelEnergyRemaining = clampedEnergy;
                         this.fuelEnergyTotal = clampedEnergy;
+                        this.reservedFuelLavaInfusedCoal = lavaCoal;
                         consumeFuel(this.items, fuel);
                         changed = true;
                     }
                 }
 
+                boolean bonusActive = this.hasLavaCoalBonus();
+                int effectiveSpeed = MachineSupport.effectiveSpeedPercent(baseSpeed, bonusActive);
                 if (this.fuelEnergyRemaining > 0) {
-                    int consume = adjust ? Math.max(1, speed * 10) : ENERGY_PER_FUEL_TICK;
+                    int consume = adjust ? Math.max(1, effectiveSpeed * 10) : ENERGY_PER_FUEL_TICK;
                     consume = Math.min(consume, this.fuelEnergyRemaining);
                     this.fuelEnergyRemaining -= consume;
-                    this.cookingProgress += speed;
+                    this.cookingProgress += effectiveSpeed;
                     this.active = true;
 
                     if (this.cookingProgress >= this.cookingGoal) {
@@ -154,7 +227,16 @@ public class LavaInfusedFurnaceBlockEntity extends AbstractFurnaceBlockEntity im
                         if (this.cookingProgress < 0) {
                             this.cookingProgress = 0;
                         }
-                        burn(this.items, input, result);
+                        MachineSupport.addResult(this.items, MachineSupport.SLOT_RESULT, result);
+                        if (bonusActive && level.getRandom().nextFloat() < MachineSupport.LAVA_COAL_DOUBLE_OUTPUT_CHANCE) {
+                            MachineSupport.addResult(this.items, MachineSupport.SLOT_BONUS_RESULT, result);
+                        }
+                        if (input.is(Items.WET_SPONGE)
+                                && !this.items.get(MachineSupport.SLOT_FUEL).isEmpty()
+                                && this.items.get(MachineSupport.SLOT_FUEL).is(Items.BUCKET)) {
+                            this.items.set(MachineSupport.SLOT_FUEL, new ItemStack(Items.WATER_BUCKET));
+                        }
+                        input.shrink(1);
                         this.setRecipeUsed(recipe);
                         changed = true;
                     }
@@ -175,7 +257,7 @@ public class LavaInfusedFurnaceBlockEntity extends AbstractFurnaceBlockEntity im
     }
 
     public int speedPercent() {
-        return Config.speedPercent(this.tier());
+        return MachineSupport.effectiveSpeedPercent(Config.speedPercent(this.tier()), this.hasLavaCoalBonus());
     }
 
     public boolean isFuelAdjustmentEnabled() {
@@ -197,7 +279,7 @@ public class LavaInfusedFurnaceBlockEntity extends AbstractFurnaceBlockEntity im
             return 0;
         }
         if (Config.fuelAdjustmentEnabled()) {
-            int speed = Math.max(1, Config.speedPercent(this.tier()));
+            int speed = Math.max(1, this.speedPercent());
             return (int) Math.ceil(energy / (10.0 * speed));
         }
         return (int) Math.ceil(energy / (double) ENERGY_PER_FUEL_TICK);
@@ -208,7 +290,7 @@ public class LavaInfusedFurnaceBlockEntity extends AbstractFurnaceBlockEntity im
         if (this.fuelEnergyRemaining <= 0 || this.cookingGoal <= 0) {
             return 0;
         }
-        int speed = Config.speedPercent(this.tier());
+        int speed = this.speedPercent();
         int cookTimeTicks = Math.max(1, this.cookingGoal / ENERGY_SCALE);
         double items;
         if (Config.fuelAdjustmentEnabled()) {
@@ -312,31 +394,4 @@ public class LavaInfusedFurnaceBlockEntity extends AbstractFurnaceBlockEntity im
         }
     }
 
-    private static boolean canBurn(NonNullList<ItemStack> items, int maxStackSize, ItemStack burnResult) {
-        ItemStack resultItemStack = items.get(SLOT_RESULT);
-        if (resultItemStack.isEmpty()) {
-            return true;
-        } else if (!ItemStack.isSameItemSameComponents(resultItemStack, burnResult)) {
-            return false;
-        } else {
-            int resultCount = resultItemStack.getCount() + burnResult.getCount();
-            int maxResultCount = Math.min(maxStackSize, burnResult.getMaxStackSize());
-            return resultCount <= maxResultCount;
-        }
-    }
-
-    private static void burn(NonNullList<ItemStack> items, ItemStack inputItemStack, ItemStack result) {
-        ItemStack resultItemStack = items.get(SLOT_RESULT);
-        if (resultItemStack.isEmpty()) {
-            items.set(SLOT_RESULT, result.copy());
-        } else {
-            resultItemStack.grow(result.getCount());
-        }
-
-        if (inputItemStack.is(Items.WET_SPONGE) && !items.get(SLOT_FUEL).isEmpty() && items.get(SLOT_FUEL).is(Items.BUCKET)) {
-            items.set(SLOT_FUEL, new ItemStack(Items.WATER_BUCKET));
-        }
-
-        inputItemStack.shrink(1);
-    }
 }

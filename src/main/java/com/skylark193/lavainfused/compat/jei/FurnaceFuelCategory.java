@@ -5,6 +5,7 @@ import java.util.Locale;
 import com.skylark193.lavainfused.Config;
 import com.skylark193.lavainfused.LavaInfused;
 import com.skylark193.lavainfused.furnace.FurnaceTier;
+import com.skylark193.lavainfused.machine.MachineSupport;
 import com.skylark193.lavainfused.registry.ModBlocks;
 
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -45,7 +46,8 @@ public class FurnaceFuelCategory extends AbstractRecipeCategory<FurnaceFuelRecip
 
     @Override
     public void draw(FurnaceFuelRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
-        int speed = Config.speedPercent(this.tier);
+        boolean lavaCoal = MachineSupport.isLavaInfusedCoal(recipe.input());
+        int speed = Config.speedPercent(this.tier) + (lavaCoal ? MachineSupport.LAVA_COAL_SPEED_BONUS : 0);
         boolean adjust = Config.fuelAdjustmentEnabled();
         double effectiveTicks = adjust
                 ? recipe.vanillaBurnTicks() * 100.0 / (double) speed

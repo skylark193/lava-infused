@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "lavainfused:block/lava_infused_coal_ore"
+  }
+}

@@ -148,7 +148,15 @@ public final class DynamicDusts {
                 continue;
             }
             // Raw food items (e.g. modded raw_bacon/raw_beef) share the raw_* naming pattern but are not ores.
-            if (item.components().has(DataComponents.FOOD)) {
+            // Item components are only bound later in startup, so newly registered plain items have no bound
+            // component map yet during this register event.
+            boolean isFood;
+            try {
+                isFood = item.components().has(DataComponents.FOOD);
+            } catch (NullPointerException | IllegalStateException e) {
+                isFood = false;
+            }
+            if (isFood) {
                 continue;
             }
             String path = id.getPath();

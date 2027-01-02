@@ -8,6 +8,13 @@ Entries are generated automatically from [Conventional Commits](https://www.conv
 
 ## [Unreleased]
 
+### Added
+
+- Lava-Infused Coal, Redstone, Lapis Lazuli, and Diamond ores, items, and storage blocks with animated lava-vein block/item textures, creative tab entries, vanilla-matching pickaxe tiers, and Silk Touch/Fortune loot drops.
+- 25% worldgen vein replacement for all four vanilla ore types (stone and deepslate veins), condensing storage-block recipes, 3x crusher recipes, and 1x smelting recipes for the new ores.
+- Lava-Infused Coal fuel support: 12-item burn in standard furnaces via the `neoforge:furnace_fuels` data map, 16-item burn in Lava-Infused Furnaces and Crushers, +25% speed while burning, and a 10% double-output chance.
+- Second bonus output slot on Lava-Infused Furnaces and Crushers with dual-slot room checks, hopper extraction, and GUI background; JEI fuel view reflects machine-specific Lava-Infused Coal burn time and speed bonus.
+
 ## [0.4.0] - 2027-01-02
 
 ### Added

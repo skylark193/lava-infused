@@ -4,11 +4,22 @@ import java.util.List;
 import java.util.Set;
 
 import com.skylark193.lavainfused.registry.ModBlocks;
+import com.skylark193.lavainfused.registry.ModItems;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.loot.BlockLootSubProvider;
+import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
+import net.minecraft.world.level.storage.loot.functions.ApplyBonusCount;
+import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 
 public class ModBlockLoot extends BlockLootSubProvider {
     private static final List<Block> KNOWN_BLOCKS = List.of(
@@ -16,6 +27,14 @@ public class ModBlockLoot extends BlockLootSubProvider {
             ModBlocks.LAVA_INFUSED_COBBLESTONE.get(),
             ModBlocks.LAVA_INFUSED_DEEPSLATE.get(),
             ModBlocks.LAVA_INFUSED_COBBLED_DEEPSLATE.get(),
+            ModBlocks.LAVA_INFUSED_COAL_ORE.get(),
+            ModBlocks.LAVA_INFUSED_REDSTONE_ORE.get(),
+            ModBlocks.LAVA_INFUSED_LAPIS_ORE.get(),
+            ModBlocks.LAVA_INFUSED_DIAMOND_ORE.get(),
+            ModBlocks.LAVA_INFUSED_COAL_BLOCK.get(),
+            ModBlocks.LAVA_INFUSED_REDSTONE_BLOCK.get(),
+            ModBlocks.LAVA_INFUSED_LAPIS_BLOCK.get(),
+            ModBlocks.LAVA_INFUSED_DIAMOND_BLOCK.get(),
             ModBlocks.LAVA_INFUSED_FURNACE.get(),
             ModBlocks.IRON_LAVA_INFUSED_FURNACE.get(),
             ModBlocks.GOLD_LAVA_INFUSED_FURNACE.get(),
@@ -41,6 +60,21 @@ public class ModBlockLoot extends BlockLootSubProvider {
         this.add(deepslate, this.createSingleItemTableWithSilkTouch(deepslate, cobbledDeepslate));
         this.dropSelf(cobbledDeepslate);
 
+        Block coalOre = ModBlocks.LAVA_INFUSED_COAL_ORE.get();
+        Block redstoneOre = ModBlocks.LAVA_INFUSED_REDSTONE_ORE.get();
+        Block lapisOre = ModBlocks.LAVA_INFUSED_LAPIS_ORE.get();
+        Block diamondOre = ModBlocks.LAVA_INFUSED_DIAMOND_ORE.get();
+
+        this.add(coalOre, block -> this.createOreDrop(block, ModItems.LAVA_INFUSED_COAL.get()));
+        this.add(redstoneOre, this::createLavaRedstoneOreDrops);
+        this.add(lapisOre, this::createLavaLapisOreDrops);
+        this.add(diamondOre, block -> this.createOreDrop(block, ModItems.LAVA_INFUSED_DIAMOND.get()));
+
+        this.dropSelf(ModBlocks.LAVA_INFUSED_COAL_BLOCK.get());
+        this.dropSelf(ModBlocks.LAVA_INFUSED_REDSTONE_BLOCK.get());
+        this.dropSelf(ModBlocks.LAVA_INFUSED_LAPIS_BLOCK.get());
+        this.dropSelf(ModBlocks.LAVA_INFUSED_DIAMOND_BLOCK.get());
+
         Block furnace = ModBlocks.LAVA_INFUSED_FURNACE.get();
         Block ironFurnace = ModBlocks.IRON_LAVA_INFUSED_FURNACE.get();
         Block goldFurnace = ModBlocks.GOLD_LAVA_INFUSED_FURNACE.get();
@@ -60,6 +94,28 @@ public class ModBlockLoot extends BlockLootSubProvider {
         this.add(ironCrusher, this::createNameableBlockEntityTable);
         this.add(goldCrusher, this::createNameableBlockEntityTable);
         this.add(diamondCrusher, this::createNameableBlockEntityTable);
+    }
+
+    private LootTable.Builder createLavaRedstoneOreDrops(Block block) {
+        Holder<Enchantment> fortune = this.registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE);
+        return this.createSilkTouchDispatchTable(
+                block,
+                (LootPoolEntryContainer.Builder<?>) this.applyExplosionDecay(
+                        block,
+                        LootItem.lootTableItem(ModItems.LAVA_INFUSED_REDSTONE.get())
+                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(4.0F, 5.0F)))
+                                .apply(ApplyBonusCount.addUniformBonusCount(fortune, 1))));
+    }
+
+    private LootTable.Builder createLavaLapisOreDrops(Block block) {
+        Holder<Enchantment> fortune = this.registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE);
+        return this.createSilkTouchDispatchTable(
+                block,
+                (LootPoolEntryContainer.Builder<?>) this.applyExplosionDecay(
+                        block,
+                        LootItem.lootTableItem(ModItems.LAVA_INFUSED_LAPIS_LAZULI.get())
+                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(4.0F, 9.0F)))
+                                .apply(ApplyBonusCount.addOreBonusCount(fortune))));
     }
 
     @Override

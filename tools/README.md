@@ -49,6 +49,11 @@ Requirements: Python 3.10+, Pillow and NumPy (`pip install -r requirements-textu
 - **Crusher presets:** `lava_infused_crusher_*`, `iron_lava_infused_crusher_*`,
   `gold_lava_infused_crusher_*`, and `diamond_lava_infused_crusher_*` produce
   `_top` (animated blender top), `_side`, and `_bottom` textures.
+- **Ore, item, and storage-block presets:** `lava_infused_{coal,redstone,lapis,diamond}_ore`,
+  `lava_infused_{coal,redstone,lapis_lazuli,diamond}`, and
+  `lava_infused_{coal,redstone,lapis,diamond}_block` produce animated textures
+  for the Lava-Infused ores, items, and storage blocks. Item presets run in
+  `item` mode so veins stay strictly inside the vanilla item silhouette.
 - **Generic dust icon:** `generate_generic_dust_icon.py` creates the reusable
   grayscale dust pile texture at
   `src/main/resources/assets/lavainfused/textures/item/generic_dust.png`; the
@@ -63,9 +68,10 @@ Minecraft client JAR discovered in the Gradle/Prism caches):
 python3 tools/lava_texture_generator.py --all
 ```
 
-Outputs go to `src/main/resources/assets/lavainfused/textures/block/` by
-default. Use `--output-dir DIR` to write elsewhere and `--client-jar PATH` to
-point at a specific Minecraft client JAR (or set `MINECRAFT_CLIENT_JAR`).
+Outputs go to `src/main/resources/assets/lavainfused/textures/block/` for
+block-mode presets and `.../textures/item/` for item-mode presets. Use
+`--output-dir DIR` to write elsewhere and `--client-jar PATH` to point at a
+specific Minecraft client JAR (or set `MINECRAFT_CLIENT_JAR`).
 
 Generate a single preset or a custom item texture:
 
@@ -100,11 +106,14 @@ and `source` (`source` is the path inside the Minecraft client JAR, e.g.
 - lava coverage, brightness contrast, and animation motion
 - veins reaching all block tile edges for connectivity
 - base rock texture visibility and luminance correlation in cool areas
+  (skipped for animated-overlay and already warm-toned bases such as the
+  redstone block)
 - unique seeds, hashes, and visually distinct motifs across presets
 
 ```bash
 python3 tools/verify_lava_textures.py
 ```
 
-The verifier also runs an item-masking test against the vanilla diamond item
-texture and prints PASS/FAIL for every check.
+The verifier reads each preset from its mode-specific output directory and
+also runs an item-masking test against the vanilla diamond item texture. It
+prints PASS/FAIL for every check.

@@ -1,20 +1,26 @@
 package com.skylark193.lavainfused.furnace;
 
+import com.skylark193.lavainfused.machine.MachineSupport;
 import com.skylark193.lavainfused.registry.ModMenus;
 
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractFurnaceMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.RecipeBookType;
 import net.minecraft.world.inventory.SimpleContainerData;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipePropertySet;
 import net.minecraft.world.item.crafting.RecipeType;
 
 public class LavaInfusedFurnaceMenu extends AbstractFurnaceMenu {
     public static final int DATA_COUNT = 12;
+    /** Menu slot index of the appended bonus output slot (3 machine slots + 36 player slots precede it). */
+    public static final int BONUS_MENU_SLOT_INDEX = 39;
     private static final int DATA_LIT_REMAINING_LOW = 4;
     private static final int DATA_LIT_REMAINING_HIGH = 5;
     private static final int DATA_LIT_TOTAL_LOW = 6;
@@ -40,6 +46,12 @@ public class LavaInfusedFurnaceMenu extends AbstractFurnaceMenu {
                 container,
                 data);
         this.data = data;
+        this.addSlot(new Slot(container, MachineSupport.SLOT_BONUS_RESULT, MachineSupport.BONUS_SLOT_X, MachineSupport.BONUS_SLOT_Y) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return false;
+            }
+        });
     }
 
     public LavaInfusedFurnaceMenu(int containerId, Inventory inventory, Container container, ContainerData data) {
@@ -47,7 +59,34 @@ public class LavaInfusedFurnaceMenu extends AbstractFurnaceMenu {
     }
 
     public LavaInfusedFurnaceMenu(int containerId, Inventory inventory) {
-        this(containerId, inventory, new SimpleContainer(3), new SimpleContainerData(DATA_COUNT));
+        this(containerId, inventory, new SimpleContainer(MachineSupport.CONTAINER_SIZE), new SimpleContainerData(DATA_COUNT));
+    }
+
+    @Override
+    public ItemStack quickMoveStack(Player player, int slotIndex) {
+        if (slotIndex != BONUS_MENU_SLOT_INDEX) {
+            return super.quickMoveStack(player, slotIndex);
+        }
+        ItemStack clicked = ItemStack.EMPTY;
+        Slot slot = this.slots.get(slotIndex);
+        if (slot != null && slot.hasItem()) {
+            ItemStack stack = slot.getItem();
+            clicked = stack.copy();
+            if (!this.moveItemStackTo(stack, 3, 39, true)) {
+                return ItemStack.EMPTY;
+            }
+            slot.onQuickCraft(stack, clicked);
+            if (stack.isEmpty()) {
+                slot.setByPlayer(ItemStack.EMPTY);
+            } else {
+                slot.setChanged();
+            }
+            if (stack.getCount() == clicked.getCount()) {
+                return ItemStack.EMPTY;
+            }
+            slot.onTake(player, stack);
+        }
+        return clicked;
     }
 
     public int getSpeedPercent() {

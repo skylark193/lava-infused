@@ -32,6 +32,18 @@ public final class ModCreativeTabs {
                 for (CrusherTier tier : CrusherTier.values()) {
                     output.accept(ModBlocks.crusherItemFor(tier).get());
                 }
+                output.accept(ModBlocks.LAVA_INFUSED_COAL_ORE_ITEM.get());
+                output.accept(ModBlocks.LAVA_INFUSED_REDSTONE_ORE_ITEM.get());
+                output.accept(ModBlocks.LAVA_INFUSED_LAPIS_ORE_ITEM.get());
+                output.accept(ModBlocks.LAVA_INFUSED_DIAMOND_ORE_ITEM.get());
+                output.accept(ModBlocks.LAVA_INFUSED_COAL_BLOCK_ITEM.get());
+                output.accept(ModBlocks.LAVA_INFUSED_REDSTONE_BLOCK_ITEM.get());
+                output.accept(ModBlocks.LAVA_INFUSED_LAPIS_BLOCK_ITEM.get());
+                output.accept(ModBlocks.LAVA_INFUSED_DIAMOND_BLOCK_ITEM.get());
+                output.accept(ModItems.LAVA_INFUSED_COAL.get());
+                output.accept(ModItems.LAVA_INFUSED_REDSTONE.get());
+                output.accept(ModItems.LAVA_INFUSED_LAPIS_LAZULI.get());
+                output.accept(ModItems.LAVA_INFUSED_DIAMOND.get());
                 for (ItemStack dust : DynamicDusts.generatedDustStacks()) {
                     output.accept(dust);
                 }
