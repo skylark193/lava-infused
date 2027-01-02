@@ -31,6 +31,14 @@ Requirements: Python 3.10+, Pillow and NumPy (`pip install -r requirements-textu
   rock/item texture stays visible and integrated.
 - **Output:** 16x16 frames stacked vertically (12 frames by default) with
   `frametime: 10` and `interpolate: true` for slow, smooth lava flow.
+- **Composite base layers:** Presets can use `base_layers` instead of a single
+  `source` to build a base texture from multiple vanilla textures before veins
+  are applied. Supported blends are `normal`, `luminance` (with optional `gamma`
+  for stronger furnace-face relief), `screen`, and `difference` (overlay only
+  where it differs from a `reference` texture, used for lit furnace openings).
+  This produces the tiered furnace faces: the vanilla furnace base for the base
+  tier, and the iron/gold/diamond block texture with the furnace face and lit
+  opening applied for upgrade tiers.
 
 ### Usage
 
