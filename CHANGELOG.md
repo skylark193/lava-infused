@@ -8,6 +8,24 @@ Entries are generated automatically from [Conventional Commits](https://www.conv
 
 ## [Unreleased]
 
+## [0.2.0] - 2027-01-02
+
+### Added
+
+- add lava-infused blocks, textures, worldgen, and retroactive generation (#6) ([d0dedd5](https://github.com/skylark193/lava-infused/commit/d0dedd57ff3e64e54b4915813987e70dcd7e256f))
+
+### Documentation
+
+- update toolchain versions in CLAUDE.md ([4829533](https://github.com/skylark193/lava-infused/commit/482953344f33b9dd6fc3aeec0e066671888097e7))
+- document merged branch cleanup in automation reference ([7273820](https://github.com/skylark193/lava-infused/commit/7273820bf2dcba9473094a8a4afb5b2227e0878e))
+- add automation reference guide (#5) ([00cb1a5](https://github.com/skylark193/lava-infused/commit/00cb1a5218741095440efc1131b87ae481303a39))
+- clarify branch protection and release gating (#4) ([a7c1467](https://github.com/skylark193/lava-infused/commit/a7c1467b6a46602ec5e1f9e8ffbfd07d7771867b))
+
+### Continuous Integration
+
+- delete merged head branches after auto-merge ([717b141](https://github.com/skylark193/lava-infused/commit/717b1417c7b250557a65f84741b284c0e665a55e))
+- pass repository to workflow dispatch commands ([3e31146](https://github.com/skylark193/lava-infused/commit/3e31146414ac772a94007d44c59aae86c6b781fd))
+
 ### Added
 
 - Lava-Infused Stone, Lava-Infused Cobblestone, Lava-Infused Deepslate, and Lava-Infused Cobbled Deepslate blocks with animated lava-vein textures, light level 4, stone-pickaxe mining requirements, correct Silk Touch/normal loot drops, and a dedicated creative tab.
