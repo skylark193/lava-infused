@@ -1,0 +1,16 @@
+{
+  "block.lavainfused.lava_infused_cobbled_deepslate": "Lava-Infused Cobbled Deepslate",
+  "block.lavainfused.lava_infused_cobblestone": "Lava-Infused Cobblestone",
+  "block.lavainfused.lava_infused_deepslate": "Lava-Infused Deepslate",
+  "block.lavainfused.lava_infused_stone": "Lava-Infused Stone",
+  "itemGroup.lavainfused": "Lava-Infused",
+  "lavainfused.configuration.retroactiveDeepslateGeneration": "Retroactive Deepslate Generation",
+  "lavainfused.configuration.retroactiveDeepslateGeneration.tooltip": "Allows one-time retroactive generation of Lava-Infused Deepslate in existing chunks. Requires retroactiveGeneration to be enabled as well. Only replaces Deepslate.",
+  "lavainfused.configuration.retroactiveGeneration": "Retroactive Generation",
+  "lavainfused.configuration.retroactiveGeneration.tooltip": "Master toggle for one-time retroactive generation of Lava-Infused blocks in existing chunks. When enabled, the specific retroactive stone and/or deepslate toggles below must also be enabled for retroactive generation to occur. Newly generated chunks are handled by normal worldgen instead.",
+  "lavainfused.configuration.retroactiveStoneGeneration": "Retroactive Stone Generation",
+  "lavainfused.configuration.retroactiveStoneGeneration.tooltip": "Allows one-time retroactive generation of Lava-Infused Stone in existing chunks. Requires retroactiveGeneration to be enabled as well. Only replaces Stone.",
+  "lavainfused.configuration.section.lavainfused.common.toml": "Lava-Infused Settings",
+  "lavainfused.configuration.section.lavainfused.common.toml.title": "Lava-Infused Settings",
+  "lavainfused.configuration.title": "Lava-Infused Settings"
+}

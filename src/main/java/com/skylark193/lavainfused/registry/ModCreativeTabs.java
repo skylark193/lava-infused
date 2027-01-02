@@ -1,0 +1,36 @@
+package com.skylark193.lavainfused.registry;
+
+import java.util.function.Supplier;
+
+import com.skylark193.lavainfused.LavaInfused;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModCreativeTabs {
+    public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, LavaInfused.MODID);
+
+    public static final Supplier<CreativeModeTab> LAVA_INFUSED = CREATIVE_TABS.register("main", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.lavainfused"))
+            .icon(() -> new ItemStack(ModBlocks.LAVA_INFUSED_STONE_ITEM.get()))
+            .displayItems((parameters, output) -> {
+                output.accept(ModBlocks.LAVA_INFUSED_STONE_ITEM.get());
+                output.accept(ModBlocks.LAVA_INFUSED_COBBLESTONE_ITEM.get());
+                output.accept(ModBlocks.LAVA_INFUSED_DEEPSLATE_ITEM.get());
+                output.accept(ModBlocks.LAVA_INFUSED_COBBLED_DEEPSLATE_ITEM.get());
+            })
+            .withTabsBefore(CreativeModeTabs.BUILDING_BLOCKS)
+            .build());
+
+    private ModCreativeTabs() {
+    }
+
+    public static void register(IEventBus modEventBus) {
+        CREATIVE_TABS.register(modEventBus);
+    }
+}

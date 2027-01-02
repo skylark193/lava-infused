@@ -1,0 +1,59 @@
+package com.skylark193.lavainfused.datagen;
+
+import java.util.concurrent.CompletableFuture;
+
+import com.skylark193.lavainfused.registry.ModBlocks;
+
+import net.minecraft.core.HolderLookup;
+import net.minecraft.data.PackOutput;
+import net.minecraft.data.recipes.RecipeCategory;
+import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
+import net.minecraft.world.item.crafting.CookingBookCategory;
+import net.minecraft.world.item.crafting.Ingredient;
+
+public class ModRecipeProvider extends RecipeProvider {
+    public ModRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
+        super(registries, output);
+    }
+
+    @Override
+    protected void buildRecipes() {
+        SimpleCookingRecipeBuilder.smelting(
+                        Ingredient.of(ModBlocks.LAVA_INFUSED_COBBLESTONE.get()),
+                        RecipeCategory.BUILDING_BLOCKS,
+                        CookingBookCategory.BLOCKS,
+                        ModBlocks.LAVA_INFUSED_STONE.get(),
+                        0.1F,
+                        200)
+                .unlockedBy("has_lava_infused_cobblestone", this.has(ModBlocks.LAVA_INFUSED_COBBLESTONE.get()))
+                .save(this.output);
+
+        SimpleCookingRecipeBuilder.smelting(
+                        Ingredient.of(ModBlocks.LAVA_INFUSED_COBBLED_DEEPSLATE.get()),
+                        RecipeCategory.BUILDING_BLOCKS,
+                        CookingBookCategory.BLOCKS,
+                        ModBlocks.LAVA_INFUSED_DEEPSLATE.get(),
+                        0.1F,
+                        200)
+                .unlockedBy("has_lava_infused_cobbled_deepslate", this.has(ModBlocks.LAVA_INFUSED_COBBLED_DEEPSLATE.get()))
+                .save(this.output);
+    }
+
+    public static final class Runner extends RecipeProvider.Runner {
+        public Runner(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+            super(output, lookupProvider);
+        }
+
+        @Override
+        protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
+            return new ModRecipeProvider(registries, output);
+        }
+
+        @Override
+        public String getName() {
+            return "Lava-Infused Recipes";
+        }
+    }
+}
