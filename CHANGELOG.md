@@ -8,6 +8,12 @@ Entries are generated automatically from [Conventional Commits](https://www.conv
 
 ## [Unreleased]
 
+## [0.6.0] - 2027-01-02
+
+### Added
+
+- add Lava-Infused iron/gold ores and tool sets (#10) ([4cb6f63](https://github.com/skylark193/lava-infused/commit/4cb6f634dc537edf200d012d827e967e7333a9a6))
+
 ### Added
 
 - Lava-Infused Iron and Gold ores, ingots, and storage blocks with animated textures, vanilla-matching pickaxe tiers, Silk Touch/Fortune loot, 25% vanilla-vein-replacement worldgen, condensing/crushing/smelting recipes, and creative tab entries.
