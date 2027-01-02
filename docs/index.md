@@ -1,12 +1,13 @@
 # Lava-Infused
 
-Lava-Infused is a NeoForge mod for Minecraft **26.1.2** that adds glowing stone blocks with slow-flowing animated lava veins, along with matching world generation.
+Lava-Infused is a NeoForge mod for Minecraft **26.1.2** that adds glowing stone blocks and tiered furnaces with slow-flowing animated lava veins, along with matching world generation.
 
 ## Features
 
 - **Lava-Infused Stone**, **Lava-Infused Cobblestone**, **Lava-Infused Deepslate**, and **Lava-Infused Cobbled Deepslate** with animated, tileable lava-vein textures and light level 4.
 - Stone-pickaxe mining requirement with vanilla-style Silk Touch and cobbled-variant drops.
 - Smelting recipes for cobblestone → stone and cobbled deepslate → deepslate variants.
+- **Tiered Lava-Infused Furnaces** (base, iron, gold, diamond) with configurable speed percentages, optional fuel-burn scaling, no fuel waste while idle, crafting recipes, animated textures, a GUI info fly-out, and JEI/Jade integration.
 - Dedicated **Lava-Infused** creative tab.
 - Overworld chunk generation for Lava-Infused Stone (in stone) and Lava-Infused Deepslate (in deepslate).
 - Disabled-by-default one-time retroactive generation for existing chunks with master and per-type config toggles.
@@ -26,6 +27,7 @@ Lava-Infused is a NeoForge mod for Minecraft **26.1.2** that adds glowing stone 
 
 - [Installation](installation.md) — install a release into Minecraft.
 - [Blocks & World Generation](blocks-and-worldgen.md) — blocks, drops, smelting, ore generation, and retroactive generation config.
+- [Furnaces](furnaces.md) — furnace tiers, crafting, config, GUI fly-out, and JEI/Jade support.
 - [Development](development.md) — build the mod locally, run DataGen, and regenerate textures.
 - [Contributing](contributing.md) — branch naming, Conventional Commits, pull requests, and releases.
 - [Automation Reference](automation.md) — CI, release, and docs automation details.

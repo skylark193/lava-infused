@@ -19,7 +19,9 @@ Lava-Infused is a NeoForge mod for Minecraft **26.1.2** that adds glowing, anima
 - **Creative tab:** all mod blocks and items are available in the dedicated **Lava-Infused** creative tab.
 - **World generation:** Lava-Infused Stone generates in stone and Lava-Infused Deepslate generates in deepslate during chunk generation in the Overworld.
 - **One-time retroactive generation:** existing chunks can receive veins once via disabled-by-default config toggles (`retroactiveGeneration`, `retroactiveStoneGeneration`, `retroactiveDeepslateGeneration`). Stone and Deepslate generation each run only when both the master toggle and the matching specific toggle are enabled.
-- **Reusable texture generator:** `tools/lava_texture_generator.py` and `tools/verify_lava_textures.py` generate and validate the animated vein textures with block connectivity, item silhouette masking, and configurable presets. See [tools/README.md](tools/README.md).
+- **Tiered Lava-Infused Furnaces:** Lava-Infused Furnace (150% default speed), Iron (175%), Gold (200%), and Diamond (225%) furnaces. Each tier's speed is configurable from 100%–400%, fuel burn time adjusts so all tiers smelt the same items per fuel (toggleable), fuel is not wasted while idle, and a GUI info fly-out shows live speed, items left to burn, fuel remaining, progress, and status.
+- **JEI & Jade integration:** All four furnaces are JEI smelting catalysts; the progress arrow opens smelting recipes, the flame icon opens tier-specific fuel recipes with speed-adjusted burn times, the fly-out area is avoided by JEI, and Jade shows live furnace stats on look-at.
+- **Reusable texture generator:** `tools/lava_texture_generator.py` and `tools/verify_lava_textures.py` generate and validate the animated vein textures with block connectivity, item silhouette masking, composite furnace faces, and configurable presets. See [tools/README.md](tools/README.md).
 
 ## Compatibility
 
@@ -42,13 +44,27 @@ The mod is required on both the client and the server.
 
 ## Config
 
-Retroactive generation options live in `config/lavainfused-common.toml` and are also available from the in-game config screen. All three options are disabled by default:
+Options live in `config/lavainfused-common.toml` and are also available from the in-game config screen.
+
+**Retroactive generation** (all disabled by default):
 
 | Option | Default | Purpose |
 |--------|---------|---------|
 | `retroactiveGeneration` | `false` | Master switch for retroactive generation |
 | `retroactiveStoneGeneration` | `false` | Allow retroactive Lava-Infused Stone in existing chunks |
 | `retroactiveDeepslateGeneration` | `false` | Allow retroactive Lava-Infused Deepslate in existing chunks |
+
+**Furnaces:**
+
+| Option | Default | Range | Purpose |
+|--------|---------|-------|---------|
+| `lavaFurnaceBaseSpeed` | `150` | 100–400 | Base furnace speed (% of vanilla) |
+| `lavaFurnaceIronSpeed` | `175` | 100–400 | Iron furnace speed (% of vanilla) |
+| `lavaFurnaceGoldSpeed` | `200` | 100–400 | Gold furnace speed (% of vanilla) |
+| `lavaFurnaceDiamondSpeed` | `225` | 100–400 | Diamond furnace speed (% of vanilla) |
+| `lavaFurnaceFuelAdjustment` | `true` | boolean | Scale fuel burn time with speed so all tiers smelt the same items per fuel |
+
+See [docs/furnaces.md](docs/furnaces.md) for crafting, mechanics, GUI, and JEI/Jade details.
 
 ## Building from source
 
@@ -83,6 +99,7 @@ python3 tools/verify_lava_textures.py
 Full documentation is published at **<https://skylark193.github.io/lava-infused/>**.
 
 - [Blocks & World Generation](docs/blocks-and-worldgen.md)
+- [Lava-Infused Furnaces](docs/furnaces.md)
 - [Development guide](docs/development.md)
 - [Contributing guide](docs/contributing.md)
 - [Changelog](CHANGELOG.md)
