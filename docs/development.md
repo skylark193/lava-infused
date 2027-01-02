@@ -24,7 +24,7 @@ The mod JAR is written to `build/libs/lavainfused-<version>.jar`.
 |------|---------|
 | `./gradlew build --no-daemon` | Full build, including checks and JAR packaging |
 | `./gradlew compileJava --no-daemon` | Compile mod sources only |
-| `./gradlew runData` | Run NeoForge data generation into `src/generated/resources` |
+| `./gradlew runData --no-daemon` | Run NeoForge data generation into `src/generated/resources` |
 | `./gradlew runGameTestServer` | Run registered GameTests headlessly |
 | `./gradlew runClient` | Launch the development client (not used by automated checks) |
 | `./gradlew runServer` | Launch the development server |
@@ -44,14 +44,15 @@ The mod JAR is written to `build/libs/lavainfused-<version>.jar`.
 ├── src/
 │   ├── generated/resources/  # Output of data generation (committed)
 │   └── main/
-│       ├── java/com/skylark193/lavainfused/
-│       │   └── LavaInfused.java   # Mod entry point
-│       ├── resources/        # Assets, data, mixin config
+│       ├── java/com/skylark193/lavainfused/  # Mod sources and DataGen providers
+│       ├── resources/        # Assets, block/item textures, mixin config
 │       └── templates/META-INF/neoforge.mods.toml  # Expanded mod metadata
+├── tools/                    # Reusable development tools (lava texture generator)
 ├── build.gradle              # NeoForge ModDev build configuration
 ├── gradle.properties         # Minecraft/NeoForge/mod versions and metadata
 ├── mkdocs.yml                # Documentation site configuration
-└── requirements-docs.txt     # Python docs dependencies
+├── requirements-docs.txt     # Python docs dependencies
+└── requirements-textures.txt # Python texture generator dependencies
 ```
 
 ## Versions and metadata
@@ -59,6 +60,26 @@ The mod JAR is written to `build/libs/lavainfused-<version>.jar`.
 - Minecraft, NeoForge, and mod versions live in [`gradle.properties`](https://github.com/skylark193/lava-infused/blob/main/gradle.properties).
 - `mod_version` is updated automatically by the release workflow. Do not edit it by hand for ordinary changes.
 - `src/main/templates/META-INF/neoforge.mods.toml` contains placeholders expanded by the `generateModMetadata` Gradle task.
+
+## Animated lava-vein textures
+
+The block textures in `src/main/resources/assets/lavainfused/textures/block/`
+are generated with the reusable tool in `tools/`:
+
+```bash
+pip install -r requirements-textures.txt
+python3 tools/lava_texture_generator.py --all
+python3 tools/verify_lava_textures.py
+```
+
+- Block textures are 12-frame animated strips (`16x192` PNGs with `.png.mcmeta`).
+- The generator uses toroidal vein networks and periodic flow waves so identical
+  adjacent blocks connect seamlessly; item mode preserves transparency and masks
+  veins to the item silhouette.
+- Presets in `tools/lava_texture_presets.json` control vein density, width,
+  warp, anisotropy, flow directions, heat, glow, charring, and seed for unique
+  motifs. See [tools/README.md](https://github.com/skylark193/lava-infused/blob/main/tools/README.md)
+  for generator and verification details.
 
 ## Documentation preview
 
