@@ -21,6 +21,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
@@ -197,6 +198,122 @@ public class ModRecipeProvider extends RecipeProvider {
         this.crushingRecipe(ModBlocks.LAVA_INFUSED_REDSTONE_ORE.get(), ModItems.LAVA_INFUSED_REDSTONE.get());
         this.crushingRecipe(ModBlocks.LAVA_INFUSED_LAPIS_ORE.get(), ModItems.LAVA_INFUSED_LAPIS_LAZULI.get());
         this.crushingRecipe(ModBlocks.LAVA_INFUSED_DIAMOND_ORE.get(), ModItems.LAVA_INFUSED_DIAMOND.get());
+        this.crushingRecipe(ModBlocks.LAVA_INFUSED_IRON_ORE.get(), ModItems.LAVA_INFUSED_IRON_INGOT.get());
+        this.crushingRecipe(ModBlocks.LAVA_INFUSED_GOLD_ORE.get(), ModItems.LAVA_INFUSED_GOLD_INGOT.get());
+
+        // Condensing: 9 Lava-Infused ingots -> storage block.
+        this.shaped(RecipeCategory.MISC, ModBlocks.LAVA_INFUSED_IRON_BLOCK.get())
+                .define('#', ModItems.LAVA_INFUSED_IRON_INGOT.get())
+                .pattern("###")
+                .pattern("###")
+                .pattern("###")
+                .unlockedBy("has_lava_infused_iron_ingot", this.has(ModItems.LAVA_INFUSED_IRON_INGOT.get()))
+                .save(this.output);
+        this.shaped(RecipeCategory.MISC, ModBlocks.LAVA_INFUSED_GOLD_BLOCK.get())
+                .define('#', ModItems.LAVA_INFUSED_GOLD_INGOT.get())
+                .pattern("###")
+                .pattern("###")
+                .pattern("###")
+                .unlockedBy("has_lava_infused_gold_ingot", this.has(ModItems.LAVA_INFUSED_GOLD_INGOT.get()))
+                .save(this.output);
+
+        // Smelting: Lava-Infused iron/gold ore -> Lava-Infused ingots.
+        SimpleCookingRecipeBuilder.smelting(
+                        Ingredient.of(ModBlocks.LAVA_INFUSED_IRON_ORE.get()),
+                        RecipeCategory.MISC,
+                        CookingBookCategory.MISC,
+                        ModItems.LAVA_INFUSED_IRON_INGOT.get(),
+                        0.7F,
+                        200)
+                .unlockedBy("has_lava_infused_iron_ore", this.has(ModBlocks.LAVA_INFUSED_IRON_ORE.get()))
+                .save(this.output);
+        SimpleCookingRecipeBuilder.smelting(
+                        Ingredient.of(ModBlocks.LAVA_INFUSED_GOLD_ORE.get()),
+                        RecipeCategory.MISC,
+                        CookingBookCategory.MISC,
+                        ModItems.LAVA_INFUSED_GOLD_INGOT.get(),
+                        1.0F,
+                        200)
+                .unlockedBy("has_lava_infused_gold_ore", this.has(ModBlocks.LAVA_INFUSED_GOLD_ORE.get()))
+                .save(this.output);
+
+        // Tools: stone, iron, gold and diamond tiers.
+        Ingredient stoneMaterial = Ingredient.of(
+                ModBlocks.LAVA_INFUSED_STONE.get(),
+                ModBlocks.LAVA_INFUSED_COBBLESTONE.get(),
+                ModBlocks.LAVA_INFUSED_DEEPSLATE.get(),
+                ModBlocks.LAVA_INFUSED_COBBLED_DEEPSLATE.get());
+        this.toolSet(stoneMaterial, "has_lava_infused_cobblestone", ModBlocks.LAVA_INFUSED_COBBLESTONE.get(),
+                ModItems.LAVA_INFUSED_STONE_PICKAXE.get(),
+                ModItems.LAVA_INFUSED_STONE_SHOVEL.get(),
+                ModItems.LAVA_INFUSED_STONE_AXE.get(),
+                ModItems.LAVA_INFUSED_STONE_SWORD.get(),
+                ModItems.LAVA_INFUSED_STONE_HOE.get());
+        this.toolSet(Ingredient.of(ModItems.LAVA_INFUSED_IRON_INGOT.get()),
+                "has_lava_infused_iron_ingot", ModItems.LAVA_INFUSED_IRON_INGOT.get(),
+                ModItems.LAVA_INFUSED_IRON_PICKAXE.get(),
+                ModItems.LAVA_INFUSED_IRON_SHOVEL.get(),
+                ModItems.LAVA_INFUSED_IRON_AXE.get(),
+                ModItems.LAVA_INFUSED_IRON_SWORD.get(),
+                ModItems.LAVA_INFUSED_IRON_HOE.get());
+        this.toolSet(Ingredient.of(ModItems.LAVA_INFUSED_GOLD_INGOT.get()),
+                "has_lava_infused_gold_ingot", ModItems.LAVA_INFUSED_GOLD_INGOT.get(),
+                ModItems.LAVA_INFUSED_GOLD_PICKAXE.get(),
+                ModItems.LAVA_INFUSED_GOLD_SHOVEL.get(),
+                ModItems.LAVA_INFUSED_GOLD_AXE.get(),
+                ModItems.LAVA_INFUSED_GOLD_SWORD.get(),
+                ModItems.LAVA_INFUSED_GOLD_HOE.get());
+        this.toolSet(Ingredient.of(ModItems.LAVA_INFUSED_DIAMOND.get()),
+                "has_lava_infused_diamond", ModItems.LAVA_INFUSED_DIAMOND.get(),
+                ModItems.LAVA_INFUSED_DIAMOND_PICKAXE.get(),
+                ModItems.LAVA_INFUSED_DIAMOND_SHOVEL.get(),
+                ModItems.LAVA_INFUSED_DIAMOND_AXE.get(),
+                ModItems.LAVA_INFUSED_DIAMOND_SWORD.get(),
+                ModItems.LAVA_INFUSED_DIAMOND_HOE.get());
+    }
+
+    private void toolSet(Ingredient material, String unlockName, ItemLike unlockItem,
+            ItemLike pickaxe, ItemLike shovel, ItemLike axe, ItemLike sword, ItemLike hoe) {
+        this.shaped(RecipeCategory.TOOLS, pickaxe)
+                .define('#', Items.STICK)
+                .define('X', material)
+                .pattern("XXX")
+                .pattern(" # ")
+                .pattern(" # ")
+                .unlockedBy(unlockName, this.has(unlockItem))
+                .save(this.output);
+        this.shaped(RecipeCategory.TOOLS, shovel)
+                .define('#', Items.STICK)
+                .define('X', material)
+                .pattern("X")
+                .pattern("#")
+                .pattern("#")
+                .unlockedBy(unlockName, this.has(unlockItem))
+                .save(this.output);
+        this.shaped(RecipeCategory.TOOLS, axe)
+                .define('#', Items.STICK)
+                .define('X', material)
+                .pattern("XX")
+                .pattern("X#")
+                .pattern(" #")
+                .unlockedBy(unlockName, this.has(unlockItem))
+                .save(this.output);
+        this.shaped(RecipeCategory.COMBAT, sword)
+                .define('#', Items.STICK)
+                .define('X', material)
+                .pattern("X")
+                .pattern("X")
+                .pattern("#")
+                .unlockedBy(unlockName, this.has(unlockItem))
+                .save(this.output);
+        this.shaped(RecipeCategory.TOOLS, hoe)
+                .define('#', Items.STICK)
+                .define('X', material)
+                .pattern("XX")
+                .pattern(" #")
+                .pattern(" #")
+                .unlockedBy(unlockName, this.has(unlockItem))
+                .save(this.output);
     }
 
     private void crushingRecipe(ItemLike oreBlock, Item result) {

@@ -14,7 +14,7 @@ Lava-Infused adds four tiered furnaces that smelt faster than a vanilla furnace 
 - All four furnaces are animated (lit and unlit front textures) with lava-vein variants of the furnace face.
 - All four require at least a **stone pickaxe** to mine, drop themselves when mined, and are available in the **Lava-Infused** creative tab.
 - Smelting progress is scaled by the configured speed percentage (e.g. 150% takes about two-thirds of vanilla's time for a standard 200-tick recipe).
-- Lava-Infused Coal fuel burns for 16 items in Lava-Infused machines and grants +25% speed plus a 10% double-output chance; extra output goes into the second bonus output slot. See [Ores, Items & Fuel](ores-and-fuel.md).
+- Lava-Infused Coal fuel burns for 16 items in Lava-Infused machines and grants +25% speed plus a 10% double-output chance; extra output goes into the second bonus output slot. Lava-Infused Coal, Redstone, Lapis Lazuli, Diamond, Iron, and Gold ores can be smelted into their Lava-Infused items. See [Ores, Items & Fuel](ores-and-fuel.md).
 - Fuel burn time is scaled by `100 / speed` when fuel burn adjustment is enabled, so every tier smelts the same number of items per unit of fuel (e.g. coal still smelts 8 items). Disable the toggle to let faster tiers smelt more items per fuel.
 - Fuel is only consumed while there is a valid, smeltable recipe and room for the output; fuel does not burn away while the furnace is idle or the output is full.
 

@@ -11,7 +11,13 @@
     "lavainfused:lava_infused_diamond_ore",
     "lavainfused:lava_infused_diamond_ore_medium",
     "lavainfused:lava_infused_diamond_ore_large",
-    "lavainfused:lava_infused_diamond_ore_buried"
+    "lavainfused:lava_infused_diamond_ore_buried",
+    "lavainfused:lava_infused_iron_ore_upper",
+    "lavainfused:lava_infused_iron_ore_middle",
+    "lavainfused:lava_infused_iron_ore_small",
+    "lavainfused:lava_infused_gold_ore_extra",
+    "lavainfused:lava_infused_gold_ore",
+    "lavainfused:lava_infused_gold_ore_lower"
   ],
   "step": "underground_ores"
 }

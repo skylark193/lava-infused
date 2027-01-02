@@ -17,6 +17,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -51,6 +52,10 @@ public final class ModWorldgen {
     public static final ResourceKey<ConfiguredFeature<?, ?>> LAVA_INFUSED_DIAMOND_ORE_MEDIUM_CONFIGURED = configuredKey("lava_infused_diamond_ore_medium");
     public static final ResourceKey<ConfiguredFeature<?, ?>> LAVA_INFUSED_DIAMOND_ORE_LARGE_CONFIGURED = configuredKey("lava_infused_diamond_ore_large");
     public static final ResourceKey<ConfiguredFeature<?, ?>> LAVA_INFUSED_DIAMOND_ORE_BURIED_CONFIGURED = configuredKey("lava_infused_diamond_ore_buried");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> LAVA_INFUSED_IRON_ORE_CONFIGURED = configuredKey("lava_infused_iron_ore");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> LAVA_INFUSED_IRON_ORE_SMALL_CONFIGURED = configuredKey("lava_infused_iron_ore_small");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> LAVA_INFUSED_GOLD_ORE_CONFIGURED = configuredKey("lava_infused_gold_ore");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> LAVA_INFUSED_GOLD_ORE_BURIED_CONFIGURED = configuredKey("lava_infused_gold_ore_buried");
 
     public static final ResourceKey<PlacedFeature> LAVA_INFUSED_STONE_UPPER = placedKey("lava_infused_stone_upper");
     public static final ResourceKey<PlacedFeature> LAVA_INFUSED_STONE_LOWER = placedKey("lava_infused_stone_lower");
@@ -66,6 +71,12 @@ public final class ModWorldgen {
     public static final ResourceKey<PlacedFeature> LAVA_INFUSED_DIAMOND_ORE_MEDIUM = placedKey("lava_infused_diamond_ore_medium");
     public static final ResourceKey<PlacedFeature> LAVA_INFUSED_DIAMOND_ORE_LARGE = placedKey("lava_infused_diamond_ore_large");
     public static final ResourceKey<PlacedFeature> LAVA_INFUSED_DIAMOND_ORE_BURIED = placedKey("lava_infused_diamond_ore_buried");
+    public static final ResourceKey<PlacedFeature> LAVA_INFUSED_IRON_ORE_UPPER = placedKey("lava_infused_iron_ore_upper");
+    public static final ResourceKey<PlacedFeature> LAVA_INFUSED_IRON_ORE_MIDDLE = placedKey("lava_infused_iron_ore_middle");
+    public static final ResourceKey<PlacedFeature> LAVA_INFUSED_IRON_ORE_SMALL = placedKey("lava_infused_iron_ore_small");
+    public static final ResourceKey<PlacedFeature> LAVA_INFUSED_GOLD_ORE_EXTRA = placedKey("lava_infused_gold_ore_extra");
+    public static final ResourceKey<PlacedFeature> LAVA_INFUSED_GOLD_ORE = placedKey("lava_infused_gold_ore");
+    public static final ResourceKey<PlacedFeature> LAVA_INFUSED_GOLD_ORE_LOWER = placedKey("lava_infused_gold_ore_lower");
 
     public static final ResourceKey<BiomeModifier> ADD_LAVA_INFUSED_ORES = ResourceKey.create(
             net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.BIOME_MODIFIERS,
@@ -146,6 +157,18 @@ public final class ModWorldgen {
         context.register(LAVA_INFUSED_DIAMOND_ORE_BURIED_CONFIGURED, new ConfiguredFeature<>(
                 ModFeatures.LAVA_ORE.get(),
                 lavaOre(Blocks.DIAMOND_ORE, Blocks.DEEPSLATE_DIAMOND_ORE, ModBlocks.LAVA_INFUSED_DIAMOND_ORE.get(), 8, 1.0F)));
+        context.register(LAVA_INFUSED_IRON_ORE_CONFIGURED, new ConfiguredFeature<>(
+                ModFeatures.LAVA_ORE.get(),
+                lavaOre(Blocks.IRON_ORE, Blocks.DEEPSLATE_IRON_ORE, ModBlocks.LAVA_INFUSED_IRON_ORE.get(), 9, 0.0F)));
+        context.register(LAVA_INFUSED_IRON_ORE_SMALL_CONFIGURED, new ConfiguredFeature<>(
+                ModFeatures.LAVA_ORE.get(),
+                lavaOre(Blocks.IRON_ORE, Blocks.DEEPSLATE_IRON_ORE, ModBlocks.LAVA_INFUSED_IRON_ORE.get(), 4, 0.0F)));
+        context.register(LAVA_INFUSED_GOLD_ORE_CONFIGURED, new ConfiguredFeature<>(
+                ModFeatures.LAVA_ORE.get(),
+                lavaOre(Blocks.GOLD_ORE, Blocks.DEEPSLATE_GOLD_ORE, ModBlocks.LAVA_INFUSED_GOLD_ORE.get(), 9, 0.0F)));
+        context.register(LAVA_INFUSED_GOLD_ORE_BURIED_CONFIGURED, new ConfiguredFeature<>(
+                ModFeatures.LAVA_ORE.get(),
+                lavaOre(Blocks.GOLD_ORE, Blocks.DEEPSLATE_GOLD_ORE, ModBlocks.LAVA_INFUSED_GOLD_ORE.get(), 9, 0.5F)));
     }
 
     public static void bootstrapPlaced(BootstrapContext<PlacedFeature> context) {
@@ -243,6 +266,48 @@ public final class ModWorldgen {
                         InSquarePlacement.spread(),
                         HeightRangePlacement.triangle(VerticalAnchor.aboveBottom(-80), VerticalAnchor.aboveBottom(80)),
                         BiomeFilter.biome())));
+        context.register(LAVA_INFUSED_IRON_ORE_UPPER, new PlacedFeature(
+                configuredFeatures.getOrThrow(LAVA_INFUSED_IRON_ORE_CONFIGURED),
+                List.of(
+                        CountPlacement.of(90),
+                        InSquarePlacement.spread(),
+                        HeightRangePlacement.triangle(VerticalAnchor.absolute(80), VerticalAnchor.absolute(384)),
+                        BiomeFilter.biome())));
+        context.register(LAVA_INFUSED_IRON_ORE_MIDDLE, new PlacedFeature(
+                configuredFeatures.getOrThrow(LAVA_INFUSED_IRON_ORE_CONFIGURED),
+                List.of(
+                        CountPlacement.of(10),
+                        InSquarePlacement.spread(),
+                        HeightRangePlacement.triangle(VerticalAnchor.absolute(-24), VerticalAnchor.absolute(56)),
+                        BiomeFilter.biome())));
+        context.register(LAVA_INFUSED_IRON_ORE_SMALL, new PlacedFeature(
+                configuredFeatures.getOrThrow(LAVA_INFUSED_IRON_ORE_SMALL_CONFIGURED),
+                List.of(
+                        CountPlacement.of(10),
+                        InSquarePlacement.spread(),
+                        HeightRangePlacement.uniform(VerticalAnchor.bottom(), VerticalAnchor.absolute(72)),
+                        BiomeFilter.biome())));
+        context.register(LAVA_INFUSED_GOLD_ORE_EXTRA, new PlacedFeature(
+                configuredFeatures.getOrThrow(LAVA_INFUSED_GOLD_ORE_CONFIGURED),
+                List.of(
+                        CountPlacement.of(50),
+                        InSquarePlacement.spread(),
+                        HeightRangePlacement.uniform(VerticalAnchor.absolute(32), VerticalAnchor.absolute(256)),
+                        BiomeFilter.biome())));
+        context.register(LAVA_INFUSED_GOLD_ORE, new PlacedFeature(
+                configuredFeatures.getOrThrow(LAVA_INFUSED_GOLD_ORE_BURIED_CONFIGURED),
+                List.of(
+                        CountPlacement.of(4),
+                        InSquarePlacement.spread(),
+                        HeightRangePlacement.triangle(VerticalAnchor.absolute(-64), VerticalAnchor.absolute(32)),
+                        BiomeFilter.biome())));
+        context.register(LAVA_INFUSED_GOLD_ORE_LOWER, new PlacedFeature(
+                configuredFeatures.getOrThrow(LAVA_INFUSED_GOLD_ORE_BURIED_CONFIGURED),
+                List.of(
+                        CountPlacement.of(UniformInt.of(0, 1)),
+                        InSquarePlacement.spread(),
+                        HeightRangePlacement.uniform(VerticalAnchor.absolute(-64), VerticalAnchor.absolute(-48)),
+                        BiomeFilter.biome())));
     }
 
     public static void bootstrapBiomeModifiers(BootstrapContext<BiomeModifier> context) {
@@ -269,7 +334,13 @@ public final class ModWorldgen {
                         placedFeatures.getOrThrow(OrePlacements.ORE_DIAMOND),
                         placedFeatures.getOrThrow(OrePlacements.ORE_DIAMOND_MEDIUM),
                         placedFeatures.getOrThrow(OrePlacements.ORE_DIAMOND_LARGE),
-                        placedFeatures.getOrThrow(OrePlacements.ORE_DIAMOND_BURIED)),
+                        placedFeatures.getOrThrow(OrePlacements.ORE_DIAMOND_BURIED),
+                        placedFeatures.getOrThrow(OrePlacements.ORE_IRON_UPPER),
+                        placedFeatures.getOrThrow(OrePlacements.ORE_IRON_MIDDLE),
+                        placedFeatures.getOrThrow(OrePlacements.ORE_IRON_SMALL),
+                        placedFeatures.getOrThrow(OrePlacements.ORE_GOLD),
+                        placedFeatures.getOrThrow(OrePlacements.ORE_GOLD_LOWER),
+                        placedFeatures.getOrThrow(OrePlacements.ORE_GOLD_EXTRA)),
                 Set.of(GenerationStep.Decoration.UNDERGROUND_ORES)));
 
         context.register(ADD_LAVA_INFUSED_REPLACEMENT_ORES, new BiomeModifiers.AddFeaturesBiomeModifier(
@@ -284,7 +355,13 @@ public final class ModWorldgen {
                         placedFeatures.getOrThrow(LAVA_INFUSED_DIAMOND_ORE),
                         placedFeatures.getOrThrow(LAVA_INFUSED_DIAMOND_ORE_MEDIUM),
                         placedFeatures.getOrThrow(LAVA_INFUSED_DIAMOND_ORE_LARGE),
-                        placedFeatures.getOrThrow(LAVA_INFUSED_DIAMOND_ORE_BURIED)),
+                        placedFeatures.getOrThrow(LAVA_INFUSED_DIAMOND_ORE_BURIED),
+                        placedFeatures.getOrThrow(LAVA_INFUSED_IRON_ORE_UPPER),
+                        placedFeatures.getOrThrow(LAVA_INFUSED_IRON_ORE_MIDDLE),
+                        placedFeatures.getOrThrow(LAVA_INFUSED_IRON_ORE_SMALL),
+                        placedFeatures.getOrThrow(LAVA_INFUSED_GOLD_ORE_EXTRA),
+                        placedFeatures.getOrThrow(LAVA_INFUSED_GOLD_ORE),
+                        placedFeatures.getOrThrow(LAVA_INFUSED_GOLD_ORE_LOWER)),
                 GenerationStep.Decoration.UNDERGROUND_ORES));
     }
 }

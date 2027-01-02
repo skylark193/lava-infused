@@ -22,15 +22,42 @@ public class ModLanguageProvider extends LanguageProvider {
         addBlock(ModBlocks.LAVA_INFUSED_REDSTONE_ORE, "Lava-Infused Redstone Ore");
         addBlock(ModBlocks.LAVA_INFUSED_LAPIS_ORE, "Lava-Infused Lapis Lazuli Ore");
         addBlock(ModBlocks.LAVA_INFUSED_DIAMOND_ORE, "Lava-Infused Diamond Ore");
+        addBlock(ModBlocks.LAVA_INFUSED_IRON_ORE, "Lava-Infused Iron Ore");
+        addBlock(ModBlocks.LAVA_INFUSED_GOLD_ORE, "Lava-Infused Gold Ore");
         addBlock(ModBlocks.LAVA_INFUSED_COAL_BLOCK, "Lava-Infused Block of Coal");
         addBlock(ModBlocks.LAVA_INFUSED_REDSTONE_BLOCK, "Lava-Infused Block of Redstone");
         addBlock(ModBlocks.LAVA_INFUSED_LAPIS_BLOCK, "Lava-Infused Block of Lapis");
         addBlock(ModBlocks.LAVA_INFUSED_DIAMOND_BLOCK, "Lava-Infused Block of Diamond");
+        addBlock(ModBlocks.LAVA_INFUSED_IRON_BLOCK, "Lava-Infused Block of Iron");
+        addBlock(ModBlocks.LAVA_INFUSED_GOLD_BLOCK, "Lava-Infused Block of Gold");
 
         addItem(ModItems.LAVA_INFUSED_COAL, "Lava-Infused Coal");
         addItem(ModItems.LAVA_INFUSED_REDSTONE, "Lava-Infused Redstone");
         addItem(ModItems.LAVA_INFUSED_LAPIS_LAZULI, "Lava-Infused Lapis Lazuli");
         addItem(ModItems.LAVA_INFUSED_DIAMOND, "Lava-Infused Diamond");
+        addItem(ModItems.LAVA_INFUSED_IRON_INGOT, "Lava-Infused Iron Ingot");
+        addItem(ModItems.LAVA_INFUSED_GOLD_INGOT, "Lava-Infused Gold Ingot");
+
+        addItem(ModItems.LAVA_INFUSED_STONE_PICKAXE, "Lava-Infused Stone Pickaxe");
+        addItem(ModItems.LAVA_INFUSED_STONE_SHOVEL, "Lava-Infused Stone Shovel");
+        addItem(ModItems.LAVA_INFUSED_STONE_AXE, "Lava-Infused Stone Axe");
+        addItem(ModItems.LAVA_INFUSED_STONE_SWORD, "Lava-Infused Stone Sword");
+        addItem(ModItems.LAVA_INFUSED_STONE_HOE, "Lava-Infused Stone Hoe");
+        addItem(ModItems.LAVA_INFUSED_IRON_PICKAXE, "Lava-Infused Iron Pickaxe");
+        addItem(ModItems.LAVA_INFUSED_IRON_SHOVEL, "Lava-Infused Iron Shovel");
+        addItem(ModItems.LAVA_INFUSED_IRON_AXE, "Lava-Infused Iron Axe");
+        addItem(ModItems.LAVA_INFUSED_IRON_SWORD, "Lava-Infused Iron Sword");
+        addItem(ModItems.LAVA_INFUSED_IRON_HOE, "Lava-Infused Iron Hoe");
+        addItem(ModItems.LAVA_INFUSED_GOLD_PICKAXE, "Lava-Infused Gold Pickaxe");
+        addItem(ModItems.LAVA_INFUSED_GOLD_SHOVEL, "Lava-Infused Gold Shovel");
+        addItem(ModItems.LAVA_INFUSED_GOLD_AXE, "Lava-Infused Gold Axe");
+        addItem(ModItems.LAVA_INFUSED_GOLD_SWORD, "Lava-Infused Gold Sword");
+        addItem(ModItems.LAVA_INFUSED_GOLD_HOE, "Lava-Infused Gold Hoe");
+        addItem(ModItems.LAVA_INFUSED_DIAMOND_PICKAXE, "Lava-Infused Diamond Pickaxe");
+        addItem(ModItems.LAVA_INFUSED_DIAMOND_SHOVEL, "Lava-Infused Diamond Shovel");
+        addItem(ModItems.LAVA_INFUSED_DIAMOND_AXE, "Lava-Infused Diamond Axe");
+        addItem(ModItems.LAVA_INFUSED_DIAMOND_SWORD, "Lava-Infused Diamond Sword");
+        addItem(ModItems.LAVA_INFUSED_DIAMOND_HOE, "Lava-Infused Diamond Hoe");
 
         addBlock(ModBlocks.LAVA_INFUSED_FURNACE, "Lava-Infused Furnace");
         addBlock(ModBlocks.IRON_LAVA_INFUSED_FURNACE, "Iron Lava-Infused Furnace");

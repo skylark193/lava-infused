@@ -18,6 +18,8 @@ public final class CrusherInputs {
                 || stack.is(ModBlocks.LAVA_INFUSED_COAL_ORE_ITEM.get())
                 || stack.is(ModBlocks.LAVA_INFUSED_REDSTONE_ORE_ITEM.get())
                 || stack.is(ModBlocks.LAVA_INFUSED_LAPIS_ORE_ITEM.get())
-                || stack.is(ModBlocks.LAVA_INFUSED_DIAMOND_ORE_ITEM.get());
+                || stack.is(ModBlocks.LAVA_INFUSED_DIAMOND_ORE_ITEM.get())
+                || stack.is(ModBlocks.LAVA_INFUSED_IRON_ORE_ITEM.get())
+                || stack.is(ModBlocks.LAVA_INFUSED_GOLD_ORE_ITEM.get());
     }
 }

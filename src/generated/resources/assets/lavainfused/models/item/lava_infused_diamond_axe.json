@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "lavainfused:item/lava_infused_diamond_axe"
+  }
+}
