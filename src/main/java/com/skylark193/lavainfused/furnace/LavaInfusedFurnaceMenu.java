@@ -7,6 +7,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractFurnaceMenu;
 import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.RecipeBookType;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.item.crafting.RecipePropertySet;
@@ -28,9 +29,9 @@ public class LavaInfusedFurnaceMenu extends AbstractFurnaceMenu {
 
     private final ContainerData data;
 
-    public LavaInfusedFurnaceMenu(int containerId, Inventory inventory, Container container, ContainerData data) {
+    protected LavaInfusedFurnaceMenu(MenuType<?> menuType, int containerId, Inventory inventory, Container container, ContainerData data) {
         super(
-                ModMenus.LAVA_INFUSED_FURNACE_MENU.get(),
+                menuType,
                 RecipeType.SMELTING,
                 RecipePropertySet.FURNACE_INPUT,
                 RecipeBookType.FURNACE,
@@ -39,6 +40,10 @@ public class LavaInfusedFurnaceMenu extends AbstractFurnaceMenu {
                 container,
                 data);
         this.data = data;
+    }
+
+    public LavaInfusedFurnaceMenu(int containerId, Inventory inventory, Container container, ContainerData data) {
+        this(ModMenus.LAVA_INFUSED_FURNACE_MENU.get(), containerId, inventory, container, data);
     }
 
     public LavaInfusedFurnaceMenu(int containerId, Inventory inventory) {

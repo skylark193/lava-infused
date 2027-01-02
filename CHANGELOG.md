@@ -8,6 +8,12 @@ Entries are generated automatically from [Conventional Commits](https://www.conv
 
 ## [Unreleased]
 
+### Added
+
+- Automatic raw-ore dust system that scans vanilla and modded raw ores at startup, reuses existing cross-mod dust items when found, or generates `lavainfused:<material>_dust` items with a shared generic dust icon tinted per material, standard `c:dusts/<material>` tags, runtime item model definitions, and runtime-injected crushing and dust-to-ingot smelting recipes.
+- Four tiered Lava-Infused Crushers (base/iron/gold/diamond) with animated blender-style top textures and lava-vein side/bottom textures, a custom crushing recipe type accepting only raw ores and outputting 2x dust, furnace-like fuel/speed mechanics sharing the furnace tier speed config, and shaped crafting recipes (lava-stone/deepslate base ring and iron/gold/diamond upgrade rings).
+- Dust-to-ingot smelting recipes for generated dusts and any detected cross-mod dust lacking an existing dust-to-ingot smelting recipe.
+
 ## [0.3.0] - 2027-01-02
 
 ### Added

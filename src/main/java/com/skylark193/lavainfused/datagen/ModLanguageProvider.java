@@ -21,6 +21,10 @@ public class ModLanguageProvider extends LanguageProvider {
         addBlock(ModBlocks.IRON_LAVA_INFUSED_FURNACE, "Iron Lava-Infused Furnace");
         addBlock(ModBlocks.GOLD_LAVA_INFUSED_FURNACE, "Gold Lava-Infused Furnace");
         addBlock(ModBlocks.DIAMOND_LAVA_INFUSED_FURNACE, "Diamond Lava-Infused Furnace");
+        addBlock(ModBlocks.LAVA_INFUSED_CRUSHER, "Lava-Infused Crusher");
+        addBlock(ModBlocks.IRON_LAVA_INFUSED_CRUSHER, "Iron Lava-Infused Crusher");
+        addBlock(ModBlocks.GOLD_LAVA_INFUSED_CRUSHER, "Gold Lava-Infused Crusher");
+        addBlock(ModBlocks.DIAMOND_LAVA_INFUSED_CRUSHER, "Diamond Lava-Infused Crusher");
 
         add("itemGroup.lavainfused", "Lava-Infused");
 
@@ -41,22 +45,22 @@ public class ModLanguageProvider extends LanguageProvider {
                 "Allows one-time retroactive generation of Lava-Infused Deepslate in existing chunks. "
                         + "Requires retroactiveGeneration to be enabled as well. Only replaces Deepslate.");
 
-        add("lavainfused.configuration.lavaFurnaceBaseSpeed", "Base Furnace Speed (%)");
+        add("lavainfused.configuration.lavaFurnaceBaseSpeed", "Base Furnace/Crusher Speed (%)");
         add("lavainfused.configuration.lavaFurnaceBaseSpeed.tooltip",
-                "Smelting speed of the Lava-Infused Furnace as a percentage of vanilla (100-400, default 150).");
-        add("lavainfused.configuration.lavaFurnaceIronSpeed", "Iron Furnace Speed (%)");
+                "Smelting/crushing speed of the Base Lava-Infused Furnace/Crusher as a percentage of vanilla (100-400, default 150).");
+        add("lavainfused.configuration.lavaFurnaceIronSpeed", "Iron Furnace/Crusher Speed (%)");
         add("lavainfused.configuration.lavaFurnaceIronSpeed.tooltip",
-                "Smelting speed of the Iron Lava-Infused Furnace as a percentage of vanilla (100-400, default 175).");
-        add("lavainfused.configuration.lavaFurnaceGoldSpeed", "Gold Furnace Speed (%)");
+                "Smelting/crushing speed of the Iron Lava-Infused Furnace/Crusher as a percentage of vanilla (100-400, default 175).");
+        add("lavainfused.configuration.lavaFurnaceGoldSpeed", "Gold Furnace/Crusher Speed (%)");
         add("lavainfused.configuration.lavaFurnaceGoldSpeed.tooltip",
-                "Smelting speed of the Gold Lava-Infused Furnace as a percentage of vanilla (100-400, default 200).");
-        add("lavainfused.configuration.lavaFurnaceDiamondSpeed", "Diamond Furnace Speed (%)");
+                "Smelting/crushing speed of the Gold Lava-Infused Furnace/Crusher as a percentage of vanilla (100-400, default 200).");
+        add("lavainfused.configuration.lavaFurnaceDiamondSpeed", "Diamond Furnace/Crusher Speed (%)");
         add("lavainfused.configuration.lavaFurnaceDiamondSpeed.tooltip",
-                "Smelting speed of the Diamond Lava-Infused Furnace as a percentage of vanilla (100-400, default 225).");
+                "Smelting/crushing speed of the Diamond Lava-Infused Furnace/Crusher as a percentage of vanilla (100-400, default 225).");
         add("lavainfused.configuration.lavaFurnaceFuelAdjustment", "Adjust Fuel Burn Time");
         add("lavainfused.configuration.lavaFurnaceFuelAdjustment.tooltip",
-                "When enabled, fuel burn time scales with furnace speed so every tier smelts the same number of items per fuel. "
-                        + "Disable to let faster tiers smelt more items per fuel.");
+                "When enabled, fuel burn time scales with machine speed so every Furnace/Crusher tier processes the same number of items per fuel. "
+                        + "Disable to let faster tiers process more items per fuel.");
 
         add("gui.lavainfused.furnace.info", "Furnace Info");
         add("gui.lavainfused.furnace.info_title", "Furnace Info");
@@ -84,5 +88,13 @@ public class ModLanguageProvider extends LanguageProvider {
         add("jade.lavainfused.fuel_adjust.off", "Fuel adjusted: OFF");
         add("jade.lavainfused.state.active", "Status: Smelting");
         add("jade.lavainfused.state.idle", "Status: Idle");
+
+        add("item.lavainfused.dust_format", "%s Dust");
+        add("pack.lavainfused.dynamic", "Lava-Infused Dynamic Resources");
+        add("pack.lavainfused.dynamic.description", "Runtime-generated dust items, tags and models for raw-ore materials.");
+        add("gui.lavainfused.crusher.info", "Crusher Info");
+        add("gui.lavainfused.crusher.info_title", "Crusher Info");
+        add("gui.lavainfused.crusher.state.active", "Status: Crushing");
+        add("gui.lavainfused.crusher.state.idle", "Status: Idle");
     }
 }

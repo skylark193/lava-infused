@@ -75,6 +75,41 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("###")
                 .unlockedBy("has_gold_lava_infused_furnace", this.has(ModBlocks.GOLD_LAVA_INFUSED_FURNACE.get()))
                 .save(this.output);
+
+        this.shaped(RecipeCategory.MISC, ModBlocks.LAVA_INFUSED_CRUSHER.get())
+                .define('#', Ingredient.of(ModBlocks.LAVA_INFUSED_STONE.get(), ModBlocks.LAVA_INFUSED_DEEPSLATE.get()))
+                .pattern("###")
+                .pattern("# #")
+                .pattern("###")
+                .unlockedBy("has_lava_infused_stone", this.has(ModBlocks.LAVA_INFUSED_STONE.get()))
+                .save(this.output);
+
+        this.shaped(RecipeCategory.MISC, ModBlocks.IRON_LAVA_INFUSED_CRUSHER.get())
+                .define('#', Blocks.IRON_BLOCK)
+                .define('C', ModBlocks.LAVA_INFUSED_CRUSHER.get())
+                .pattern("###")
+                .pattern("#C#")
+                .pattern("###")
+                .unlockedBy("has_lava_infused_crusher", this.has(ModBlocks.LAVA_INFUSED_CRUSHER.get()))
+                .save(this.output);
+
+        this.shaped(RecipeCategory.MISC, ModBlocks.GOLD_LAVA_INFUSED_CRUSHER.get())
+                .define('#', Blocks.GOLD_BLOCK)
+                .define('C', ModBlocks.IRON_LAVA_INFUSED_CRUSHER.get())
+                .pattern("###")
+                .pattern("#C#")
+                .pattern("###")
+                .unlockedBy("has_iron_lava_infused_crusher", this.has(ModBlocks.IRON_LAVA_INFUSED_CRUSHER.get()))
+                .save(this.output);
+
+        this.shaped(RecipeCategory.MISC, ModBlocks.DIAMOND_LAVA_INFUSED_CRUSHER.get())
+                .define('#', Blocks.DIAMOND_BLOCK)
+                .define('C', ModBlocks.GOLD_LAVA_INFUSED_CRUSHER.get())
+                .pattern("###")
+                .pattern("#C#")
+                .pattern("###")
+                .unlockedBy("has_gold_lava_infused_crusher", this.has(ModBlocks.GOLD_LAVA_INFUSED_CRUSHER.get()))
+                .save(this.output);
     }
 
     public static final class Runner extends RecipeProvider.Runner {

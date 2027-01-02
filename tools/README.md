@@ -39,6 +39,20 @@ Requirements: Python 3.10+, Pillow and NumPy (`pip install -r requirements-textu
   This produces the tiered furnace faces: the vanilla furnace base for the base
   tier, and the iron/gold/diamond block texture with the furnace face and lit
   opening applied for upgrade tiers.
+- **Animated overlays:** Presets can include an `animated_overlay` of type
+  `blender` (`blades`, `turns_per_loop`, `sweep`, `metal_color`,
+  `highlight_color`, `cavity_color`, rim/hub radii). A rotating three-blade
+  blender top is rendered per frame on top of the base stone/iron/gold/diamond
+  block texture, then lava veins are applied over the whole tile. Blade rotation
+  completes an integer number of turns per animation loop, so the top stays
+  seamless with the lava-vein loop.
+- **Crusher presets:** `lava_infused_crusher_*`, `iron_lava_infused_crusher_*`,
+  `gold_lava_infused_crusher_*`, and `diamond_lava_infused_crusher_*` produce
+  `_top` (animated blender top), `_side`, and `_bottom` textures.
+- **Generic dust icon:** `generate_generic_dust_icon.py` creates the reusable
+  grayscale dust pile texture at
+  `src/main/resources/assets/lavainfused/textures/item/generic_dust.png`; the
+  runtime auto-dust system tints this icon per raw ore via item model tints.
 
 ### Usage
 

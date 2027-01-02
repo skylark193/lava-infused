@@ -1,6 +1,7 @@
 package com.skylark193.lavainfused.registry;
 
 import com.skylark193.lavainfused.LavaInfused;
+import com.skylark193.lavainfused.crusher.LavaInfusedCrusherMenu;
 import com.skylark193.lavainfused.furnace.LavaInfusedFurnaceMenu;
 
 import net.minecraft.core.registries.Registries;
@@ -16,6 +17,10 @@ public final class ModMenus {
     public static final DeferredHolder<MenuType<?>, MenuType<LavaInfusedFurnaceMenu>> LAVA_INFUSED_FURNACE_MENU = MENUS.register(
             "lava_infused_furnace",
             () -> new MenuType<>(LavaInfusedFurnaceMenu::new, FeatureFlags.DEFAULT_FLAGS));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<LavaInfusedCrusherMenu>> LAVA_INFUSED_CRUSHER_MENU = MENUS.register(
+            "lava_infused_crusher",
+            () -> new MenuType<>(LavaInfusedCrusherMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
     private ModMenus() {
     }

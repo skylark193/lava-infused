@@ -21,6 +21,8 @@ Lava-Infused is a NeoForge mod for Minecraft **26.1.2** that adds glowing, anima
 - **One-time retroactive generation:** existing chunks can receive veins once via disabled-by-default config toggles (`retroactiveGeneration`, `retroactiveStoneGeneration`, `retroactiveDeepslateGeneration`). Stone and Deepslate generation each run only when both the master toggle and the matching specific toggle are enabled.
 - **Tiered Lava-Infused Furnaces:** Lava-Infused Furnace (150% default speed), Iron (175%), Gold (200%), and Diamond (225%) furnaces. Each tier's speed is configurable from 100%–400%, fuel burn time adjusts so all tiers smelt the same items per fuel (toggleable), fuel is not wasted while idle, and a GUI info fly-out shows live speed, items left to burn, fuel remaining, progress, and status.
 - **JEI & Jade integration:** All four furnaces are JEI smelting catalysts; the progress arrow opens smelting recipes, the flame icon opens tier-specific fuel recipes with speed-adjusted burn times, the fly-out area is avoided by JEI, and Jade shows live furnace stats on look-at.
+- **Tiered Lava-Infused Crushers:** Base, Iron, Gold, and Diamond crushers with animated blender-style tops, sharing the furnace tier speed config and bonuses. Crushers accept only raw-ore crushing recipes and output 2x dust per raw ore.
+- **Automatic raw-ore dusts:** Detects raw ores from vanilla and other mods, reuses existing dust items when found (e.g. FTB Materials or other `*_dust`/`dust_*` items), or generates `lavainfused:<material>_dust` using one generic dust icon tinted per material and tagged under `c:dusts/<material>`. Every dust gets a dust-to-ingot smelting recipe if one does not already exist.
 - **Reusable texture generator:** `tools/lava_texture_generator.py` and `tools/verify_lava_textures.py` generate and validate the animated vein textures with block connectivity, item silhouette masking, composite furnace faces, and configurable presets. See [tools/README.md](tools/README.md).
 
 ## Compatibility
@@ -100,6 +102,7 @@ Full documentation is published at **<https://skylark193.github.io/lava-infused/
 
 - [Blocks & World Generation](docs/blocks-and-worldgen.md)
 - [Lava-Infused Furnaces](docs/furnaces.md)
+- [Crushers & Auto Dusts](docs/crushers-and-dusts.md)
 - [Development guide](docs/development.md)
 - [Contributing guide](docs/contributing.md)
 - [Changelog](CHANGELOG.md)
