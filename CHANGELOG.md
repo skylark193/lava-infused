@@ -8,6 +8,12 @@ Entries are generated automatically from [Conventional Commits](https://www.conv
 
 ## [Unreleased]
 
+## [0.7.0] - 2027-01-02
+
+### Added
+
+- add Lava-Infused Smooth Stone and Lava-Infusers (#11) ([885e2c6](https://github.com/skylark193/lava-infused/commit/885e2c63367976bf542d135716336f7138245f05))
+
 ### Added
 
 - Lava-Infused Smooth Stone block (smelted from Lava-Infused Stone) with animated lava-vein textures and creative tab entry.
