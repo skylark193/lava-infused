@@ -46,6 +46,48 @@ public final class ModBlocks {
                     .lightLevel(state -> 4)
                     .requiresCorrectToolForDrops());
 
+    public static final DeferredBlock<Block> LAVA_INFUSED_COAL_ORE = BLOCKS.registerSimpleBlock(
+            "lava_infused_coal_ore",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.COAL_ORE)
+                    .lightLevel(state -> 4)
+                    .requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> LAVA_INFUSED_REDSTONE_ORE = BLOCKS.registerSimpleBlock(
+            "lava_infused_redstone_ore",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.REDSTONE_ORE)
+                    .lightLevel(state -> 4)
+                    .requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> LAVA_INFUSED_LAPIS_ORE = BLOCKS.registerSimpleBlock(
+            "lava_infused_lapis_ore",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.LAPIS_ORE)
+                    .lightLevel(state -> 4)
+                    .requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> LAVA_INFUSED_DIAMOND_ORE = BLOCKS.registerSimpleBlock(
+            "lava_infused_diamond_ore",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.DIAMOND_ORE)
+                    .lightLevel(state -> 4)
+                    .requiresCorrectToolForDrops());
+
+    public static final DeferredBlock<Block> LAVA_INFUSED_COAL_BLOCK = BLOCKS.registerSimpleBlock(
+            "lava_infused_coal_block",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.COAL_BLOCK)
+                    .lightLevel(state -> 4)
+                    .requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> LAVA_INFUSED_REDSTONE_BLOCK = BLOCKS.registerSimpleBlock(
+            "lava_infused_redstone_block",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.REDSTONE_BLOCK)
+                    .lightLevel(state -> 4)
+                    .requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> LAVA_INFUSED_LAPIS_BLOCK = BLOCKS.registerSimpleBlock(
+            "lava_infused_lapis_block",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.LAPIS_BLOCK)
+                    .lightLevel(state -> 4)
+                    .requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> LAVA_INFUSED_DIAMOND_BLOCK = BLOCKS.registerSimpleBlock(
+            "lava_infused_diamond_block",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.DIAMOND_BLOCK)
+                    .lightLevel(state -> 4)
+                    .requiresCorrectToolForDrops());
+
     public static final DeferredBlock<Block> LAVA_INFUSED_FURNACE = registerFurnaceBlock(FurnaceTier.BASE);
     public static final DeferredBlock<Block> IRON_LAVA_INFUSED_FURNACE = registerFurnaceBlock(FurnaceTier.IRON);
     public static final DeferredBlock<Block> GOLD_LAVA_INFUSED_FURNACE = registerFurnaceBlock(FurnaceTier.GOLD);
@@ -55,6 +97,16 @@ public final class ModBlocks {
     public static final DeferredItem<BlockItem> LAVA_INFUSED_COBBLESTONE_ITEM = ITEMS.registerSimpleBlockItem(LAVA_INFUSED_COBBLESTONE);
     public static final DeferredItem<BlockItem> LAVA_INFUSED_DEEPSLATE_ITEM = ITEMS.registerSimpleBlockItem(LAVA_INFUSED_DEEPSLATE);
     public static final DeferredItem<BlockItem> LAVA_INFUSED_COBBLED_DEEPSLATE_ITEM = ITEMS.registerSimpleBlockItem(LAVA_INFUSED_COBBLED_DEEPSLATE);
+
+    public static final DeferredItem<BlockItem> LAVA_INFUSED_COAL_ORE_ITEM = ITEMS.registerSimpleBlockItem(LAVA_INFUSED_COAL_ORE);
+    public static final DeferredItem<BlockItem> LAVA_INFUSED_REDSTONE_ORE_ITEM = ITEMS.registerSimpleBlockItem(LAVA_INFUSED_REDSTONE_ORE);
+    public static final DeferredItem<BlockItem> LAVA_INFUSED_LAPIS_ORE_ITEM = ITEMS.registerSimpleBlockItem(LAVA_INFUSED_LAPIS_ORE);
+    public static final DeferredItem<BlockItem> LAVA_INFUSED_DIAMOND_ORE_ITEM = ITEMS.registerSimpleBlockItem(LAVA_INFUSED_DIAMOND_ORE);
+
+    public static final DeferredItem<BlockItem> LAVA_INFUSED_COAL_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(LAVA_INFUSED_COAL_BLOCK);
+    public static final DeferredItem<BlockItem> LAVA_INFUSED_REDSTONE_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(LAVA_INFUSED_REDSTONE_BLOCK);
+    public static final DeferredItem<BlockItem> LAVA_INFUSED_LAPIS_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(LAVA_INFUSED_LAPIS_BLOCK);
+    public static final DeferredItem<BlockItem> LAVA_INFUSED_DIAMOND_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(LAVA_INFUSED_DIAMOND_BLOCK);
 
     public static final DeferredItem<BlockItem> LAVA_INFUSED_FURNACE_ITEM = ITEMS.registerSimpleBlockItem(LAVA_INFUSED_FURNACE);
     public static final DeferredItem<BlockItem> IRON_LAVA_INFUSED_FURNACE_ITEM = ITEMS.registerSimpleBlockItem(IRON_LAVA_INFUSED_FURNACE);
@@ -116,6 +168,14 @@ public final class ModBlocks {
 
     public static List<DeferredBlock<Block>> furnaceBlocks() {
         return List.of(LAVA_INFUSED_FURNACE, IRON_LAVA_INFUSED_FURNACE, GOLD_LAVA_INFUSED_FURNACE, DIAMOND_LAVA_INFUSED_FURNACE);
+    }
+
+    public static List<DeferredBlock<Block>> lavaInfusedOres() {
+        return List.of(LAVA_INFUSED_COAL_ORE, LAVA_INFUSED_REDSTONE_ORE, LAVA_INFUSED_LAPIS_ORE, LAVA_INFUSED_DIAMOND_ORE);
+    }
+
+    public static List<DeferredBlock<Block>> lavaInfusedStorageBlocks() {
+        return List.of(LAVA_INFUSED_COAL_BLOCK, LAVA_INFUSED_REDSTONE_BLOCK, LAVA_INFUSED_LAPIS_BLOCK, LAVA_INFUSED_DIAMOND_BLOCK);
     }
 
     public static DeferredBlock<Block> crusherBlockFor(CrusherTier tier) {

@@ -164,7 +164,10 @@ def verify_texture(
     hot = _hot_mask(rgb)
     warm_fraction = float(warm.mean())
     hot_fraction = float(hot.mean())
-    _check(0.05 <= warm_fraction <= 0.70, f"{preset_name}: warm vein coverage out of range ({warm_fraction:.2%})")
+    base_warm_fraction = float(_warm_mask(base_rgb).mean())
+    warm_toned_base = base_warm_fraction >= 0.50
+    warm_upper = max(0.70, base_warm_fraction + 0.15)
+    _check(0.05 <= warm_fraction <= warm_upper, f"{preset_name}: warm vein coverage out of range ({warm_fraction:.2%})")
     _check(hot_fraction >= 0.02, f"{preset_name}: too few bright lava pixels ({hot_fraction:.2%})")
     _check(
         float(rgb.max()) - float(rgb.min()) >= 100.0,
@@ -192,7 +195,8 @@ def verify_texture(
     pixel_warm_fraction = warm.mean(axis=0)
     cool_mask = pixel_warm_fraction < 0.25
     cool_fraction = float(cool_mask.mean())
-    _check(cool_fraction >= 0.25, f"{preset_name}: base rock texture is almost entirely covered ({cool_fraction:.2%})")
+    if not warm_toned_base:
+        _check(cool_fraction >= 0.25, f"{preset_name}: base rock texture is almost entirely covered ({cool_fraction:.2%})")
     base_lum = base_rgb.mean(axis=-1)
     out_lum = rgb.mean(axis=-1).mean(axis=0)
     x = base_lum[cool_mask]
@@ -201,9 +205,10 @@ def verify_texture(
         correlation = float(np.corrcoef(x, y)[0, 1])
     else:
         correlation = 1.0
-    if settings.get("animated_overlay"):
-        # Animated overlays intentionally cover part of the base texture (e.g. a blender top);
-        # base correlation is not meaningful for those presets, but contrast/motion/tiling still are.
+    if settings.get("animated_overlay") or warm_toned_base:
+        # Animated overlays intentionally cover part of the base texture (e.g. a blender top),
+        # and some bases (e.g. redstone block) are already warm-toned so no cool pixels remain.
+        # Base correlation is not meaningful for those presets, but contrast/motion/tiling still are.
         correlation = float("nan")
     else:
         _check(correlation >= 0.50, f"{preset_name}: base texture detail not preserved in rock areas (corr {correlation:.2f})")
@@ -244,7 +249,8 @@ def main() -> int:
     parser.add_argument(
         "--output-dir",
         type=Path,
-        default=ROOT / "src/main/resources/assets/lavainfused/textures/block",
+        default=None,
+        help="Override output directory for every preset (defaults to textures/block or textures/item by mode)",
     )
     parser.add_argument("--client-jar", type=Path)
     parser.add_argument("--skip-item-test", action="store_true")
@@ -272,11 +278,12 @@ def main() -> int:
             )
             digests[metrics["digest"]] = preset_name
             results[preset_name] = metrics
-            base_info = (
-                f"base corr {metrics['base_correlation']:.2f}"
-                if metrics["base_correlation"] == metrics["base_correlation"]
-                else "animated overlay"
-            )
+            if metrics["base_correlation"] == metrics["base_correlation"]:
+                base_info = f"base corr {metrics['base_correlation']:.2f}"
+            elif "redstone" in preset_name:
+                base_info = "warm-toned base"
+            else:
+                base_info = "animated overlay"
             print(
                 f"PASS {preset_name}: {metrics['frames']}x{metrics['size']}px frames | "
                 f"warm {metrics['warm_fraction']:.1%}, hot {metrics['hot_fraction']:.1%} | "

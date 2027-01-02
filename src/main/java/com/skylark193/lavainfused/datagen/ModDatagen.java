@@ -21,6 +21,7 @@ public final class ModDatagen {
                 List.of(new LootTableProvider.SubProviderEntry(ModBlockLoot::new, LootContextParamSets.BLOCK)), lookup));
         event.createProvider(ModRecipeProvider.Runner::new);
         event.createProvider(ModBlockTagsProvider::new);
+        event.createProvider(ModDataMapProvider::new);
         event.createDatapackRegistryObjects(new RegistrySetBuilder()
                 .add(Registries.CONFIGURED_FEATURE, ModWorldgen::bootstrapConfigured)
                 .add(Registries.PLACED_FEATURE, ModWorldgen::bootstrapPlaced)

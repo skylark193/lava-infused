@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 1.0,
+  "ingredient": "lavainfused:lava_infused_diamond_ore",
+  "result": {
+    "id": "lavainfused:lava_infused_diamond"
+  }
+}

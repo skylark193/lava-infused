@@ -34,7 +34,7 @@ public class CrusherRecipe extends AbstractCookingRecipe {
             Recipe.CommonInfo.MAP_CODEC.forGetter(recipe -> recipe.commonInfo),
             Ingredient.CODEC.fieldOf("ingredient").forGetter(SingleItemRecipe::input),
             ItemStackTemplate.CODEC.fieldOf("result").forGetter(CrusherRecipe::resultStack),
-            Codec.INT.optionalFieldOf("cookingtime", DEFAULT_COOKING_TIME).forGetter(CrusherRecipe::cookingTime)
+            Codec.INT.fieldOf("cookingtime").orElse(DEFAULT_COOKING_TIME).forGetter(CrusherRecipe::cookingTime)
     ).apply(instance, CrusherRecipe::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, CrusherRecipe> STREAM_CODEC = StreamCodec.composite(

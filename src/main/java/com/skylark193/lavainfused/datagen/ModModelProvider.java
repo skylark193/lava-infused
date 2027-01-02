@@ -5,10 +5,12 @@ import java.util.stream.Stream;
 import com.skylark193.lavainfused.LavaInfused;
 import com.skylark193.lavainfused.dust.AutoDustItem;
 import com.skylark193.lavainfused.registry.ModBlocks;
+import com.skylark193.lavainfused.registry.ModItems;
 
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.ModelProvider;
+import net.minecraft.client.data.models.model.ModelTemplates;
 import net.minecraft.client.data.models.model.TexturedModel;
 import net.minecraft.core.Holder;
 import net.minecraft.data.PackOutput;
@@ -25,6 +27,20 @@ public class ModModelProvider extends ModelProvider {
         blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_COBBLESTONE.get());
         blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_DEEPSLATE.get());
         blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_COBBLED_DEEPSLATE.get());
+
+        blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_COAL_ORE.get());
+        blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_REDSTONE_ORE.get());
+        blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_LAPIS_ORE.get());
+        blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_DIAMOND_ORE.get());
+        blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_COAL_BLOCK.get());
+        blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_REDSTONE_BLOCK.get());
+        blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_LAPIS_BLOCK.get());
+        blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_DIAMOND_BLOCK.get());
+
+        itemModels.generateFlatItem(ModItems.LAVA_INFUSED_COAL.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ModItems.LAVA_INFUSED_REDSTONE.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ModItems.LAVA_INFUSED_LAPIS_LAZULI.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ModItems.LAVA_INFUSED_DIAMOND.get(), ModelTemplates.FLAT_ITEM);
 
         blockModels.createFurnace(ModBlocks.LAVA_INFUSED_FURNACE.get(), TexturedModel.ORIENTABLE_ONLY_TOP);
         blockModels.createFurnace(ModBlocks.IRON_LAVA_INFUSED_FURNACE.get(), TexturedModel.ORIENTABLE_ONLY_TOP);

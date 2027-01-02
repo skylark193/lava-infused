@@ -2,6 +2,7 @@ package com.skylark193.lavainfused.datagen;
 
 import com.skylark193.lavainfused.LavaInfused;
 import com.skylark193.lavainfused.registry.ModBlocks;
+import com.skylark193.lavainfused.registry.ModItems;
 
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
@@ -17,6 +18,20 @@ public class ModLanguageProvider extends LanguageProvider {
         addBlock(ModBlocks.LAVA_INFUSED_COBBLESTONE, "Lava-Infused Cobblestone");
         addBlock(ModBlocks.LAVA_INFUSED_DEEPSLATE, "Lava-Infused Deepslate");
         addBlock(ModBlocks.LAVA_INFUSED_COBBLED_DEEPSLATE, "Lava-Infused Cobbled Deepslate");
+        addBlock(ModBlocks.LAVA_INFUSED_COAL_ORE, "Lava-Infused Coal Ore");
+        addBlock(ModBlocks.LAVA_INFUSED_REDSTONE_ORE, "Lava-Infused Redstone Ore");
+        addBlock(ModBlocks.LAVA_INFUSED_LAPIS_ORE, "Lava-Infused Lapis Lazuli Ore");
+        addBlock(ModBlocks.LAVA_INFUSED_DIAMOND_ORE, "Lava-Infused Diamond Ore");
+        addBlock(ModBlocks.LAVA_INFUSED_COAL_BLOCK, "Lava-Infused Block of Coal");
+        addBlock(ModBlocks.LAVA_INFUSED_REDSTONE_BLOCK, "Lava-Infused Block of Redstone");
+        addBlock(ModBlocks.LAVA_INFUSED_LAPIS_BLOCK, "Lava-Infused Block of Lapis");
+        addBlock(ModBlocks.LAVA_INFUSED_DIAMOND_BLOCK, "Lava-Infused Block of Diamond");
+
+        addItem(ModItems.LAVA_INFUSED_COAL, "Lava-Infused Coal");
+        addItem(ModItems.LAVA_INFUSED_REDSTONE, "Lava-Infused Redstone");
+        addItem(ModItems.LAVA_INFUSED_LAPIS_LAZULI, "Lava-Infused Lapis Lazuli");
+        addItem(ModItems.LAVA_INFUSED_DIAMOND, "Lava-Infused Diamond");
+
         addBlock(ModBlocks.LAVA_INFUSED_FURNACE, "Lava-Infused Furnace");
         addBlock(ModBlocks.IRON_LAVA_INFUSED_FURNACE, "Iron Lava-Infused Furnace");
         addBlock(ModBlocks.GOLD_LAVA_INFUSED_FURNACE, "Gold Lava-Infused Furnace");

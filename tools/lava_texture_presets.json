@@ -1141,6 +1141,358 @@
       "base_luminance_influence": 0.1,
       "base_darken": 1.0,
       "opacity": 0.96
+    },
+    "lava_infused_coal_ore": {
+      "description": "Lava-Infused Coal Ore: glowing veins over coal ore.",
+      "source": "assets/minecraft/textures/block/coal_ore.png",
+      "output": "lava_infused_coal_ore",
+      "seed": 7101,
+      "cells": 4,
+      "width": 0.085,
+      "warp": 0.06,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.12,
+      "glow": 0.22,
+      "char": 0.42,
+      "base_darken": 0.99,
+      "base_luminance_influence": 0.16,
+      "opacity": 0.96
+    },
+    "lava_infused_redstone_ore": {
+      "description": "Lava-Infused Redstone Ore: bright veins over redstone ore.",
+      "source": "assets/minecraft/textures/block/redstone_ore.png",
+      "output": "lava_infused_redstone_ore",
+      "seed": 7102,
+      "cells": 4,
+      "width": 0.085,
+      "warp": 0.06,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.15,
+      "glow": 0.25,
+      "char": 0.4,
+      "base_darken": 0.99,
+      "base_luminance_influence": 0.16,
+      "opacity": 0.96
+    },
+    "lava_infused_lapis_ore": {
+      "description": "Lava-Infused Lapis Lazuli Ore: glowing veins over lapis lazuli ore.",
+      "source": "assets/minecraft/textures/block/lapis_ore.png",
+      "output": "lava_infused_lapis_ore",
+      "seed": 7103,
+      "cells": 4,
+      "width": 0.085,
+      "warp": 0.06,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.12,
+      "glow": 0.22,
+      "char": 0.42,
+      "base_darken": 0.99,
+      "base_luminance_influence": 0.16,
+      "opacity": 0.96
+    },
+    "lava_infused_diamond_ore": {
+      "description": "Lava-Infused Diamond Ore: glowing veins over diamond ore.",
+      "source": "assets/minecraft/textures/block/diamond_ore.png",
+      "output": "lava_infused_diamond_ore",
+      "seed": 7104,
+      "cells": 4,
+      "width": 0.088,
+      "warp": 0.06,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.14,
+      "glow": 0.25,
+      "char": 0.42,
+      "base_darken": 0.99,
+      "base_luminance_influence": 0.16,
+      "opacity": 0.96
+    },
+    "lava_infused_coal_block": {
+      "description": "Lava-Infused Block of Coal: bright veins over a dark coal block.",
+      "source": "assets/minecraft/textures/block/coal_block.png",
+      "output": "lava_infused_coal_block",
+      "seed": 7201,
+      "cells": 4,
+      "width": 0.09,
+      "warp": 0.06,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.16,
+      "glow": 0.3,
+      "char": 0.42,
+      "base_darken": 0.99,
+      "base_luminance_influence": 0.16,
+      "opacity": 0.96
+    },
+    "lava_infused_redstone_block": {
+      "description": "Lava-Infused Block of Redstone: hot yellow-white veins over a redstone block.",
+      "source": "assets/minecraft/textures/block/redstone_block.png",
+      "output": "lava_infused_redstone_block",
+      "seed": 7202,
+      "cells": 4,
+      "width": 0.09,
+      "warp": 0.06,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.38,
+      "glow": 0.38,
+      "char": 0.32,
+      "base_darken": 0.96,
+      "base_luminance_influence": 0.16,
+      "opacity": 0.96
+    },
+    "lava_infused_lapis_block": {
+      "description": "Lava-Infused Block of Lapis: glowing veins over a lapis block.",
+      "source": "assets/minecraft/textures/block/lapis_block.png",
+      "output": "lava_infused_lapis_block",
+      "seed": 7203,
+      "cells": 4,
+      "width": 0.09,
+      "warp": 0.06,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.17,
+      "glow": 0.3,
+      "char": 0.4,
+      "base_darken": 0.99,
+      "base_luminance_influence": 0.16,
+      "opacity": 0.96
+    },
+    "lava_infused_diamond_block": {
+      "description": "Lava-Infused Block of Diamond: glowing veins over a diamond block.",
+      "source": "assets/minecraft/textures/block/diamond_block.png",
+      "output": "lava_infused_diamond_block",
+      "seed": 7204,
+      "cells": 4,
+      "width": 0.09,
+      "warp": 0.06,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.2,
+      "glow": 0.34,
+      "char": 0.38,
+      "base_darken": 0.99,
+      "base_luminance_influence": 0.16,
+      "opacity": 0.96
+    },
+    "lava_infused_coal": {
+      "description": "Lava-Infused Coal: veins masked to the coal item silhouette.",
+      "source": "assets/minecraft/textures/item/coal.png",
+      "output": "lava_infused_coal",
+      "mode": "item",
+      "seed": 7301,
+      "cells": 3,
+      "width": 0.115,
+      "warp": 0.055,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.17,
+      "glow": 0.32,
+      "char": 0.34,
+      "base_darken": 0.99,
+      "base_luminance_influence": 0.14,
+      "opacity": 0.96
+    },
+    "lava_infused_redstone": {
+      "description": "Lava-Infused Redstone: veins masked to the redstone item silhouette.",
+      "source": "assets/minecraft/textures/item/redstone.png",
+      "output": "lava_infused_redstone",
+      "mode": "item",
+      "seed": 7302,
+      "cells": 3,
+      "width": 0.125,
+      "warp": 0.055,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.24,
+      "glow": 0.38,
+      "char": 0.3,
+      "base_darken": 0.99,
+      "base_luminance_influence": 0.14,
+      "opacity": 0.96
+    },
+    "lava_infused_lapis_lazuli": {
+      "description": "Lava-Infused Lapis Lazuli: veins masked to the lapis item silhouette.",
+      "source": "assets/minecraft/textures/item/lapis_lazuli.png",
+      "output": "lava_infused_lapis_lazuli",
+      "mode": "item",
+      "seed": 7303,
+      "cells": 3,
+      "width": 0.115,
+      "warp": 0.055,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.17,
+      "glow": 0.32,
+      "char": 0.34,
+      "base_darken": 0.99,
+      "base_luminance_influence": 0.14,
+      "opacity": 0.96
+    },
+    "lava_infused_diamond": {
+      "description": "Lava-Infused Diamond: veins masked to the diamond item silhouette.",
+      "source": "assets/minecraft/textures/item/diamond.png",
+      "output": "lava_infused_diamond",
+      "mode": "item",
+      "seed": 7304,
+      "cells": 3,
+      "width": 0.115,
+      "warp": 0.055,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.19,
+      "glow": 0.34,
+      "char": 0.34,
+      "base_darken": 0.99,
+      "base_luminance_influence": 0.14,
+      "opacity": 0.96
     }
   }
 }

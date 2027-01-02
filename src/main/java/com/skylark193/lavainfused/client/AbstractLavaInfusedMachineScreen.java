@@ -3,6 +3,7 @@ package com.skylark193.lavainfused.client;
 import java.util.List;
 
 import com.skylark193.lavainfused.furnace.LavaInfusedFurnaceMenu;
+import com.skylark193.lavainfused.machine.MachineSupport;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -11,6 +12,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractFurnaceScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.gui.screens.recipebook.SearchRecipeBookCategory;
 import net.minecraft.client.renderer.Rect2i;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -86,6 +88,22 @@ public abstract class AbstractLavaInfusedMachineScreen<T extends LavaInfusedFurn
         if (this.infoButton != null) {
             this.infoButton.setPosition(this.leftPos + this.imageWidth - 20, this.topPos + 4);
         }
+    }
+
+    @Override
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        super.extractBackground(graphics, mouseX, mouseY, a);
+        graphics.blit(
+                RenderPipelines.GUI_TEXTURED,
+                TEXTURE,
+                this.leftPos + MachineSupport.BONUS_SLOT_X - 1,
+                this.topPos + MachineSupport.BONUS_SLOT_Y - 1,
+                55.0F,
+                16.0F,
+                18,
+                18,
+                256,
+                256);
     }
 
     @Override

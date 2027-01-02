@@ -10,6 +10,8 @@ import com.skylark193.lavainfused.registry.ModAttachments;
 import com.skylark193.lavainfused.registry.ModBlockEntities;
 import com.skylark193.lavainfused.registry.ModBlocks;
 import com.skylark193.lavainfused.registry.ModCreativeTabs;
+import com.skylark193.lavainfused.registry.ModFeatures;
+import com.skylark193.lavainfused.registry.ModItems;
 import com.skylark193.lavainfused.registry.ModMenus;
 import com.skylark193.lavainfused.registry.ModRecipes;
 import com.skylark193.lavainfused.worldgen.RetroactiveGeneration;
@@ -36,6 +38,8 @@ public class LavaInfused {
     // FML will recognize some parameter types like IEventBus or ModContainer and pass them in automatically.
     public LavaInfused(IEventBus modEventBus, ModContainer modContainer) {
         ModBlocks.register(modEventBus);
+        ModItems.register(modEventBus);
+        ModFeatures.register(modEventBus);
         ModBlockEntities.register(modEventBus);
         ModMenus.register(modEventBus);
         ModRecipes.register(modEventBus);

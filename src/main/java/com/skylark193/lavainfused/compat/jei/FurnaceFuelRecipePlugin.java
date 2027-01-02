@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.List;
 
 import com.skylark193.lavainfused.furnace.FurnaceTier;
+import com.skylark193.lavainfused.machine.MachineSupport;
 
 import mezz.jei.api.ingredients.ITypedIngredient;
 import mezz.jei.api.runtime.IIngredientManager;
@@ -34,6 +35,9 @@ public class FurnaceFuelRecipePlugin implements ISimpleRecipeManagerPlugin<Furna
     private static int vanillaBurnTicks(ItemStack stack) {
         if (stack.isEmpty()) {
             return 0;
+        }
+        if (MachineSupport.isLavaInfusedCoal(stack)) {
+            return MachineSupport.LAVA_COAL_MACHINE_BURN_TICKS;
         }
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) {

@@ -1,0 +1,9 @@
+{
+  "type": "lavainfused:crushing",
+  "cookingtime": 200,
+  "ingredient": "lavainfused:lava_infused_lapis_ore",
+  "result": {
+    "count": 3,
+    "id": "lavainfused:lava_infused_lapis_lazuli"
+  }
+}
