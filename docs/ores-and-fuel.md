@@ -1,6 +1,6 @@
 # Lava-Infused Ores, Items, Blocks & Fuel
 
-Lava-Infused adds glowing variants of coal, redstone, lapis lazuli, and diamond ores, their items and storage blocks, worldgen vein replacement, condensing/crushing/smelting recipes, and Lava-Infused Coal fuel bonuses for the mod's machines.
+Lava-Infused adds glowing variants of coal, redstone, lapis lazuli, diamond, iron, and gold ores, their items and storage blocks, worldgen vein replacement, condensing/crushing/smelting recipes, Lava-Infused Coal fuel bonuses for the mod's machines, and full Lava-Infused tool sets (see [Tools](tools.md)).
 
 ## Ores, items, and storage blocks
 
@@ -10,20 +10,22 @@ Lava-Infused adds glowing variants of coal, redstone, lapis lazuli, and diamond 
 | Redstone | Lava-Infused Redstone Ore (`lavainfused:lava_infused_redstone_ore`) | Lava-Infused Redstone (`lavainfused:lava_infused_redstone`) | Lava-Infused Block of Redstone (`lavainfused:lava_infused_redstone_block`) |
 | Lapis Lazuli | Lava-Infused Lapis Lazuli Ore (`lavainfused:lava_infused_lapis_ore`) | Lava-Infused Lapis Lazuli (`lavainfused:lava_infused_lapis_lazuli`) | Lava-Infused Block of Lapis (`lavainfused:lava_infused_lapis_block`) |
 | Diamond | Lava-Infused Diamond Ore (`lavainfused:lava_infused_diamond_ore`) | Lava-Infused Diamond (`lavainfused:lava_infused_diamond`) | Lava-Infused Block of Diamond (`lavainfused:lava_infused_diamond_block`) |
+| Iron | Lava-Infused Iron Ore (`lavainfused:lava_infused_iron_ore`) | Lava-Infused Iron Ingot (`lavainfused:lava_infused_iron_ingot`) | Lava-Infused Block of Iron (`lavainfused:lava_infused_iron_block`) |
+| Gold | Lava-Infused Gold Ore (`lavainfused:lava_infused_gold_ore`) | Lava-Infused Gold Ingot (`lavainfused:lava_infused_gold_ingot`) | Lava-Infused Block of Gold (`lavainfused:lava_infused_gold_block`) |
 
-All twelve blocks/items are in the **Lava-Infused** creative tab. Ores and storage blocks copy their vanilla counterparts' hardness, blast resistance, sounds, and map colors, and emit light level 4 with animated lava-vein textures. Item textures are animated and keep veins strictly inside the vanilla item silhouette.
+All new blocks and items are in the **Lava-Infused** creative tab. Ores and storage blocks copy their vanilla counterparts' hardness, blast resistance, sounds, and map colors, and emit light level 4 with animated lava-vein textures. Item textures are animated and keep veins strictly inside the vanilla item silhouette.
 
 ### World generation
 
-Lava-Infused ores do **not** generate as standalone ore blobs. Instead, each vanilla coal, redstone, lapis lazuli, and diamond vein placement has a **25% chance** to generate as the corresponding Lava-Infused ore vein instead, using exactly the same vein sizes, discard-on-air-exposure values, counts, and height ranges as the vanilla placed features (covering both stone and deepslate ore layers). The other 75% of veins remain vanilla. This is implemented by wrapping vanilla ore placement with a Lava-Infused ore feature and replacing the vanilla placed features in Overworld biomes.
+Lava-Infused ores do **not** generate as standalone ore blobs. Instead, each vanilla coal, redstone, lapis lazuli, diamond, iron, and gold vein placement has a **25% chance** to generate as the corresponding Lava-Infused ore vein instead, using exactly the same vein sizes, discard-on-air-exposure values, counts, and height ranges as the vanilla placed features (covering both stone and deepslate ore layers and all vanilla iron/gold placement variants). The other 75% of veins remain vanilla. This is implemented by wrapping vanilla ore placement with a Lava-Infused ore feature and replacing the vanilla placed features in Overworld biomes.
 
 ### Mining, drops, and enchantments
 
 Pickaxe requirements match the vanilla counterparts:
 
 - **Wooden pickaxe or better:** coal ore, redstone block, coal block
-- **Stone pickaxe or better:** lapis lazuli ore, block of lapis
-- **Iron pickaxe or better:** redstone ore, diamond ore, block of diamond
+- **Stone pickaxe or better:** lapis lazuli ore, block of lapis, iron ore, block of iron
+- **Iron pickaxe or better:** redstone ore, diamond ore, block of diamond, gold ore, block of gold
 
 Ores drop their respective Lava-Infused item and support Silk Touch and Fortune with vanilla-equivalent behavior:
 
@@ -33,6 +35,8 @@ Ores drop their respective Lava-Infused item and support Silk Touch and Fortune 
 | Lava-Infused Redstone Ore | 4–5 Lava-Infused Redstone | Uniform bonus count (+1 max per level) |
 | Lava-Infused Lapis Lazuli Ore | 4–9 Lava-Infused Lapis Lazuli | Ore drops multiplier |
 | Lava-Infused Diamond Ore | 1 Lava-Infused Diamond | Ore drops (extra diamond per level) |
+| Lava-Infused Iron Ore | 1 Lava-Infused Iron Ingot | Ore drops (extra ingot per level) |
+| Lava-Infused Gold Ore | 1 Lava-Infused Gold Ingot | Ore drops (extra ingot per level) |
 
 Silk Touch always drops the ore block itself. Storage blocks drop themselves.
 
@@ -40,7 +44,7 @@ Silk Touch always drops the ore block itself. Storage blocks drop themselves.
 
 - **Condensing:** 3×3 recipe of each Lava-Infused item compresses into its corresponding storage block.
 - **Crushing (Lava-Infused Crusher):** each Lava-Infused ore crushes into **3×** its respective Lava-Infused item. Base crushing time is 200 ticks, scaled by the crusher tier speed and Lava-Infused Coal bonuses.
-- **Smelting:** each Lava-Infused ore smelts into **1×** its respective Lava-Infused item in 200 ticks, matching vanilla ore smelting experience (coal 0.1, redstone 0.7, lapis lazuli 0.2, diamond 1.0).
+- **Smelting:** each Lava-Infused ore smelts into **1×** its respective Lava-Infused item in 200 ticks, matching vanilla ore smelting experience (coal 0.1, redstone 0.7, lapis lazuli 0.2, iron 0.7, gold 1.0, diamond 1.0).
 
 ## Lava-Infused Coal fuel
 
@@ -62,6 +66,6 @@ Every Lava-Infused Furnace and Lava-Infused Crusher has two output slots next to
 
 ## Notes on cross-mod compatibility
 
-- The four Lava-Infused ores are added to the vanilla `minecraft:coal_ores`, `redstone_ores`, `lapis_ores`, and `diamond_ores` block tags in addition to the correct pickaxe mining tags.
-- Smelting recipes for all four ores are available in vanilla furnaces and Lava-Infused Furnaces (and any other machine that accepts `minecraft:smelting` recipes).
+- The Lava-Infused ores are added to the vanilla `minecraft:coal_ores`, `redstone_ores`, `lapis_ores`, `diamond_ores`, `iron_ores`, and `gold_ores` block and item tags in addition to the correct pickaxe mining tags.
+- Smelting recipes for all six ores are available in vanilla furnaces and Lava-Infused Furnaces (and any other machine that accepts `minecraft:smelting` recipes).
 - Lava-Infused Coal works as fuel anywhere NeoForge fuel values are used, including vanilla furnaces and other mods that read `FuelValues`.

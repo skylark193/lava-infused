@@ -11,8 +11,10 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class ModCreativeTabs {
@@ -36,14 +38,23 @@ public final class ModCreativeTabs {
                 output.accept(ModBlocks.LAVA_INFUSED_REDSTONE_ORE_ITEM.get());
                 output.accept(ModBlocks.LAVA_INFUSED_LAPIS_ORE_ITEM.get());
                 output.accept(ModBlocks.LAVA_INFUSED_DIAMOND_ORE_ITEM.get());
+                output.accept(ModBlocks.LAVA_INFUSED_IRON_ORE_ITEM.get());
+                output.accept(ModBlocks.LAVA_INFUSED_GOLD_ORE_ITEM.get());
                 output.accept(ModBlocks.LAVA_INFUSED_COAL_BLOCK_ITEM.get());
                 output.accept(ModBlocks.LAVA_INFUSED_REDSTONE_BLOCK_ITEM.get());
                 output.accept(ModBlocks.LAVA_INFUSED_LAPIS_BLOCK_ITEM.get());
                 output.accept(ModBlocks.LAVA_INFUSED_DIAMOND_BLOCK_ITEM.get());
+                output.accept(ModBlocks.LAVA_INFUSED_IRON_BLOCK_ITEM.get());
+                output.accept(ModBlocks.LAVA_INFUSED_GOLD_BLOCK_ITEM.get());
                 output.accept(ModItems.LAVA_INFUSED_COAL.get());
                 output.accept(ModItems.LAVA_INFUSED_REDSTONE.get());
                 output.accept(ModItems.LAVA_INFUSED_LAPIS_LAZULI.get());
                 output.accept(ModItems.LAVA_INFUSED_DIAMOND.get());
+                output.accept(ModItems.LAVA_INFUSED_IRON_INGOT.get());
+                output.accept(ModItems.LAVA_INFUSED_GOLD_INGOT.get());
+                for (DeferredItem<? extends Item> tool : ModItems.lavaInfusedTools()) {
+                    output.accept(tool.get());
+                }
                 for (ItemStack dust : DynamicDusts.generatedDustStacks()) {
                     output.accept(dust);
                 }

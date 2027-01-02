@@ -1493,6 +1493,782 @@
       "base_darken": 0.99,
       "base_luminance_influence": 0.14,
       "opacity": 0.96
+    },
+    "lava_infused_iron_ore": {
+      "description": "Lava-Infused Iron Ore: glowing veins over iron ore.",
+      "source": "assets/minecraft/textures/block/iron_ore.png",
+      "output": "lava_infused_iron_ore",
+      "seed": 7105,
+      "cells": 4,
+      "width": 0.085,
+      "warp": 0.06,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.13,
+      "glow": 0.24,
+      "char": 0.42,
+      "base_darken": 0.99,
+      "base_luminance_influence": 0.16,
+      "opacity": 0.96
+    },
+    "lava_infused_gold_ore": {
+      "description": "Lava-Infused Gold Ore: glowing veins over gold ore.",
+      "source": "assets/minecraft/textures/block/gold_ore.png",
+      "output": "lava_infused_gold_ore",
+      "seed": 7106,
+      "cells": 4,
+      "width": 0.085,
+      "warp": 0.06,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.16,
+      "glow": 0.28,
+      "char": 0.4,
+      "base_darken": 0.99,
+      "base_luminance_influence": 0.16,
+      "opacity": 0.96
+    },
+    "lava_infused_iron_block": {
+      "description": "Lava-Infused Block of Iron: bright veins over an iron block.",
+      "source": "assets/minecraft/textures/block/iron_block.png",
+      "output": "lava_infused_iron_block",
+      "seed": 7205,
+      "cells": 4,
+      "width": 0.09,
+      "warp": 0.06,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.18,
+      "glow": 0.32,
+      "char": 0.38,
+      "base_darken": 0.99,
+      "base_luminance_influence": 0.16,
+      "opacity": 0.96
+    },
+    "lava_infused_gold_block": {
+      "description": "Lava-Infused Block of Gold: glowing veins over a gold block.",
+      "source": "assets/minecraft/textures/block/gold_block.png",
+      "output": "lava_infused_gold_block",
+      "seed": 7206,
+      "cells": 4,
+      "width": 0.09,
+      "warp": 0.06,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.24,
+      "glow": 0.36,
+      "char": 0.42,
+      "base_darken": 0.97,
+      "base_luminance_influence": 0.16,
+      "opacity": 0.96
+    },
+    "lava_infused_iron_ingot": {
+      "description": "Lava-Infused Iron Ingot: veins masked to the iron ingot silhouette.",
+      "source": "assets/minecraft/textures/item/iron_ingot.png",
+      "output": "lava_infused_iron_ingot",
+      "mode": "item",
+      "seed": 7305,
+      "cells": 3,
+      "width": 0.12,
+      "warp": 0.055,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.18,
+      "glow": 0.34,
+      "char": 0.34,
+      "base_darken": 0.99,
+      "base_luminance_influence": 0.14,
+      "opacity": 0.96
+    },
+    "lava_infused_gold_ingot": {
+      "description": "Lava-Infused Gold Ingot: veins masked to the gold ingot silhouette.",
+      "source": "assets/minecraft/textures/item/gold_ingot.png",
+      "output": "lava_infused_gold_ingot",
+      "mode": "item",
+      "seed": 7306,
+      "cells": 3,
+      "width": 0.12,
+      "warp": 0.055,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.2,
+      "glow": 0.36,
+      "char": 0.32,
+      "base_darken": 0.99,
+      "base_luminance_influence": 0.14,
+      "opacity": 0.96
+    },
+    "lava_infused_stone_pickaxe": {
+      "description": "Lava-Infused Stone Pickaxe: veins masked to the tool item silhouette.",
+      "source": "assets/minecraft/textures/item/stone_pickaxe.png",
+      "output": "lava_infused_stone_pickaxe",
+      "mode": "item",
+      "seed": 8400,
+      "cells": 2,
+      "width": 0.26,
+      "warp": 0.12,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          -2
+        ]
+      ],
+      "heat_bias": 0.32,
+      "glow": 0.5,
+      "char": 0.26,
+      "base_darken": 0.98,
+      "base_luminance_influence": 0.12,
+      "opacity": 0.97
+    },
+    "lava_infused_stone_shovel": {
+      "description": "Lava-Infused Stone Shovel: veins masked to the tool item silhouette.",
+      "source": "assets/minecraft/textures/item/stone_shovel.png",
+      "output": "lava_infused_stone_shovel",
+      "mode": "item",
+      "seed": 8410,
+      "cells": 2,
+      "width": 0.26,
+      "warp": 0.12,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          -2
+        ]
+      ],
+      "heat_bias": 0.32,
+      "glow": 0.5,
+      "char": 0.26,
+      "base_darken": 0.98,
+      "base_luminance_influence": 0.12,
+      "opacity": 0.97
+    },
+    "lava_infused_stone_axe": {
+      "description": "Lava-Infused Stone Axe: veins masked to the tool item silhouette.",
+      "source": "assets/minecraft/textures/item/stone_axe.png",
+      "output": "lava_infused_stone_axe",
+      "mode": "item",
+      "seed": 8420,
+      "cells": 2,
+      "width": 0.26,
+      "warp": 0.12,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          -2
+        ]
+      ],
+      "heat_bias": 0.32,
+      "glow": 0.5,
+      "char": 0.26,
+      "base_darken": 0.98,
+      "base_luminance_influence": 0.12,
+      "opacity": 0.97
+    },
+    "lava_infused_stone_sword": {
+      "description": "Lava-Infused Stone Sword: veins masked to the tool item silhouette.",
+      "source": "assets/minecraft/textures/item/stone_sword.png",
+      "output": "lava_infused_stone_sword",
+      "mode": "item",
+      "seed": 8430,
+      "cells": 2,
+      "width": 0.26,
+      "warp": 0.12,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          -2
+        ]
+      ],
+      "heat_bias": 0.32,
+      "glow": 0.5,
+      "char": 0.26,
+      "base_darken": 0.98,
+      "base_luminance_influence": 0.12,
+      "opacity": 0.97
+    },
+    "lava_infused_stone_hoe": {
+      "description": "Lava-Infused Stone Hoe: veins masked to the tool item silhouette.",
+      "source": "assets/minecraft/textures/item/stone_hoe.png",
+      "output": "lava_infused_stone_hoe",
+      "mode": "item",
+      "seed": 8440,
+      "cells": 2,
+      "width": 0.26,
+      "warp": 0.12,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          -2
+        ]
+      ],
+      "heat_bias": 0.32,
+      "glow": 0.5,
+      "char": 0.26,
+      "base_darken": 0.98,
+      "base_luminance_influence": 0.12,
+      "opacity": 0.97
+    },
+    "lava_infused_iron_pickaxe": {
+      "description": "Lava-Infused Iron Pickaxe: veins masked to the tool item silhouette.",
+      "source": "assets/minecraft/textures/item/iron_pickaxe.png",
+      "output": "lava_infused_iron_pickaxe",
+      "mode": "item",
+      "seed": 8500,
+      "cells": 2,
+      "width": 0.26,
+      "warp": 0.12,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          -2
+        ]
+      ],
+      "heat_bias": 0.32,
+      "glow": 0.5,
+      "char": 0.26,
+      "base_darken": 0.98,
+      "base_luminance_influence": 0.12,
+      "opacity": 0.97
+    },
+    "lava_infused_iron_shovel": {
+      "description": "Lava-Infused Iron Shovel: veins masked to the tool item silhouette.",
+      "source": "assets/minecraft/textures/item/iron_shovel.png",
+      "output": "lava_infused_iron_shovel",
+      "mode": "item",
+      "seed": 8510,
+      "cells": 2,
+      "width": 0.26,
+      "warp": 0.12,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          -2
+        ]
+      ],
+      "heat_bias": 0.32,
+      "glow": 0.5,
+      "char": 0.26,
+      "base_darken": 0.98,
+      "base_luminance_influence": 0.12,
+      "opacity": 0.97
+    },
+    "lava_infused_iron_axe": {
+      "description": "Lava-Infused Iron Axe: veins masked to the tool item silhouette.",
+      "source": "assets/minecraft/textures/item/iron_axe.png",
+      "output": "lava_infused_iron_axe",
+      "mode": "item",
+      "seed": 8520,
+      "cells": 2,
+      "width": 0.26,
+      "warp": 0.12,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          -2
+        ]
+      ],
+      "heat_bias": 0.32,
+      "glow": 0.5,
+      "char": 0.26,
+      "base_darken": 0.98,
+      "base_luminance_influence": 0.12,
+      "opacity": 0.97
+    },
+    "lava_infused_iron_sword": {
+      "description": "Lava-Infused Iron Sword: veins masked to the tool item silhouette.",
+      "source": "assets/minecraft/textures/item/iron_sword.png",
+      "output": "lava_infused_iron_sword",
+      "mode": "item",
+      "seed": 8530,
+      "cells": 2,
+      "width": 0.26,
+      "warp": 0.12,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          -2
+        ]
+      ],
+      "heat_bias": 0.32,
+      "glow": 0.5,
+      "char": 0.26,
+      "base_darken": 0.98,
+      "base_luminance_influence": 0.12,
+      "opacity": 0.97
+    },
+    "lava_infused_iron_hoe": {
+      "description": "Lava-Infused Iron Hoe: veins masked to the tool item silhouette.",
+      "source": "assets/minecraft/textures/item/iron_hoe.png",
+      "output": "lava_infused_iron_hoe",
+      "mode": "item",
+      "seed": 8540,
+      "cells": 2,
+      "width": 0.26,
+      "warp": 0.12,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          -2
+        ]
+      ],
+      "heat_bias": 0.32,
+      "glow": 0.5,
+      "char": 0.26,
+      "base_darken": 0.98,
+      "base_luminance_influence": 0.12,
+      "opacity": 0.97
+    },
+    "lava_infused_gold_pickaxe": {
+      "description": "Lava-Infused Gold Pickaxe: veins masked to the tool item silhouette.",
+      "source": "assets/minecraft/textures/item/golden_pickaxe.png",
+      "output": "lava_infused_gold_pickaxe",
+      "mode": "item",
+      "seed": 8600,
+      "cells": 2,
+      "width": 0.26,
+      "warp": 0.12,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          -2
+        ]
+      ],
+      "heat_bias": 0.32,
+      "glow": 0.5,
+      "char": 0.26,
+      "base_darken": 0.98,
+      "base_luminance_influence": 0.12,
+      "opacity": 0.97
+    },
+    "lava_infused_gold_shovel": {
+      "description": "Lava-Infused Gold Shovel: veins masked to the tool item silhouette.",
+      "source": "assets/minecraft/textures/item/golden_shovel.png",
+      "output": "lava_infused_gold_shovel",
+      "mode": "item",
+      "seed": 8610,
+      "cells": 2,
+      "width": 0.26,
+      "warp": 0.12,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          -2
+        ]
+      ],
+      "heat_bias": 0.32,
+      "glow": 0.5,
+      "char": 0.26,
+      "base_darken": 0.98,
+      "base_luminance_influence": 0.12,
+      "opacity": 0.97
+    },
+    "lava_infused_gold_axe": {
+      "description": "Lava-Infused Gold Axe: veins masked to the tool item silhouette.",
+      "source": "assets/minecraft/textures/item/golden_axe.png",
+      "output": "lava_infused_gold_axe",
+      "mode": "item",
+      "seed": 8620,
+      "cells": 2,
+      "width": 0.26,
+      "warp": 0.12,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          -2
+        ]
+      ],
+      "heat_bias": 0.32,
+      "glow": 0.5,
+      "char": 0.26,
+      "base_darken": 0.98,
+      "base_luminance_influence": 0.12,
+      "opacity": 0.97
+    },
+    "lava_infused_gold_sword": {
+      "description": "Lava-Infused Gold Sword: veins masked to the tool item silhouette.",
+      "source": "assets/minecraft/textures/item/golden_sword.png",
+      "output": "lava_infused_gold_sword",
+      "mode": "item",
+      "seed": 8630,
+      "cells": 2,
+      "width": 0.26,
+      "warp": 0.12,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          -2
+        ]
+      ],
+      "heat_bias": 0.32,
+      "glow": 0.5,
+      "char": 0.26,
+      "base_darken": 0.98,
+      "base_luminance_influence": 0.12,
+      "opacity": 0.97
+    },
+    "lava_infused_gold_hoe": {
+      "description": "Lava-Infused Gold Hoe: veins masked to the tool item silhouette.",
+      "source": "assets/minecraft/textures/item/golden_hoe.png",
+      "output": "lava_infused_gold_hoe",
+      "mode": "item",
+      "seed": 8640,
+      "cells": 2,
+      "width": 0.26,
+      "warp": 0.12,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          -2
+        ]
+      ],
+      "heat_bias": 0.32,
+      "glow": 0.5,
+      "char": 0.26,
+      "base_darken": 0.98,
+      "base_luminance_influence": 0.12,
+      "opacity": 0.97
+    },
+    "lava_infused_diamond_pickaxe": {
+      "description": "Lava-Infused Diamond Pickaxe: veins masked to the tool item silhouette.",
+      "source": "assets/minecraft/textures/item/diamond_pickaxe.png",
+      "output": "lava_infused_diamond_pickaxe",
+      "mode": "item",
+      "seed": 8700,
+      "cells": 2,
+      "width": 0.26,
+      "warp": 0.12,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          -2
+        ]
+      ],
+      "heat_bias": 0.32,
+      "glow": 0.5,
+      "char": 0.26,
+      "base_darken": 0.98,
+      "base_luminance_influence": 0.12,
+      "opacity": 0.97
+    },
+    "lava_infused_diamond_shovel": {
+      "description": "Lava-Infused Diamond Shovel: veins masked to the tool item silhouette.",
+      "source": "assets/minecraft/textures/item/diamond_shovel.png",
+      "output": "lava_infused_diamond_shovel",
+      "mode": "item",
+      "seed": 8710,
+      "cells": 2,
+      "width": 0.26,
+      "warp": 0.12,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          -2
+        ]
+      ],
+      "heat_bias": 0.32,
+      "glow": 0.5,
+      "char": 0.26,
+      "base_darken": 0.98,
+      "base_luminance_influence": 0.12,
+      "opacity": 0.97
+    },
+    "lava_infused_diamond_axe": {
+      "description": "Lava-Infused Diamond Axe: veins masked to the tool item silhouette.",
+      "source": "assets/minecraft/textures/item/diamond_axe.png",
+      "output": "lava_infused_diamond_axe",
+      "mode": "item",
+      "seed": 8720,
+      "cells": 2,
+      "width": 0.26,
+      "warp": 0.12,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          -2
+        ]
+      ],
+      "heat_bias": 0.32,
+      "glow": 0.5,
+      "char": 0.26,
+      "base_darken": 0.98,
+      "base_luminance_influence": 0.12,
+      "opacity": 0.97
+    },
+    "lava_infused_diamond_sword": {
+      "description": "Lava-Infused Diamond Sword: veins masked to the tool item silhouette.",
+      "source": "assets/minecraft/textures/item/diamond_sword.png",
+      "output": "lava_infused_diamond_sword",
+      "mode": "item",
+      "seed": 8730,
+      "cells": 2,
+      "width": 0.26,
+      "warp": 0.12,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          -2
+        ]
+      ],
+      "heat_bias": 0.32,
+      "glow": 0.5,
+      "char": 0.26,
+      "base_darken": 0.98,
+      "base_luminance_influence": 0.12,
+      "opacity": 0.97
+    },
+    "lava_infused_diamond_hoe": {
+      "description": "Lava-Infused Diamond Hoe: veins masked to the tool item silhouette.",
+      "source": "assets/minecraft/textures/item/diamond_hoe.png",
+      "output": "lava_infused_diamond_hoe",
+      "mode": "item",
+      "seed": 8740,
+      "cells": 2,
+      "width": 0.26,
+      "warp": 0.12,
+      "stretch": [
+        1.0,
+        1.0
+      ],
+      "flow": [
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          -2
+        ]
+      ],
+      "heat_bias": 0.32,
+      "glow": 0.5,
+      "char": 0.26,
+      "base_darken": 0.98,
+      "base_luminance_influence": 0.12,
+      "opacity": 0.97
     }
   }
 }

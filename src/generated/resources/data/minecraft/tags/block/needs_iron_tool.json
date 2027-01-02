@@ -2,6 +2,8 @@
   "values": [
     "lavainfused:lava_infused_redstone_ore",
     "lavainfused:lava_infused_diamond_ore",
-    "lavainfused:lava_infused_diamond_block"
+    "lavainfused:lava_infused_diamond_block",
+    "lavainfused:lava_infused_gold_ore",
+    "lavainfused:lava_infused_gold_block"
   ]
 }

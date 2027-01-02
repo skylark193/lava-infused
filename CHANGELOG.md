@@ -8,6 +8,11 @@ Entries are generated automatically from [Conventional Commits](https://www.conv
 
 ## [Unreleased]
 
+### Added
+
+- Lava-Infused Iron and Gold ores, ingots, and storage blocks with animated textures, vanilla-matching pickaxe tiers, Silk Touch/Fortune loot, 25% vanilla-vein-replacement worldgen, condensing/crushing/smelting recipes, and creative tab entries.
+- Full Lava-Infused tool sets (pickaxe, shovel, axe, sword, hoe) for Stone, Iron, Gold, and Diamond tiers: vanilla crafting patterns using Lava-Infused materials, same mining tiers and attack stats as vanilla counterparts, +50% durability, +25% mining speed, gold-level enchantability (22), animated item textures, and vanilla tool/item tags for enchanting.
+
 ## [0.5.0] - 2027-01-02
 
 ### Added

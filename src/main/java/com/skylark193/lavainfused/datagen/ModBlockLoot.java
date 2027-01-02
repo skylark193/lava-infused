@@ -31,10 +31,14 @@ public class ModBlockLoot extends BlockLootSubProvider {
             ModBlocks.LAVA_INFUSED_REDSTONE_ORE.get(),
             ModBlocks.LAVA_INFUSED_LAPIS_ORE.get(),
             ModBlocks.LAVA_INFUSED_DIAMOND_ORE.get(),
+            ModBlocks.LAVA_INFUSED_IRON_ORE.get(),
+            ModBlocks.LAVA_INFUSED_GOLD_ORE.get(),
             ModBlocks.LAVA_INFUSED_COAL_BLOCK.get(),
             ModBlocks.LAVA_INFUSED_REDSTONE_BLOCK.get(),
             ModBlocks.LAVA_INFUSED_LAPIS_BLOCK.get(),
             ModBlocks.LAVA_INFUSED_DIAMOND_BLOCK.get(),
+            ModBlocks.LAVA_INFUSED_IRON_BLOCK.get(),
+            ModBlocks.LAVA_INFUSED_GOLD_BLOCK.get(),
             ModBlocks.LAVA_INFUSED_FURNACE.get(),
             ModBlocks.IRON_LAVA_INFUSED_FURNACE.get(),
             ModBlocks.GOLD_LAVA_INFUSED_FURNACE.get(),
@@ -69,11 +73,15 @@ public class ModBlockLoot extends BlockLootSubProvider {
         this.add(redstoneOre, this::createLavaRedstoneOreDrops);
         this.add(lapisOre, this::createLavaLapisOreDrops);
         this.add(diamondOre, block -> this.createOreDrop(block, ModItems.LAVA_INFUSED_DIAMOND.get()));
+        this.add(ModBlocks.LAVA_INFUSED_IRON_ORE.get(), block -> this.createOreDrop(block, ModItems.LAVA_INFUSED_IRON_INGOT.get()));
+        this.add(ModBlocks.LAVA_INFUSED_GOLD_ORE.get(), block -> this.createOreDrop(block, ModItems.LAVA_INFUSED_GOLD_INGOT.get()));
 
         this.dropSelf(ModBlocks.LAVA_INFUSED_COAL_BLOCK.get());
         this.dropSelf(ModBlocks.LAVA_INFUSED_REDSTONE_BLOCK.get());
         this.dropSelf(ModBlocks.LAVA_INFUSED_LAPIS_BLOCK.get());
         this.dropSelf(ModBlocks.LAVA_INFUSED_DIAMOND_BLOCK.get());
+        this.dropSelf(ModBlocks.LAVA_INFUSED_IRON_BLOCK.get());
+        this.dropSelf(ModBlocks.LAVA_INFUSED_GOLD_BLOCK.get());
 
         Block furnace = ModBlocks.LAVA_INFUSED_FURNACE.get();
         Block ironFurnace = ModBlocks.IRON_LAVA_INFUSED_FURNACE.get();

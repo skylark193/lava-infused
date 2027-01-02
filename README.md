@@ -23,7 +23,8 @@ Lava-Infused is a NeoForge mod for Minecraft **26.1.2** that adds glowing, anima
 - **JEI & Jade integration:** All four furnaces are JEI smelting catalysts; the progress arrow opens smelting recipes, the flame icon opens tier-specific fuel recipes with speed-adjusted burn times, the fly-out area is avoided by JEI, and Jade shows live furnace stats on look-at.
 - **Tiered Lava-Infused Crushers:** Base, Iron, Gold, and Diamond crushers with animated blender-style tops, sharing the furnace tier speed config and bonuses. Crushers accept only raw-ore crushing recipes and output 2x dust per raw ore.
 - **Automatic raw-ore dusts:** Detects raw ores from vanilla and other mods, reuses existing dust items when found (e.g. FTB Materials or other `*_dust`/`dust_*` items), or generates `lavainfused:<material>_dust` using one generic dust icon tinted per material and tagged under `c:dusts/<material>`. Every dust gets a dust-to-ingot smelting recipe if one does not already exist.
-- **Lava-Infused ores, items & blocks:** Glowing versions of coal, redstone, lapis lazuli, and diamond ores and storage blocks plus their items. Each corresponding vanilla ore vein has a 25% chance to generate as a Lava-Infused vein instead. Ores support Silk Touch and Fortune, crush into 3x items in the Crusher, smelt into 1x items, and condense into storage blocks.
+- **Lava-Infused ores, items & blocks:** Glowing versions of coal, redstone, lapis lazuli, diamond, iron, and gold ores and storage blocks plus their items/ingots. Each corresponding vanilla ore vein has a 25% chance to generate as a Lava-Infused vein instead. Ores support Silk Touch and Fortune, crush into 3x items in the Crusher, smelt into 1x items, and condense into storage blocks.
+- **Lava-Infused tool sets:** Full pickaxe, shovel, axe, sword, and hoe sets for Stone, Iron, Gold, and Diamond tiers, crafted with Lava-Infused materials. Each tool matches its vanilla counterpart's mining tier and attack stats with +50% durability, +25% mining speed, and gold-level enchantability (22).
 - **Lava-Infused Coal fuel & bonus output slot:** Burns for 12 items in standard furnaces and 16 items in Lava-Infused Furnaces/Crushers, grants +25% speed while burning in mod machines, and gives a 10% double-output chance. Mod machines now include a second bonus output slot to hold bonus outputs without overflow; processing waits until both output slots have room.
 - **Reusable texture generator:** `tools/lava_texture_generator.py` and `tools/verify_lava_textures.py` generate and validate the animated vein textures with block connectivity, item silhouette masking, composite furnace faces, and configurable presets. See [tools/README.md](tools/README.md).
 
@@ -106,6 +107,7 @@ Full documentation is published at **<https://skylark193.github.io/lava-infused/
 - [Lava-Infused Furnaces](docs/furnaces.md)
 - [Crushers & Auto Dusts](docs/crushers-and-dusts.md)
 - [Ores, Items, Blocks & Fuel](docs/ores-and-fuel.md)
+- [Tools](docs/tools.md)
 - [Development guide](docs/development.md)
 - [Contributing guide](docs/contributing.md)
 - [Changelog](CHANGELOG.md)

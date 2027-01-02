@@ -54,6 +54,11 @@ Requirements: Python 3.10+, Pillow and NumPy (`pip install -r requirements-textu
   `lava_infused_{coal,redstone,lapis,diamond}_block` produce animated textures
   for the Lava-Infused ores, items, and storage blocks. Item presets run in
   `item` mode so veins stay strictly inside the vanilla item silhouette.
+- **Iron/gold ore, ingot, block, and tool presets:** `lava_infused_{iron,gold}_{ore,block}`,
+  `lava_infused_{iron,gold}_ingot`, and `lava_infused_{stone,iron,gold,diamond}_{pickaxe,shovel,axe,sword,hoe}`
+  produce animated textures for the additional ores/storage blocks, ingots, and the 20 Lava-Infused tools.
+  Tool and ingot presets run in `item` mode so veins stay strictly inside each vanilla item silhouette.
+  Gold-tier tool presets read vanilla `golden_*` item textures.
 - **Generic dust icon:** `generate_generic_dust_icon.py` creates the reusable
   grayscale dust pile texture at
   `src/main/resources/assets/lavainfused/textures/item/generic_dust.png`; the

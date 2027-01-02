@@ -15,6 +15,7 @@ import net.minecraft.client.data.models.model.TexturedModel;
 import net.minecraft.core.Holder;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.item.Item;
+import net.neoforged.neoforge.registries.DeferredItem;
 
 public class ModModelProvider extends ModelProvider {
     public ModModelProvider(PackOutput output) {
@@ -32,15 +33,25 @@ public class ModModelProvider extends ModelProvider {
         blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_REDSTONE_ORE.get());
         blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_LAPIS_ORE.get());
         blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_DIAMOND_ORE.get());
+        blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_IRON_ORE.get());
+        blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_GOLD_ORE.get());
         blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_COAL_BLOCK.get());
         blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_REDSTONE_BLOCK.get());
         blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_LAPIS_BLOCK.get());
         blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_DIAMOND_BLOCK.get());
+        blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_IRON_BLOCK.get());
+        blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_GOLD_BLOCK.get());
 
         itemModels.generateFlatItem(ModItems.LAVA_INFUSED_COAL.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.LAVA_INFUSED_REDSTONE.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.LAVA_INFUSED_LAPIS_LAZULI.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.LAVA_INFUSED_DIAMOND.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ModItems.LAVA_INFUSED_IRON_INGOT.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ModItems.LAVA_INFUSED_GOLD_INGOT.get(), ModelTemplates.FLAT_ITEM);
+
+        for (DeferredItem<? extends Item> tool : ModItems.lavaInfusedTools()) {
+            itemModels.generateFlatItem(tool.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
+        }
 
         blockModels.createFurnace(ModBlocks.LAVA_INFUSED_FURNACE.get(), TexturedModel.ORIENTABLE_ONLY_TOP);
         blockModels.createFurnace(ModBlocks.IRON_LAVA_INFUSED_FURNACE.get(), TexturedModel.ORIENTABLE_ONLY_TOP);

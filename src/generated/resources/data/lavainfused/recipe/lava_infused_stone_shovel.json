@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "#": "minecraft:stick",
+    "X": [
+      "lavainfused:lava_infused_stone",
+      "lavainfused:lava_infused_cobblestone",
+      "lavainfused:lava_infused_deepslate",
+      "lavainfused:lava_infused_cobbled_deepslate"
+    ]
+  },
+  "pattern": [
+    "X",
+    "#",
+    "#"
+  ],
+  "result": {
+    "id": "lavainfused:lava_infused_stone_shovel"
+  }
+}
