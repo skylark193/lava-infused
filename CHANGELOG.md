@@ -8,6 +8,12 @@ Entries are generated automatically from [Conventional Commits](https://www.conv
 
 ## [Unreleased]
 
+## [0.4.0] - 2027-01-02
+
+### Added
+
+- add tiered crushers and automatic raw-ore dust system (#8) ([e450790](https://github.com/skylark193/lava-infused/commit/e450790db2a7216401a82b126931ac5527ecd5b4))
+
 ### Added
 
 - Automatic raw-ore dust system that scans vanilla and modded raw ores at startup, reuses existing cross-mod dust items when found, or generates `lavainfused:<material>_dust` items with a shared generic dust icon tinted per material, standard `c:dusts/<material>` tags, runtime item model definitions, and runtime-injected crushing and dust-to-ingot smelting recipes.
