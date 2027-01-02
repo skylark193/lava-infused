@@ -54,6 +54,16 @@ Requirements: Python 3.10+, Pillow and NumPy (`pip install -r requirements-textu
   `lava_infused_{coal,redstone,lapis,diamond}_block` produce animated textures
   for the Lava-Infused ores, items, and storage blocks. Item presets run in
   `item` mode so veins stay strictly inside the vanilla item silhouette.
+- **Base tinting:** Presets can apply an optional `base_tint` object
+  (`{"color": "#RRGGBB", "strength": 0.0-1.0, "gain": 1.0}`) after base layers
+  and before lava veins. It colorizes the base while preserving its luminance
+  shading, producing tier-tinted machine textures (iron, gold, and diamond
+  infusers) from the same smooth-stone + furnace-front base.
+- **Smooth stone and infuser presets:** `lava_infused_smooth_stone` produces the
+  seamless smooth-stone block; `lava_infuser_{front,front_on,side,top}` plus
+  `iron_`, `gold_`, and `diamond_` variants produce the four Lava-Infuser tiers
+  using smooth stone + furnace front/side/top luminance layers, with base tints
+  for the three upgrade tiers.
 - **Iron/gold ore, ingot, block, and tool presets:** `lava_infused_{iron,gold}_{ore,block}`,
   `lava_infused_{iron,gold}_ingot`, and `lava_infused_{stone,iron,gold,diamond}_{pickaxe,shovel,axe,sword,hoe}`
   produce animated textures for the additional ores/storage blocks, ingots, and the 20 Lava-Infused tools.

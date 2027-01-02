@@ -1,0 +1,8 @@
+{
+  "type": "lavainfused:infusing",
+  "cookingtime": 800,
+  "ingredient": "minecraft:stone",
+  "result": {
+    "id": "lavainfused:lava_infused_stone"
+  }
+}

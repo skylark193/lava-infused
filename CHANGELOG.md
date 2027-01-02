@@ -8,6 +8,12 @@ Entries are generated automatically from [Conventional Commits](https://www.conv
 
 ## [Unreleased]
 
+### Added
+
+- Lava-Infused Smooth Stone block (smelted from Lava-Infused Stone) with animated lava-vein textures and creative tab entry.
+- Four Lava-Infuser machine tiers (Base 100%, Iron 125%, Gold 150%, Diamond 175%) with smooth-stone + furnace-front textures and iron/gold/diamond tints, crafted from Lava-Infused Smooth Stone, Redstone, and tier storage blocks.
+- Dedicated `lavainfused:infusing` recipe type and recipes converting vanilla items/blocks into Lava-Infused variants (800 ticks per recipe; 2 items per coal vs 8 in a standard furnace at base speed), with furnace-style fuel handling, Lava-Infused Coal burn/speed/double-output bonuses, and bonus output slot.
+
 ## [0.6.0] - 2027-01-02
 
 ### Added

@@ -1,0 +1,8 @@
+{
+  "type": "lavainfused:infusing",
+  "cookingtime": 800,
+  "ingredient": "minecraft:smooth_stone",
+  "result": {
+    "id": "lavainfused:lava_infused_smooth_stone"
+  }
+}

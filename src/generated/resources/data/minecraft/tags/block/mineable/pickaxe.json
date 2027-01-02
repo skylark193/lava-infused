@@ -23,6 +23,11 @@
     "lavainfused:lava_infused_crusher",
     "lavainfused:iron_lava_infused_crusher",
     "lavainfused:gold_lava_infused_crusher",
-    "lavainfused:diamond_lava_infused_crusher"
+    "lavainfused:diamond_lava_infused_crusher",
+    "lavainfused:lava_infused_smooth_stone",
+    "lavainfused:lava_infuser",
+    "lavainfused:iron_lava_infuser",
+    "lavainfused:gold_lava_infuser",
+    "lavainfused:diamond_lava_infuser"
   ]
 }

@@ -67,6 +67,11 @@ public class ModLanguageProvider extends LanguageProvider {
         addBlock(ModBlocks.IRON_LAVA_INFUSED_CRUSHER, "Iron Lava-Infused Crusher");
         addBlock(ModBlocks.GOLD_LAVA_INFUSED_CRUSHER, "Gold Lava-Infused Crusher");
         addBlock(ModBlocks.DIAMOND_LAVA_INFUSED_CRUSHER, "Diamond Lava-Infused Crusher");
+        addBlock(ModBlocks.LAVA_INFUSED_SMOOTH_STONE, "Lava-Infused Smooth Stone");
+        addBlock(ModBlocks.LAVA_INFUSER, "Lava-Infuser");
+        addBlock(ModBlocks.IRON_LAVA_INFUSER, "Iron Lava-Infuser");
+        addBlock(ModBlocks.GOLD_LAVA_INFUSER, "Gold Lava-Infuser");
+        addBlock(ModBlocks.DIAMOND_LAVA_INFUSER, "Diamond Lava-Infuser");
 
         add("itemGroup.lavainfused", "Lava-Infused");
 
@@ -138,5 +143,9 @@ public class ModLanguageProvider extends LanguageProvider {
         add("gui.lavainfused.crusher.info_title", "Crusher Info");
         add("gui.lavainfused.crusher.state.active", "Status: Crushing");
         add("gui.lavainfused.crusher.state.idle", "Status: Idle");
+        add("gui.lavainfused.infuser.info_title", "Infuser Info");
+        add("gui.lavainfused.infuser.info", "Infuser Info");
+        add("gui.lavainfused.infuser.state.active", "Status: Infusing");
+        add("gui.lavainfused.infuser.state.idle", "Status: Idle");
     }
 }

@@ -2,6 +2,7 @@ package com.skylark193.lavainfused;
 
 import com.skylark193.lavainfused.client.LavaInfusedCrusherScreen;
 import com.skylark193.lavainfused.client.LavaInfusedFurnaceScreen;
+import com.skylark193.lavainfused.client.LavaInfusedInfuserScreen;
 import com.skylark193.lavainfused.datagen.ModDatagen;
 import com.skylark193.lavainfused.registry.ModMenus;
 
@@ -21,6 +22,7 @@ public class LavaInfusedClient {
         modEventBus.addListener(RegisterMenuScreensEvent.class, event -> {
             event.register(ModMenus.LAVA_INFUSED_FURNACE_MENU.get(), LavaInfusedFurnaceScreen::new);
             event.register(ModMenus.LAVA_INFUSED_CRUSHER_MENU.get(), LavaInfusedCrusherScreen::new);
+            event.register(ModMenus.LAVA_INFUSER_MENU.get(), LavaInfusedInfuserScreen::new);
         });
     }
 }

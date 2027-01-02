@@ -1,0 +1,8 @@
+{
+  "type": "lavainfused:infusing",
+  "cookingtime": 800,
+  "ingredient": "minecraft:diamond_block",
+  "result": {
+    "id": "lavainfused:lava_infused_diamond_block"
+  }
+}

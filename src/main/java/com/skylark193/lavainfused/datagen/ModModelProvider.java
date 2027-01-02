@@ -28,6 +28,7 @@ public class ModModelProvider extends ModelProvider {
         blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_COBBLESTONE.get());
         blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_DEEPSLATE.get());
         blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_COBBLED_DEEPSLATE.get());
+        blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_SMOOTH_STONE.get());
 
         blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_COAL_ORE.get());
         blockModels.createTrivialCube(ModBlocks.LAVA_INFUSED_REDSTONE_ORE.get());
@@ -62,6 +63,11 @@ public class ModModelProvider extends ModelProvider {
         blockModels.createTrivialBlock(ModBlocks.IRON_LAVA_INFUSED_CRUSHER.get(), TexturedModel.CUBE_TOP_BOTTOM);
         blockModels.createTrivialBlock(ModBlocks.GOLD_LAVA_INFUSED_CRUSHER.get(), TexturedModel.CUBE_TOP_BOTTOM);
         blockModels.createTrivialBlock(ModBlocks.DIAMOND_LAVA_INFUSED_CRUSHER.get(), TexturedModel.CUBE_TOP_BOTTOM);
+
+        blockModels.createFurnace(ModBlocks.LAVA_INFUSER.get(), TexturedModel.ORIENTABLE_ONLY_TOP);
+        blockModels.createFurnace(ModBlocks.IRON_LAVA_INFUSER.get(), TexturedModel.ORIENTABLE_ONLY_TOP);
+        blockModels.createFurnace(ModBlocks.GOLD_LAVA_INFUSER.get(), TexturedModel.ORIENTABLE_ONLY_TOP);
+        blockModels.createFurnace(ModBlocks.DIAMOND_LAVA_INFUSER.get(), TexturedModel.ORIENTABLE_ONLY_TOP);
     }
 
     @Override

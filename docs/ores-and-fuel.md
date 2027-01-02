@@ -1,6 +1,6 @@
 # Lava-Infused Ores, Items, Blocks & Fuel
 
-Lava-Infused adds glowing variants of coal, redstone, lapis lazuli, diamond, iron, and gold ores, their items and storage blocks, worldgen vein replacement, condensing/crushing/smelting recipes, Lava-Infused Coal fuel bonuses for the mod's machines, and full Lava-Infused tool sets (see [Tools](tools.md)).
+Lava-Infused adds glowing variants of coal, redstone, lapis lazuli, diamond, iron, and gold ores, their items and storage blocks, worldgen vein replacement, condensing/crushing/smelting recipes, Lava-Infused Coal fuel bonuses for the mod's machines, full Lava-Infused tool sets (see [Tools](tools.md)), and Lava-Infused Smooth Stone plus Lava-Infuser machines (see [Lava-Infused Smooth Stone & Lava-Infusers](infuser.md)).
 
 ## Ores, items, and storage blocks
 

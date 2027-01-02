@@ -46,7 +46,12 @@ public class ModBlockLoot extends BlockLootSubProvider {
             ModBlocks.LAVA_INFUSED_CRUSHER.get(),
             ModBlocks.IRON_LAVA_INFUSED_CRUSHER.get(),
             ModBlocks.GOLD_LAVA_INFUSED_CRUSHER.get(),
-            ModBlocks.DIAMOND_LAVA_INFUSED_CRUSHER.get());
+            ModBlocks.DIAMOND_LAVA_INFUSED_CRUSHER.get(),
+            ModBlocks.LAVA_INFUSED_SMOOTH_STONE.get(),
+            ModBlocks.LAVA_INFUSER.get(),
+            ModBlocks.IRON_LAVA_INFUSER.get(),
+            ModBlocks.GOLD_LAVA_INFUSER.get(),
+            ModBlocks.DIAMOND_LAVA_INFUSER.get());
 
     public ModBlockLoot(HolderLookup.Provider registries) {
         super(Set.of(), FeatureFlags.REGISTRY.allFlags(), registries);
@@ -102,6 +107,12 @@ public class ModBlockLoot extends BlockLootSubProvider {
         this.add(ironCrusher, this::createNameableBlockEntityTable);
         this.add(goldCrusher, this::createNameableBlockEntityTable);
         this.add(diamondCrusher, this::createNameableBlockEntityTable);
+
+        this.dropSelf(ModBlocks.LAVA_INFUSED_SMOOTH_STONE.get());
+        this.add(ModBlocks.LAVA_INFUSER.get(), this::createNameableBlockEntityTable);
+        this.add(ModBlocks.IRON_LAVA_INFUSER.get(), this::createNameableBlockEntityTable);
+        this.add(ModBlocks.GOLD_LAVA_INFUSER.get(), this::createNameableBlockEntityTable);
+        this.add(ModBlocks.DIAMOND_LAVA_INFUSER.get(), this::createNameableBlockEntityTable);
     }
 
     private LootTable.Builder createLavaRedstoneOreDrops(Block block) {

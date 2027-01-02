@@ -6,6 +6,7 @@ import com.skylark193.lavainfused.LavaInfused;
 import com.skylark193.lavainfused.crusher.CrusherTier;
 import com.skylark193.lavainfused.dust.DynamicDusts;
 import com.skylark193.lavainfused.furnace.FurnaceTier;
+import com.skylark193.lavainfused.infuser.InfuserTier;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -28,11 +29,15 @@ public final class ModCreativeTabs {
                 output.accept(ModBlocks.LAVA_INFUSED_COBBLESTONE_ITEM.get());
                 output.accept(ModBlocks.LAVA_INFUSED_DEEPSLATE_ITEM.get());
                 output.accept(ModBlocks.LAVA_INFUSED_COBBLED_DEEPSLATE_ITEM.get());
+                output.accept(ModBlocks.LAVA_INFUSED_SMOOTH_STONE_ITEM.get());
                 for (FurnaceTier tier : FurnaceTier.values()) {
                     output.accept(ModBlocks.furnaceItemFor(tier).get());
                 }
                 for (CrusherTier tier : CrusherTier.values()) {
                     output.accept(ModBlocks.crusherItemFor(tier).get());
+                }
+                for (InfuserTier tier : InfuserTier.values()) {
+                    output.accept(ModBlocks.infuserItemFor(tier).get());
                 }
                 output.accept(ModBlocks.LAVA_INFUSED_COAL_ORE_ITEM.get());
                 output.accept(ModBlocks.LAVA_INFUSED_REDSTONE_ORE_ITEM.get());
