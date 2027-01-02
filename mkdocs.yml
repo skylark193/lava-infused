@@ -40,6 +40,7 @@ theme:
 nav:
   - Home: index.md
   - Installation: installation.md
+  - Blocks & Worldgen: blocks-and-worldgen.md
   - Development: development.md
   - Contributing: contributing.md
   - Automation: automation.md

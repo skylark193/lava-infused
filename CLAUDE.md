@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**Lava-Infused** is a NeoForge mod for Minecraft **26.1.2**, currently at a clean initial template stage with no gameplay content yet.
+**Lava-Infused** is a NeoForge mod for Minecraft **26.1.2** that adds four glowing stone-family blocks with animated, tileable lava-vein textures, smelting recipes, Overworld ore generation, and optional one-time retroactive generation for existing chunks.
 
 | Property | Value |
 |----------|-------|
@@ -30,39 +30,60 @@ Always use the Gradle wrapper from the repository root.
 |------|---------|
 | Full build + JAR | `./gradlew build --no-daemon` |
 | Compile only | `./gradlew compileJava --no-daemon` |
-| Data generation | `./gradlew runData` |
+| Data generation | `./gradlew runData --no-daemon` |
 | Headless game tests | `./gradlew runGameTestServer` |
+| Regenerate lava textures | `python3 tools/lava_texture_generator.py --all` |
+| Verify lava textures | `python3 tools/verify_lava_textures.py` |
 | Docs build (strict) | `mkdocs build --strict --site-dir _site` |
 | Docs preview | `mkdocs serve` (requires `pip install -r requirements-docs.txt`) |
 | Local release dry-run | `python3 .github/scripts/prepare_release.py` (in a clean tree; it edits files) |
 
 Output JAR: `build/libs/lavainfused-<version>.jar`.
 
-**Do NOT run the Minecraft client** (`./gradlew runClient`) for testing or verification unless explicitly requested. Use headless builds and checks only (`build`, `compileJava`, `runGameTestServer`, `runData`, docs build). Automated checks and CI are headless.
+**Do NOT run the Minecraft client** (`./gradlew runClient`) for testing or verification unless explicitly requested. Use headless builds and checks only (`build`, `compileJava`, `runGameTestServer`, `runData`, docs build, texture verifier). Automated checks and CI are headless.
 
 ## Repository Layout
 
-- `src/main/java/com/skylark193/lavainfused/LavaInfused.java` — minimal `@Mod` entry point (`MODID`, `LOGGER`, two-parameter constructor `(IEventBus, ModContainer)`). Add `DeferredRegister` fields and event listeners here as features arrive.
-- `src/main/resources/` — `assets/lavainfused/lang/en_us.json` (currently empty), `lavainfused.mixins.json` (empty mixin config, paired with the `[[mixins]]` block in the mods TOML).
-- `src/main/templates/META-INF/neoforge.mods.toml` — mod metadata template; `${...}` placeholders are expanded by the `generateModMetadata` Gradle task from `gradle.properties`.
-- `src/generated/resources/` — DataGen output (included in resources and committed).
+- `src/main/java/com/skylark193/lavainfused/LavaInfused.java` — `@Mod` entry point; registers blocks, creative tab, attachments, common config, and the game-bus `ChunkEvent.Load` listener.
+- `src/main/java/com/skylark193/lavainfused/LavaInfusedClient.java` — client-only `@Mod(dist = Dist.CLIENT)` entry point; registers the config screen factory and DataGen listener.
+- `src/main/java/com/skylark193/lavainfused/Config.java` — `ModConfigSpec` common config: `retroactiveGeneration` (master), `retroactiveStoneGeneration`, `retroactiveDeepslateGeneration`, all default `false`.
+- `src/main/java/com/skylark193/lavainfused/registry/` — `ModBlocks` (4 blocks + BlockItems, light level 4, `requiresCorrectToolForDrops`), `ModCreativeTabs` (Lava-Infused tab), `ModAttachments` (`retro_state` chunk attachment with `RetroState(stoneDone, deepslateDone)` codec).
+- `src/main/java/com/skylark193/lavainfused/worldgen/RetroactiveGeneration.java` — `ChunkEvent.Load` handler for one-time existing-chunk vein generation; new chunks are marked done (worldgen already handles them).
+- `src/main/java/com/skylark193/lavainfused/datagen/` — NeoForge 26.1.2 DataGen providers: `ModDatagen`, `ModModelProvider`, `ModLanguageProvider`, `ModBlockLoot`, `ModRecipeProvider`, `ModBlockTagsProvider`, `ModWorldgen`.
+- `src/main/resources/` — animated block textures (`assets/lavainfused/textures/block/lava_infused_*.png` + `.png.mcmeta`), `lavainfused.mixins.json`. Generated lang lives in `src/generated/resources`, not `src/main/resources`.
+- `src/main/templates/META-INF/neoforge.mods.toml` — mod metadata template; `${...}` placeholders are expanded by `generateModMetadata` from `gradle.properties`.
+- `src/generated/resources/` — committed DataGen output (blockstates, models, item definitions, recipes, loot tables, tags, lang, worldgen configured/placed features and biome modifier).
+- `tools/` — reusable animated lava-vein texture generator (`lava_texture_generator.py`), presets (`lava_texture_presets.json`), verifier (`verify_lava_textures.py`), README. Dependencies in `requirements-textures.txt`.
 - `gradle.properties` — Minecraft/NeoForge/mod versions and metadata (`mod_id`, `mod_name`, `mod_license`, `mod_version`, `mod_group_id`, `mod_authors`, `mod_repo_url`).
 - `build.gradle` — NeoForge ModDevGradle setup (runs: client, server, gameTestServer, data; Java 25 toolchain).
 - `docs/` + `mkdocs.yml` + `requirements-docs.txt` — MkDocs Material documentation site with light/dark mode, deployed to GitHub Pages.
 - `.github/workflows/ci.yml` — CI build, PR validation/auto-merge, and automated release job.
 - `.github/workflows/docs.yml` — docs build (PRs) and GitHub Pages deployment (main).
-- `.github/scripts/prepare_release.py` — semantic version computation from Conventional Commits; updates `gradle.properties` and `CHANGELOG.md`.
-- `.github/scripts/publish_release.sh` — racesafe publish loop: refreshes `origin/main`, builds the JAR, pushes the version commit and tag atomically, creates the GitHub Release, and dispatches docs deployment.
+- `.github/scripts/prepare_release.py` / `publish_release.sh` — semantic versioning/changelog and race-safe release publishing.
 - `README.md`, `CHANGELOG.md`, `LICENSE`, `AI_DISCLOSURE.md`, `TEMPLATE_LICENSE.txt`.
+
+## Gameplay Architecture
+
+- Blocks: `lava_infused_stone`, `lava_infused_cobblestone`, `lava_infused_deepslate`, `lava_infused_cobbled_deepslate`. All are plain `Block`s copying vanilla properties via `BlockBehaviour.Properties.ofFullCopy(...)` with `.lightLevel(state -> 4)`.
+- Mining: all four are in `minecraft:mineable/pickaxe` and `minecraft:needs_stone_tool`; wooden pickaxes cannot harvest. Loot: stone/deepslate use Silk Touch dispatch (self with Silk Touch, cobbled variant otherwise); cobbled variants drop self.
+- Recipes: smelting `lava_infused_cobblestone` -> `lava_infused_stone` and `lava_infused_cobbled_deepslate` -> `lava_infused_deepslate` (200 ticks, 0.1 xp).
+- Worldgen: Overworld biome modifier (`neoforge:add_features`, `#minecraft:is_overworld`, `underground_ores`) adds `lava_infused_stone_upper` (rarity 6, y 64..128), `lava_infused_stone_lower` (count 2, y 0..60), and `lava_infused_deepslate` (count 2, bottom..0). Configured ore features use size 64 and exact `BlockMatchTest` targets: stone replaces only `minecraft:stone`; deepslate replaces only `minecraft:deepslate`.
+- Retroactive generation: `ChunkEvent.Load`; new chunks are marked `RetroState.DONE` (worldgen already ran). Existing chunks run once per type only when `retroactiveGeneration` AND the matching specific toggle are true; flags persist in the `neoforge:attachments` chunk data. Generation uses deterministic per-chunk random-walk vein blobs (2 veins x 64 target blocks max, 7-block brush) and `chunk.setBlockState(pos, state, Block.UPDATE_SKIP_ALL_SIDEEFFECTS)`.
+- Textures: 16x16 frames, 12 frames stacked vertically (16x192) with `.png.mcmeta` `{animation:{frametime:10, interpolate:true}}`. Toroidal Voronoi + periodic flow waves give seamless block connectivity; item mode preserves alpha and masks veins to the item silhouette. Presets live in `tools/lava_texture_presets.json`. Verify with `python3 tools/verify_lava_textures.py`.
 
 ## NeoForge 26.1.2 Notes
 
-- `ResourceLocation` no longer exists in 26.1.2; use `net.minecraft.resources.Identifier` (e.g., `Identifier.parse(...)`, `Identifier.fromNamespaceAndPath(...)`).
-- Use `DeferredRegister` (`net.neoforged.neoforge.registries`) registered on the mod event bus.
-- Prefer `DataComponentType` over raw NBT for item data (1.20.5+).
-- Prefer DataGen providers over hand-written JSON; output goes to `src/generated/resources`.
-- Keep client-only code in client-only classes (`@Mod(value = MODID, dist = Dist.CLIENT)` or `@EventBusSubscriber(value = Dist.CLIENT)`). Avoid `@OnlyIn` (NeoForge logs an error-level warning when it is used on 26.1.2).
-- Mixin compatibility level is `JAVA_25`; the empty config is valid and the `mixin` package can be created when the first mixin is added.
+- `ResourceLocation` is `net.minecraft.resources.Identifier`; `getMinBuildHeight/getMaxBuildHeight` -> `getMinY/getMaxY`; `ChunkPos.toLong()` -> `ChunkPos.pack()`.
+- `BlockBehaviour.Properties.ofFullCopy(Block)` copies hardness, resistance, sound, map color, and `requiresCorrectToolForDrops`; `.lightLevel(ToIntFunction<BlockState>)` sets emission. `requiresCorrectToolForDrops()` alone does not set a minimum tier tag — add `minecraft:needs_stone_tool` explicitly.
+- NeoForge 26.1.2 has **no** `BlockStateProvider`/`ItemModelProvider` and no `GatherDataEvent.includeClient/includeServer/getExistingFileHelper`. Use vanilla `net.minecraft.client.data.models.ModelProvider` (constructor `(PackOutput, modId)`) with `BlockModelGenerators.createTrivialCube(block)`; item definitions for BlockItems auto-generate under `assets/<ns>/items/`.
+- Listen to `GatherDataEvent.Client` (the project's `data` run uses `clientData()`); register providers via `event.createProvider(...)` and worldgen via `event.createDatapackRegistryObjects(RegistrySetBuilder)`.
+- Data pack directories are singular: `recipe/`, `loot_table/`, `tags/block/`. NeoForge biome modifiers generate to `data/<ns>/neoforge/biome_modifier/`.
+- `OreConfiguration` targets use `RuleTest` (`BlockMatchTest` / `TagMatchTest`), not `BlockPredicate`.
+- Chunk data attachments: register `AttachmentType` on `NeoForgeRegistries.ATTACHMENT_TYPES`; there is no `AttachmentRegistry`. Use `AttachmentType.builder(...).serialize(MapCodec, shouldSerialize).build()` and `chunk.getExistingDataOrNull/setData`.
+- `ChunkEvent.Load.isNewChunk()` distinguishes newly generated vs disk-loaded chunks. The event fires before `ChunkStatus.FULL`; mutate the chunk directly with `LevelChunk.setBlockState(..., Block.UPDATE_SKIP_ALL_SIDEEFFECTS)` (updates heightmaps/queues light checks). New chunks must be marked done or a later reload would treat them as pre-existing.
+- Config screen keys: `lavainfused.configuration.title`, `lavainfused.configuration.section.lavainfused.common.toml(.title)`, and `lavainfused.configuration.<optionKey>(.tooltip)`; comments provide tooltip fallback. Block-item translations use `block.lavainfused.<path>` (do not add both block and item translation for the same key).
+- Keep client-only code in client-only classes (`@Mod(value = MODID, dist = Dist.CLIENT)` or `@EventBusSubscriber(value = Dist.CLIENT)`). Avoid `@OnlyIn`.
+- Mixin compatibility level is `JAVA_25`; the empty config is valid.
 - `minecraft_version`, `neo_version`, and `mod_*` values in `gradle.properties` feed the expanded `neoforge.mods.toml`; keep `mod_id` and `LavaInfused.MODID` identical (`lavainfused`).
 - Available tooling: MCP servers `neoforge-devdoc`, `minecraft-dev`, `mcmodding`, and custom agents `neoforge-architect` (API verification), `neoforge-builder` (compile loops), and `datagen-specialist` (DataGen).
 
@@ -94,7 +115,7 @@ Output JAR: `build/libs/lavainfused-<version>.jar`.
 ## Documentation and Disclosure Requirements
 
 - Update `docs/` for any user-facing change (installation, features, behavior, development steps). Preview with `mkdocs serve` and verify with `mkdocs build --strict`; never commit docs with strict warnings.
-- Update `README.md` when public-facing setup/status changes.
+- Update `README.md` and `CHANGELOG.md` (`## [Unreleased]` section) for feature changes.
 - Keep `AI_DISCLOSURE.md` accurate if AI involvement changes; AI-assisted commits should carry the co-author trailer.
 - License is MIT (`LICENSE`); keep `mod_license=MIT` in `gradle.properties` and `TEMPLATE_LICENSE.txt` for NeoForged MDK attribution.
-- Never launch the Minecraft client for verification; rely on headless Gradle builds, `compileJava`, `runGameTestServer`, and docs builds.
+- Never launch the Minecraft client for verification; rely on headless Gradle builds, `compileJava`, `runData`, `runGameTestServer`, texture verification, and docs builds.

@@ -8,6 +8,15 @@ Entries are generated automatically from [Conventional Commits](https://www.conv
 
 ## [Unreleased]
 
+### Added
+
+- Lava-Infused Stone, Lava-Infused Cobblestone, Lava-Infused Deepslate, and Lava-Infused Cobbled Deepslate blocks with animated lava-vein textures, light level 4, stone-pickaxe mining requirements, correct Silk Touch/normal loot drops, and a dedicated creative tab.
+- Smelting recipes turning Lava-Infused Cobblestone into Lava-Infused Stone and Lava-Infused Cobbled Deepslate into Lava-Infused Deepslate.
+- Overworld world generation for Lava-Infused Stone (replacing stone) and Lava-Infused Deepslate (replacing deepslate) during chunk generation.
+- Configurable one-time retroactive generation for existing chunks with disabled-by-default master (`retroactiveGeneration`) and per-type (`retroactiveStoneGeneration`, `retroactiveDeepslateGeneration`) config toggles.
+- Reusable animated lava-vein texture generator and verification tooling in `tools/` with tileable block connectivity, item silhouette masking, and configurable presets.
+- DataGen providers for blockstates, models, item models, recipes, loot tables, tags, lang, and world generation data.
+
 ## [0.1.0] - 2027-01-01
 
 ### Added
