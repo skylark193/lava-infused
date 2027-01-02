@@ -1,6 +1,7 @@
 package com.skylark193.lavainfused.registry;
 
 import com.skylark193.lavainfused.LavaInfused;
+import com.skylark193.lavainfused.crusher.LavaInfusedCrusherBlockEntity;
 import com.skylark193.lavainfused.furnace.LavaInfusedFurnaceBlockEntity;
 
 import net.minecraft.core.registries.Registries;
@@ -20,6 +21,15 @@ public final class ModBlockEntities {
                     ModBlocks.IRON_LAVA_INFUSED_FURNACE.get(),
                     ModBlocks.GOLD_LAVA_INFUSED_FURNACE.get(),
                     ModBlocks.DIAMOND_LAVA_INFUSED_FURNACE.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LavaInfusedCrusherBlockEntity>> LAVA_INFUSED_CRUSHER = BLOCK_ENTITY_TYPES.register(
+            "lava_infused_crusher",
+            () -> new BlockEntityType<>(
+                    LavaInfusedCrusherBlockEntity::new,
+                    ModBlocks.LAVA_INFUSED_CRUSHER.get(),
+                    ModBlocks.IRON_LAVA_INFUSED_CRUSHER.get(),
+                    ModBlocks.GOLD_LAVA_INFUSED_CRUSHER.get(),
+                    ModBlocks.DIAMOND_LAVA_INFUSED_CRUSHER.get()));
 
     private ModBlockEntities() {
     }

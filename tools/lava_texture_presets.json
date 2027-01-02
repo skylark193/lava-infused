@@ -745,6 +745,402 @@
       "base_luminance_influence": 0.1,
       "base_darken": 1.0,
       "opacity": 0.96
+    },
+    "lava_infused_crusher_top": {
+      "description": "Lava-Infused Crusher top animated lava-vein texture with animated blender blades.",
+      "source": "assets/minecraft/textures/block/stone.png",
+      "output": "lava_infused_crusher_top",
+      "seed": 6101,
+      "cells": 4,
+      "width": 0.048,
+      "warp": 0.06,
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.1,
+      "glow": 0.1,
+      "char": 0.2,
+      "base_luminance_influence": 0.1,
+      "base_darken": 1.0,
+      "opacity": 0.96,
+      "animated_overlay": {
+        "type": "blender",
+        "blades": 3,
+        "turns_per_loop": 2,
+        "sweep": 0.9,
+        "metal_color": [
+          104,
+          112,
+          122
+        ],
+        "highlight_color": [
+          220,
+          230,
+          240
+        ],
+        "cavity_color": [
+          20,
+          23,
+          28
+        ],
+        "rim_outer": 0.86,
+        "rim_inner": 0.68,
+        "hub_radius": 0.18
+      }
+    },
+    "lava_infused_crusher_side": {
+      "description": "Lava-Infused Crusher side animated lava-vein texture.",
+      "source": "assets/minecraft/textures/block/stone.png",
+      "output": "lava_infused_crusher_side",
+      "seed": 6102,
+      "cells": 4,
+      "width": 0.054,
+      "warp": 0.062,
+      "flow": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "heat_bias": 0.1,
+      "glow": 0.1,
+      "char": 0.2,
+      "base_luminance_influence": 0.1,
+      "base_darken": 1.0,
+      "opacity": 0.96
+    },
+    "lava_infused_crusher_bottom": {
+      "description": "Lava-Infused Crusher bottom animated lava-vein texture.",
+      "source": "assets/minecraft/textures/block/stone.png",
+      "output": "lava_infused_crusher_bottom",
+      "seed": 6103,
+      "cells": 4,
+      "width": 0.052,
+      "warp": 0.06,
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          -1
+        ]
+      ],
+      "heat_bias": 0.1,
+      "glow": 0.1,
+      "char": 0.2,
+      "base_luminance_influence": 0.1,
+      "base_darken": 1.0,
+      "opacity": 0.96
+    },
+    "iron_lava_infused_crusher_top": {
+      "description": "Iron Lava-Infused Crusher top animated lava-vein texture with animated blender blades.",
+      "source": "assets/minecraft/textures/block/iron_block.png",
+      "output": "iron_lava_infused_crusher_top",
+      "seed": 6201,
+      "cells": 4,
+      "width": 0.048,
+      "warp": 0.06,
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.08,
+      "glow": 0.1,
+      "char": 0.2,
+      "base_luminance_influence": 0.1,
+      "base_darken": 1.0,
+      "opacity": 0.96,
+      "animated_overlay": {
+        "type": "blender",
+        "blades": 3,
+        "turns_per_loop": 2,
+        "sweep": 0.9,
+        "metal_color": [
+          150,
+          158,
+          170
+        ],
+        "highlight_color": [
+          240,
+          246,
+          252
+        ],
+        "cavity_color": [
+          22,
+          26,
+          32
+        ],
+        "rim_outer": 0.86,
+        "rim_inner": 0.68,
+        "hub_radius": 0.18
+      }
+    },
+    "iron_lava_infused_crusher_side": {
+      "description": "Iron Lava-Infused Crusher side animated lava-vein texture.",
+      "source": "assets/minecraft/textures/block/iron_block.png",
+      "output": "iron_lava_infused_crusher_side",
+      "seed": 6202,
+      "cells": 4,
+      "width": 0.054,
+      "warp": 0.062,
+      "flow": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "heat_bias": 0.08,
+      "glow": 0.1,
+      "char": 0.2,
+      "base_luminance_influence": 0.1,
+      "base_darken": 1.0,
+      "opacity": 0.96
+    },
+    "iron_lava_infused_crusher_bottom": {
+      "description": "Iron Lava-Infused Crusher bottom animated lava-vein texture.",
+      "source": "assets/minecraft/textures/block/iron_block.png",
+      "output": "iron_lava_infused_crusher_bottom",
+      "seed": 6203,
+      "cells": 4,
+      "width": 0.052,
+      "warp": 0.06,
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          -1
+        ]
+      ],
+      "heat_bias": 0.08,
+      "glow": 0.1,
+      "char": 0.2,
+      "base_luminance_influence": 0.1,
+      "base_darken": 1.0,
+      "opacity": 0.96
+    },
+    "gold_lava_infused_crusher_top": {
+      "description": "Gold Lava-Infused Crusher top animated lava-vein texture with animated blender blades.",
+      "source": "assets/minecraft/textures/block/gold_block.png",
+      "output": "gold_lava_infused_crusher_top",
+      "seed": 6301,
+      "cells": 4,
+      "width": 0.048,
+      "warp": 0.06,
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.1,
+      "glow": 0.11,
+      "char": 0.2,
+      "base_luminance_influence": 0.1,
+      "base_darken": 1.0,
+      "opacity": 0.96,
+      "animated_overlay": {
+        "type": "blender",
+        "blades": 3,
+        "turns_per_loop": 2,
+        "sweep": 0.9,
+        "metal_color": [
+          198,
+          150,
+          46
+        ],
+        "highlight_color": [
+          255,
+          232,
+          140
+        ],
+        "cavity_color": [
+          34,
+          26,
+          14
+        ],
+        "rim_outer": 0.86,
+        "rim_inner": 0.68,
+        "hub_radius": 0.18
+      }
+    },
+    "gold_lava_infused_crusher_side": {
+      "description": "Gold Lava-Infused Crusher side animated lava-vein texture.",
+      "source": "assets/minecraft/textures/block/gold_block.png",
+      "output": "gold_lava_infused_crusher_side",
+      "seed": 6302,
+      "cells": 4,
+      "width": 0.054,
+      "warp": 0.062,
+      "flow": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "heat_bias": 0.1,
+      "glow": 0.11,
+      "char": 0.2,
+      "base_luminance_influence": 0.1,
+      "base_darken": 1.0,
+      "opacity": 0.96
+    },
+    "gold_lava_infused_crusher_bottom": {
+      "description": "Gold Lava-Infused Crusher bottom animated lava-vein texture.",
+      "source": "assets/minecraft/textures/block/gold_block.png",
+      "output": "gold_lava_infused_crusher_bottom",
+      "seed": 6303,
+      "cells": 4,
+      "width": 0.052,
+      "warp": 0.06,
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          -1
+        ]
+      ],
+      "heat_bias": 0.1,
+      "glow": 0.11,
+      "char": 0.2,
+      "base_luminance_influence": 0.1,
+      "base_darken": 1.0,
+      "opacity": 0.96
+    },
+    "diamond_lava_infused_crusher_top": {
+      "description": "Diamond Lava-Infused Crusher top animated lava-vein texture with animated blender blades.",
+      "source": "assets/minecraft/textures/block/diamond_block.png",
+      "output": "diamond_lava_infused_crusher_top",
+      "seed": 6401,
+      "cells": 4,
+      "width": 0.057,
+      "warp": 0.06,
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      "heat_bias": 0.14,
+      "glow": 0.14,
+      "char": 0.2,
+      "base_luminance_influence": 0.1,
+      "base_darken": 1.0,
+      "opacity": 0.96,
+      "animated_overlay": {
+        "type": "blender",
+        "blades": 3,
+        "turns_per_loop": 2,
+        "sweep": 0.9,
+        "metal_color": [
+          116,
+          190,
+          198
+        ],
+        "highlight_color": [
+          220,
+          255,
+          255
+        ],
+        "cavity_color": [
+          14,
+          30,
+          36
+        ],
+        "rim_outer": 0.86,
+        "rim_inner": 0.68,
+        "hub_radius": 0.18
+      }
+    },
+    "diamond_lava_infused_crusher_side": {
+      "description": "Diamond Lava-Infused Crusher side animated lava-vein texture.",
+      "source": "assets/minecraft/textures/block/diamond_block.png",
+      "output": "diamond_lava_infused_crusher_side",
+      "seed": 6402,
+      "cells": 4,
+      "width": 0.063,
+      "warp": 0.062,
+      "flow": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "heat_bias": 0.14,
+      "glow": 0.14,
+      "char": 0.2,
+      "base_luminance_influence": 0.1,
+      "base_darken": 1.0,
+      "opacity": 0.96
+    },
+    "diamond_lava_infused_crusher_bottom": {
+      "description": "Diamond Lava-Infused Crusher bottom animated lava-vein texture.",
+      "source": "assets/minecraft/textures/block/diamond_block.png",
+      "output": "diamond_lava_infused_crusher_bottom",
+      "seed": 6403,
+      "cells": 4,
+      "width": 0.061,
+      "warp": 0.06,
+      "flow": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          -1
+        ]
+      ],
+      "heat_bias": 0.14,
+      "glow": 0.14,
+      "char": 0.2,
+      "base_luminance_influence": 0.1,
+      "base_darken": 1.0,
+      "opacity": 0.96
     }
   }
 }

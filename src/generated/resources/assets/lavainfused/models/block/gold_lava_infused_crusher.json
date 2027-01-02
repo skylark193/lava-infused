@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "lavainfused:block/gold_lava_infused_crusher_bottom",
+    "side": "lavainfused:block/gold_lava_infused_crusher_side",
+    "top": "lavainfused:block/gold_lava_infused_crusher_top"
+  }
+}

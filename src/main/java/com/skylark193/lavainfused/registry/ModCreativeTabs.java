@@ -3,6 +3,8 @@ package com.skylark193.lavainfused.registry;
 import java.util.function.Supplier;
 
 import com.skylark193.lavainfused.LavaInfused;
+import com.skylark193.lavainfused.crusher.CrusherTier;
+import com.skylark193.lavainfused.dust.DynamicDusts;
 import com.skylark193.lavainfused.furnace.FurnaceTier;
 
 import net.minecraft.core.registries.Registries;
@@ -26,6 +28,12 @@ public final class ModCreativeTabs {
                 output.accept(ModBlocks.LAVA_INFUSED_COBBLED_DEEPSLATE_ITEM.get());
                 for (FurnaceTier tier : FurnaceTier.values()) {
                     output.accept(ModBlocks.furnaceItemFor(tier).get());
+                }
+                for (CrusherTier tier : CrusherTier.values()) {
+                    output.accept(ModBlocks.crusherItemFor(tier).get());
+                }
+                for (ItemStack dust : DynamicDusts.generatedDustStacks()) {
+                    output.accept(dust);
                 }
             })
             .withTabsBefore(CreativeModeTabs.BUILDING_BLOCKS)

@@ -201,7 +201,12 @@ def verify_texture(
         correlation = float(np.corrcoef(x, y)[0, 1])
     else:
         correlation = 1.0
-    _check(correlation >= 0.50, f"{preset_name}: base texture detail not preserved in rock areas (corr {correlation:.2f})")
+    if settings.get("animated_overlay"):
+        # Animated overlays intentionally cover part of the base texture (e.g. a blender top);
+        # base correlation is not meaningful for those presets, but contrast/motion/tiling still are.
+        correlation = float("nan")
+    else:
+        _check(correlation >= 0.50, f"{preset_name}: base texture detail not preserved in rock areas (corr {correlation:.2f})")
 
     digest = hashlib.sha256(png_path.read_bytes()).hexdigest()
     return {
@@ -267,12 +272,17 @@ def main() -> int:
             )
             digests[metrics["digest"]] = preset_name
             results[preset_name] = metrics
+            base_info = (
+                f"base corr {metrics['base_correlation']:.2f}"
+                if metrics["base_correlation"] == metrics["base_correlation"]
+                else "animated overlay"
+            )
             print(
                 f"PASS {preset_name}: {metrics['frames']}x{metrics['size']}px frames | "
                 f"warm {metrics['warm_fraction']:.1%}, hot {metrics['hot_fraction']:.1%} | "
                 f"seam col {metrics['col_seam_ratio']:.2f} row {metrics['row_seam_ratio']:.2f} | "
                 f"loop {metrics['loop_ratio']:.2f} | motion {metrics['mean_motion']:.2f} | "
-                f"base corr {metrics['base_correlation']:.2f}"
+                f"{base_info}"
             )
 
         # Verify variety: first frames of different presets must not be near-identical.

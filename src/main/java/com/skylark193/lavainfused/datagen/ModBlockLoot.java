@@ -19,7 +19,11 @@ public class ModBlockLoot extends BlockLootSubProvider {
             ModBlocks.LAVA_INFUSED_FURNACE.get(),
             ModBlocks.IRON_LAVA_INFUSED_FURNACE.get(),
             ModBlocks.GOLD_LAVA_INFUSED_FURNACE.get(),
-            ModBlocks.DIAMOND_LAVA_INFUSED_FURNACE.get());
+            ModBlocks.DIAMOND_LAVA_INFUSED_FURNACE.get(),
+            ModBlocks.LAVA_INFUSED_CRUSHER.get(),
+            ModBlocks.IRON_LAVA_INFUSED_CRUSHER.get(),
+            ModBlocks.GOLD_LAVA_INFUSED_CRUSHER.get(),
+            ModBlocks.DIAMOND_LAVA_INFUSED_CRUSHER.get());
 
     public ModBlockLoot(HolderLookup.Provider registries) {
         super(Set.of(), FeatureFlags.REGISTRY.allFlags(), registries);
@@ -46,6 +50,16 @@ public class ModBlockLoot extends BlockLootSubProvider {
         this.add(ironFurnace, this::createNameableBlockEntityTable);
         this.add(goldFurnace, this::createNameableBlockEntityTable);
         this.add(diamondFurnace, this::createNameableBlockEntityTable);
+
+        Block crusher = ModBlocks.LAVA_INFUSED_CRUSHER.get();
+        Block ironCrusher = ModBlocks.IRON_LAVA_INFUSED_CRUSHER.get();
+        Block goldCrusher = ModBlocks.GOLD_LAVA_INFUSED_CRUSHER.get();
+        Block diamondCrusher = ModBlocks.DIAMOND_LAVA_INFUSED_CRUSHER.get();
+
+        this.add(crusher, this::createNameableBlockEntityTable);
+        this.add(ironCrusher, this::createNameableBlockEntityTable);
+        this.add(goldCrusher, this::createNameableBlockEntityTable);
+        this.add(diamondCrusher, this::createNameableBlockEntityTable);
     }
 
     @Override

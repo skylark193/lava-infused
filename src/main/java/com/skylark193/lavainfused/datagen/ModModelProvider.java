@@ -1,13 +1,18 @@
 package com.skylark193.lavainfused.datagen;
 
+import java.util.stream.Stream;
+
 import com.skylark193.lavainfused.LavaInfused;
+import com.skylark193.lavainfused.dust.AutoDustItem;
 import com.skylark193.lavainfused.registry.ModBlocks;
 
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.ModelProvider;
 import net.minecraft.client.data.models.model.TexturedModel;
+import net.minecraft.core.Holder;
 import net.minecraft.data.PackOutput;
+import net.minecraft.world.item.Item;
 
 public class ModModelProvider extends ModelProvider {
     public ModModelProvider(PackOutput output) {
@@ -25,5 +30,15 @@ public class ModModelProvider extends ModelProvider {
         blockModels.createFurnace(ModBlocks.IRON_LAVA_INFUSED_FURNACE.get(), TexturedModel.ORIENTABLE_ONLY_TOP);
         blockModels.createFurnace(ModBlocks.GOLD_LAVA_INFUSED_FURNACE.get(), TexturedModel.ORIENTABLE_ONLY_TOP);
         blockModels.createFurnace(ModBlocks.DIAMOND_LAVA_INFUSED_FURNACE.get(), TexturedModel.ORIENTABLE_ONLY_TOP);
+
+        blockModels.createTrivialBlock(ModBlocks.LAVA_INFUSED_CRUSHER.get(), TexturedModel.CUBE_TOP_BOTTOM);
+        blockModels.createTrivialBlock(ModBlocks.IRON_LAVA_INFUSED_CRUSHER.get(), TexturedModel.CUBE_TOP_BOTTOM);
+        blockModels.createTrivialBlock(ModBlocks.GOLD_LAVA_INFUSED_CRUSHER.get(), TexturedModel.CUBE_TOP_BOTTOM);
+        blockModels.createTrivialBlock(ModBlocks.DIAMOND_LAVA_INFUSED_CRUSHER.get(), TexturedModel.CUBE_TOP_BOTTOM);
+    }
+
+    @Override
+    protected Stream<? extends Holder<Item>> getKnownItems() {
+        return super.getKnownItems().filter(holder -> !(holder.value() instanceof AutoDustItem));
     }
 }

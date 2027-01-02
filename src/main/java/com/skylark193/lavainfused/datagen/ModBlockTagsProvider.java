@@ -25,7 +25,11 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.LAVA_INFUSED_FURNACE.get(),
                 ModBlocks.IRON_LAVA_INFUSED_FURNACE.get(),
                 ModBlocks.GOLD_LAVA_INFUSED_FURNACE.get(),
-                ModBlocks.DIAMOND_LAVA_INFUSED_FURNACE.get());
+                ModBlocks.DIAMOND_LAVA_INFUSED_FURNACE.get(),
+                ModBlocks.LAVA_INFUSED_CRUSHER.get(),
+                ModBlocks.IRON_LAVA_INFUSED_CRUSHER.get(),
+                ModBlocks.GOLD_LAVA_INFUSED_CRUSHER.get(),
+                ModBlocks.DIAMOND_LAVA_INFUSED_CRUSHER.get());
         this.tag(BlockTags.NEEDS_STONE_TOOL).add(
                 ModBlocks.LAVA_INFUSED_STONE.get(),
                 ModBlocks.LAVA_INFUSED_COBBLESTONE.get(),
@@ -34,6 +38,10 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.LAVA_INFUSED_FURNACE.get(),
                 ModBlocks.IRON_LAVA_INFUSED_FURNACE.get(),
                 ModBlocks.GOLD_LAVA_INFUSED_FURNACE.get(),
-                ModBlocks.DIAMOND_LAVA_INFUSED_FURNACE.get());
+                ModBlocks.DIAMOND_LAVA_INFUSED_FURNACE.get(),
+                ModBlocks.LAVA_INFUSED_CRUSHER.get(),
+                ModBlocks.IRON_LAVA_INFUSED_CRUSHER.get(),
+                ModBlocks.GOLD_LAVA_INFUSED_CRUSHER.get(),
+                ModBlocks.DIAMOND_LAVA_INFUSED_CRUSHER.get());
     }
 }

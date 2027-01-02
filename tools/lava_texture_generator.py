@@ -212,6 +212,97 @@ def _render_frame(
     }
 
 
+def _render_blender_overlay(
+    size: int,
+    frame_index: int,
+    frames: int,
+    spec: dict[str, Any],
+) -> tuple[np.ndarray, np.ndarray]:
+    """Render an animated top-down blender/flat-blade overlay at native size.
+
+    Returns premultiplied RGB (size, size, 3) and alpha (size, size) float arrays.
+    The blades rotate by an integer number of turns per animation loop so the
+    overlay animates seamlessly together with the lava veins.
+    """
+    blades = int(spec.get("blades", 3))
+    if blades < 1:
+        raise TextureGeneratorError("Blender overlay needs at least one blade")
+    turns = float(spec.get("turns_per_loop", 2.0))
+    sweep = float(spec.get("sweep", 0.9))
+    metal = np.array(spec.get("metal_color", [120, 128, 138]), dtype=np.float32) / 255.0
+    highlight = np.array(spec.get("highlight_color", [232, 240, 248]), dtype=np.float32) / 255.0
+    cavity = np.array(spec.get("cavity_color", [20, 23, 28]), dtype=np.float32) / 255.0
+    rim_outer = float(spec.get("rim_outer", 0.92))
+    rim_inner = float(spec.get("rim_inner", 0.74))
+    hub_radius = float(spec.get("hub_radius", 0.20))
+    blade_end = rim_inner - 0.05
+    aa = 0.018
+
+    factor = max(4, 128 // size)
+    resolution = size * factor
+    yy, xx = np.mgrid[0:resolution, 0:resolution].astype(np.float32)
+    u = (xx + 0.5) / resolution
+    v = (yy + 0.5) / resolution
+    dx = u - 0.5
+    dy = v - 0.5
+    radius = np.sqrt(dx * dx + dy * dy) / 0.5
+    theta = np.arctan2(dy, dx)
+    light = np.clip(0.5 + 0.5 * (-dx - dy) / 0.35, 0.0, 1.0)
+
+    inside = 1.0 - _smoothstep(rim_outer - aa, rim_outer + aa, radius)
+    rgb = cavity[None, None, :] * (0.72 + 0.28 * np.clip(radius / max(rim_inner, 1e-4), 0.0, 1.0))[..., None]
+    alpha = inside.copy()
+
+    # Raised metal rim around the hopper.
+    ring_mask = _smoothstep(rim_inner - aa, rim_inner + aa, radius) * inside
+    ring_t = np.clip((radius - rim_inner) / max(rim_outer - rim_inner, 1e-4), 0.0, 1.0)
+    ring_bevel = 0.55 + 0.45 * np.sin(ring_t * math.pi)
+    rim_rgb = metal[None, None, :] * (0.55 + 0.45 * ring_bevel[..., None]) * (0.80 + 0.40 * light[..., None])
+    rim_rgb = np.clip(rim_rgb + highlight[None, None, :] * (np.clip(ring_bevel - 0.82, 0.0, 1.0) * 1.2)[..., None], 0.0, 1.0)
+    rgb = rgb * (1.0 - ring_mask[..., None]) + rim_rgb * ring_mask[..., None]
+
+    # Swept blades on the cavity floor.
+    blade_radius_t = np.clip((radius - hub_radius) / max(blade_end - hub_radius, 1e-4), 0.0, 1.0)
+    in_blade_radius = _smoothstep(hub_radius - aa, hub_radius + aa, radius) * (
+        1.0 - _smoothstep(blade_end - aa, blade_end + aa, radius)
+    )
+    rotation = 2.0 * math.pi * (frame_index / frames) * turns
+    blade_mask = np.zeros_like(radius)
+    blade_brightness = np.zeros_like(radius)
+    for blade in range(blades):
+        base_angle = rotation + 2.0 * math.pi * blade / blades
+        rel = theta - base_angle - sweep * blade_radius_t
+        rel = (rel + math.pi) % (2.0 * math.pi) - math.pi
+        half_width = 0.27 * (0.80 + 0.45 * blade_radius_t)
+        mask = (1.0 - _smoothstep(half_width - 0.05, half_width + 0.05, np.abs(rel))) * in_blade_radius
+        angular_t = np.clip(rel / np.maximum(half_width, 1e-4), -1.0, 1.0)
+        brightness = np.clip(0.45 + 0.32 * angular_t + 0.18 * (1.0 - blade_radius_t) + 0.20 * light, 0.0, 1.0)
+        take = mask > blade_mask
+        blade_brightness = np.where(take, brightness, blade_brightness)
+        blade_mask = np.maximum(blade_mask, mask)
+    blade_rgb = np.clip(
+        metal[None, None, :] * (0.42 + 0.62 * blade_brightness[..., None])
+        + highlight[None, None, :] * (np.clip(blade_brightness - 0.78, 0.0, 1.0) * 0.85)[..., None],
+        0.0,
+        1.0,
+    )
+    rgb = rgb * (1.0 - blade_mask[..., None]) + blade_rgb * blade_mask[..., None]
+
+    # Central hub and axle bolt.
+    hub_mask = 1.0 - _smoothstep(hub_radius - aa, hub_radius + aa, radius)
+    hub_t = np.clip(radius / max(hub_radius, 1e-4), 0.0, 1.0)
+    hub_rgb = metal[None, None, :] * (0.55 + 0.35 * (1.0 - hub_t[..., None])) + highlight[None, None, :] * (
+        0.35 * (1.0 - hub_t[..., None]) ** 2
+    )
+    rgb = rgb * (1.0 - hub_mask[..., None]) + np.clip(hub_rgb, 0.0, 1.0) * hub_mask[..., None]
+    bolt_mask = 1.0 - _smoothstep(0.055 - aa, 0.055 + aa, radius)
+    rgb = rgb * (1.0 - bolt_mask[..., None]) + cavity[None, None, :] * bolt_mask[..., None]
+
+    premultiplied = np.concatenate([rgb * alpha[..., None], alpha[..., None]], axis=-1).astype(np.float32)
+    pooled = _pool2d(premultiplied, size, factor)
+    return pooled[..., :3], pooled[..., 3]
+
+
 def generate_animated_texture(
     base_image: Image.Image,
     settings: dict[str, Any],
@@ -276,13 +367,17 @@ def generate_animated_texture(
     base_rgba = np.asarray(base_image.convert("RGBA"), dtype=np.float32) / 255.0
     base_rgb = base_rgba[..., :3]
     base_alpha = base_rgba[..., 3]
-    luminance = (
-        0.299 * base_rgb[..., 0] + 0.587 * base_rgb[..., 1] + 0.114 * base_rgb[..., 2]
-    )
     mask = base_alpha > 0.0  # item silhouette mask; blocks are fully opaque
     base_darken = float(settings.get("base_darken", 1.0))
     char_strength = float(settings.get("char", 0.45))
     lum_influence = float(settings.get("base_luminance_influence", 0.30))
+    overlay_spec = settings.get("animated_overlay")
+    if overlay_spec is not None and not isinstance(overlay_spec, dict):
+        raise TextureGeneratorError("animated_overlay must be an object")
+    if overlay_spec is not None:
+        overlay_type = str(overlay_spec.get("type", "")).lower()
+        if overlay_type != "blender":
+            raise TextureGeneratorError(f"Unsupported animated_overlay type: {overlay_type!r}")
 
     output_frames: list[np.ndarray] = []
     for frame_index in range(frames):
@@ -292,7 +387,18 @@ def generate_animated_texture(
         glow_premul = _pool2d(layers["glow_premul"], size, supersample)
         crust = _pool2d(layers["crust"], size, supersample)[..., None]
 
-        base_shaded = base_rgb * base_darken * (1.0 - np.clip(crust * char_strength, 0.0, 1.0))
+        if overlay_spec is not None:
+            overlay_premul, overlay_alpha = _render_blender_overlay(size, frame_index, frames, overlay_spec)
+            overlay_alpha = overlay_alpha * base_alpha
+            overlay_premul = overlay_premul * base_alpha[..., None]
+            frame_rgb = base_rgb * (1.0 - overlay_alpha[..., None]) + overlay_premul
+        else:
+            frame_rgb = base_rgb
+        luminance = (
+            0.299 * frame_rgb[..., 0] + 0.587 * frame_rgb[..., 1] + 0.114 * frame_rgb[..., 2]
+        )
+
+        base_shaded = frame_rgb * base_darken * (1.0 - np.clip(crust * char_strength, 0.0, 1.0))
         lava_shaded = lava_premul * ((1.0 - lum_influence) + lum_influence * 2.0 * luminance[..., None])
         composed = base_shaded * (1.0 - alpha) + lava_shaded + glow_premul
         composed = np.clip(composed, 0.0, 1.0)

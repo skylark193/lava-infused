@@ -28,25 +28,25 @@ public final class Config {
 
     public static final ModConfigSpec.IntValue LAVA_FURNACE_BASE_SPEED = BUILDER
             .comment(
-                    "Smelting speed of the base Lava-Infused Furnace, in percent of vanilla furnace speed (100 = vanilla).",
+                    "Speed of the base Lava-Infused Furnace/Crusher, in percent of vanilla furnace speed (100 = vanilla).",
                     "Higher values finish each item faster; Valid range: 100..400.")
             .defineInRange("lavaFurnaceBaseSpeed", 150, 100, 400);
 
     public static final ModConfigSpec.IntValue LAVA_FURNACE_IRON_SPEED = BUILDER
             .comment(
-                    "Smelting speed of the Iron Lava-Infused Furnace, in percent of vanilla furnace speed (100 = vanilla).",
+                    "Speed of the Iron Lava-Infused Furnace/Crusher, in percent of vanilla furnace speed (100 = vanilla).",
                     "Higher values finish each item faster; Valid range: 100..400.")
             .defineInRange("lavaFurnaceIronSpeed", 175, 100, 400);
 
     public static final ModConfigSpec.IntValue LAVA_FURNACE_GOLD_SPEED = BUILDER
             .comment(
-                    "Smelting speed of the Gold Lava-Infused Furnace, in percent of vanilla furnace speed (100 = vanilla).",
+                    "Speed of the Gold Lava-Infused Furnace/Crusher, in percent of vanilla furnace speed (100 = vanilla).",
                     "Higher values finish each item faster; Valid range: 100..400.")
             .defineInRange("lavaFurnaceGoldSpeed", 200, 100, 400);
 
     public static final ModConfigSpec.IntValue LAVA_FURNACE_DIAMOND_SPEED = BUILDER
             .comment(
-                    "Smelting speed of the Diamond Lava-Infused Furnace, in percent of vanilla furnace speed (100 = vanilla).",
+                    "Speed of the Diamond Lava-Infused Furnace/Crusher, in percent of vanilla furnace speed (100 = vanilla).",
                     "Higher values finish each item faster; Valid range: 100..400.")
             .defineInRange("lavaFurnaceDiamondSpeed", 225, 100, 400);
 

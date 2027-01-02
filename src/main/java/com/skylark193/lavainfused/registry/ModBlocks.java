@@ -3,6 +3,8 @@ package com.skylark193.lavainfused.registry;
 import java.util.List;
 
 import com.skylark193.lavainfused.LavaInfused;
+import com.skylark193.lavainfused.crusher.CrusherTier;
+import com.skylark193.lavainfused.crusher.LavaInfusedCrusherBlock;
 import com.skylark193.lavainfused.furnace.FurnaceTier;
 import com.skylark193.lavainfused.furnace.LavaInfusedFurnaceBlock;
 
@@ -10,7 +12,10 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
+import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -56,7 +61,30 @@ public final class ModBlocks {
     public static final DeferredItem<BlockItem> GOLD_LAVA_INFUSED_FURNACE_ITEM = ITEMS.registerSimpleBlockItem(GOLD_LAVA_INFUSED_FURNACE);
     public static final DeferredItem<BlockItem> DIAMOND_LAVA_INFUSED_FURNACE_ITEM = ITEMS.registerSimpleBlockItem(DIAMOND_LAVA_INFUSED_FURNACE);
 
+    public static final DeferredBlock<Block> LAVA_INFUSED_CRUSHER = registerCrusherBlock(CrusherTier.BASE);
+    public static final DeferredBlock<Block> IRON_LAVA_INFUSED_CRUSHER = registerCrusherBlock(CrusherTier.IRON);
+    public static final DeferredBlock<Block> GOLD_LAVA_INFUSED_CRUSHER = registerCrusherBlock(CrusherTier.GOLD);
+    public static final DeferredBlock<Block> DIAMOND_LAVA_INFUSED_CRUSHER = registerCrusherBlock(CrusherTier.DIAMOND);
+
+    public static final DeferredItem<BlockItem> LAVA_INFUSED_CRUSHER_ITEM = ITEMS.registerSimpleBlockItem(LAVA_INFUSED_CRUSHER);
+    public static final DeferredItem<BlockItem> IRON_LAVA_INFUSED_CRUSHER_ITEM = ITEMS.registerSimpleBlockItem(IRON_LAVA_INFUSED_CRUSHER);
+    public static final DeferredItem<BlockItem> GOLD_LAVA_INFUSED_CRUSHER_ITEM = ITEMS.registerSimpleBlockItem(GOLD_LAVA_INFUSED_CRUSHER);
+    public static final DeferredItem<BlockItem> DIAMOND_LAVA_INFUSED_CRUSHER_ITEM = ITEMS.registerSimpleBlockItem(DIAMOND_LAVA_INFUSED_CRUSHER);
+
     private ModBlocks() {
+    }
+
+    private static DeferredBlock<Block> registerCrusherBlock(CrusherTier tier) {
+        return BLOCKS.registerBlock(
+                tier.blockId(),
+                properties -> new LavaInfusedCrusherBlock(tier, properties),
+                () -> BlockBehaviour.Properties.of()
+                        .mapColor(MapColor.STONE)
+                        .instrument(NoteBlockInstrument.BASEDRUM)
+                        .requiresCorrectToolForDrops()
+                        .strength(3.5F, 6.0F)
+                        .sound(SoundType.STONE)
+                        .lightLevel(state -> 4));
     }
 
     private static DeferredBlock<Block> registerFurnaceBlock(FurnaceTier tier) {
@@ -88,6 +116,28 @@ public final class ModBlocks {
 
     public static List<DeferredBlock<Block>> furnaceBlocks() {
         return List.of(LAVA_INFUSED_FURNACE, IRON_LAVA_INFUSED_FURNACE, GOLD_LAVA_INFUSED_FURNACE, DIAMOND_LAVA_INFUSED_FURNACE);
+    }
+
+    public static DeferredBlock<Block> crusherBlockFor(CrusherTier tier) {
+        return switch (tier) {
+            case BASE -> LAVA_INFUSED_CRUSHER;
+            case IRON -> IRON_LAVA_INFUSED_CRUSHER;
+            case GOLD -> GOLD_LAVA_INFUSED_CRUSHER;
+            case DIAMOND -> DIAMOND_LAVA_INFUSED_CRUSHER;
+        };
+    }
+
+    public static DeferredItem<BlockItem> crusherItemFor(CrusherTier tier) {
+        return switch (tier) {
+            case BASE -> LAVA_INFUSED_CRUSHER_ITEM;
+            case IRON -> IRON_LAVA_INFUSED_CRUSHER_ITEM;
+            case GOLD -> GOLD_LAVA_INFUSED_CRUSHER_ITEM;
+            case DIAMOND -> DIAMOND_LAVA_INFUSED_CRUSHER_ITEM;
+        };
+    }
+
+    public static List<DeferredBlock<Block>> crusherBlocks() {
+        return List.of(LAVA_INFUSED_CRUSHER, IRON_LAVA_INFUSED_CRUSHER, GOLD_LAVA_INFUSED_CRUSHER, DIAMOND_LAVA_INFUSED_CRUSHER);
     }
 
     public static void register(IEventBus modEventBus) {
